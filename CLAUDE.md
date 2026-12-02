@@ -2,7 +2,7 @@
 
 ## What is Minirutina
 
-Minirutina is a Paraguayan e-commerce for personalized printed routine boards for children aged 2–10. Parents customize a board (choosing their child's name, activity icons, and accent color), the order is received via WhatsApp/email, printed on 300g coated cardstock with matte lamination, and delivered to the door. The three products are daily routine boards, weekly planner boards, and reward tracker boards.
+Minirutina is a Paraguayan e-commerce for personalized printed routine boards for children aged 2–9. Parents customize a board online (child's name, gender, activity icons, accent color), get a real PDF preview, pay through the checkout, and Minirutina prints it on 300g coated cardstock with matte lamination and ships it (or has it ready for pickup) within 48 business hours. Two products are active today: **Rutinas** (day + night routine, two boards in one) and **Recompensas** (reward chart, 10 or 20 steps). A third slug, **Semana**, exists in legacy data/copy but has no customizer built — it is not sold.
 
 ---
 
@@ -13,9 +13,11 @@ Minirutina is a Paraguayan e-commerce for personalized printed routine boards fo
 | Framework | Next.js 14 (App Router) |
 | Styling | Tailwind CSS v4 with `@theme inline` in `globals.css` |
 | Components | shadcn/ui v4 (base-ui primitives) |
-| Database | Supabase (Postgres, anon key, no typed generics) |
+| Database | Supabase (Postgres, Auth via magic link, Storage) |
+| Payments | dLocal Go (native Guaraníes, redirect or embedded SmartFields) — see `lib/dlocal.ts`, `lib/dlocal-config.ts` |
 | Language | TypeScript |
-| Font | Nunito (Google Fonts, loaded via `next/font`) |
+| Fonts | Inter (body/subheads) + Rubik (h1–h6), Google Fonts via `next/font` |
+| Analytics | PostHog (`lib/posthog-client.ts` / `posthog-server.ts`) |
 | Deployment | Vercel (auto-deploy on push to `main`) |
 
 ---
@@ -25,38 +27,57 @@ Minirutina is a Paraguayan e-commerce for personalized printed routine boards fo
 ```
 app/
   page.tsx                          # Landing page
-  layout.tsx                        # Root layout (font, metadata)
-  productos/[slug]/page.tsx         # Product detail page (rutinas | semana | recompensas)
+  layout.tsx                        # Root layout (fonts: Inter + Rubik, metadata)
+  productos/[slug]/page.tsx         # Product detail page (rutinas | recompensas; semana is legacy/unbuilt)
   personalizar/
-    rutinas/page.tsx                # Rutinas customizer (4 steps)
-    semana/page.tsx                 # Semana customizer (4 steps)
-    recompensas/page.tsx            # Recompensas customizer (6 steps)
-  checkout/page.tsx                 # Order form + sticky price bar
+    rutinas/page.tsx                # Rutinas customizer — 5 steps (Nombre → Color → Mañana → Noche → Vista previa)
+    recompensas/page.tsx            # Recompensas customizer — 4 steps (Nombre → Cantidad → Sticker → Vista previa)
+  checkout/page.tsx                 # Multi-item order form + dLocal payment
+  pagar/[id]/page.tsx               # Resume payment on a pending pedido (from the payment-reminder email)
   confirmacion/page.tsx             # Post-order confirmation page
-  admin/page.tsx                    # Internal orders dashboard
+  auth/callback/                    # Supabase magic-link callback (token_hash flow)
+  admin/
+    login/page.tsx                  # Admin magic-link login
+    (dashboard)/                    # pedidos, ventas, intenciones, mensajes, cupones, pagos, cms, tipo-cambio, delivery, branding
+  api/
+    checkout/                       # create-session, pay-with-token
+    dlocal/                         # public-config, webhook
+  envios-y-devoluciones/, terminos/, contacto/
 
 components/
-  landing/                          # Landing page sections (Hero, Productos, ComoFunciona, Testimonial, FAQ, Footer, Header)
+  landing/                          # Hero, Productos, ComoFunciona, ParaQuienEs, Testimonial (built, not imported), FAQ, Footer, Header
   customizer/
-    IconPicker.tsx                  # Reusable icon grid picker + icon emoji map + ICONOS_* arrays
-    ColorPicker.tsx                 # Accent color selector
+    IconPicker.tsx                  # Reusable icon grid picker + ICONOS_* arrays
+    ColorPicker.tsx, GenderPicker.tsx
     StepIndicator.tsx               # Progress bar
-    PreviewRutinas.tsx              # Stacked card preview (mañana / siesta / noche)
-    PreviewSemana.tsx               # Two-section sticker chart preview
-    PreviewRecompensas.tsx          # Reward board preview
+    PreviewRutinas.tsx, PreviewRecompensas.tsx
+    PdfPagesPreview.tsx             # Renders the real print PDF pages in the customizer
   checkout/
-    LocationPicker.tsx              # Cascading Departamento → Ciudad → Barrio (delpi.dev API)
-  admin/
-    PedidosTable.tsx                # Orders table
-  ui/                               # shadcn components (button, input, card, accordion, badge, separator)
+    LocationPicker.tsx, MapLocationPicker.tsx   # Departamento → Ciudad → Barrio + map pin
+    DlocalCardForm.tsx              # dLocal SmartFields embedded card form
+  admin/                            # PedidosTable and dashboard-section components
+  pdf/                              # TableroPDF, RecompensaPDF (client PDFs) + ImprentaRutinasPDF/ImprentaRecompensasPDF (print-shop PDFs)
+  ui/                               # shadcn components
 
 lib/
-  productos.ts                      # Product definitions (slug, name, price, FAQs, etc.)
-  supabase.ts                       # Supabase client (createClient, anon key)
+  productos.ts                      # Product definitions (slug, tagline, incluye, beneficios, FAQs)
+  precios.ts                        # Revenue helpers, PRECIO_DELIVERY fallback constant, esCobrado/esDelivery
+  delivery.ts                       # Zone-based delivery cost (reads `delivery_zonas` table)
+  dlocal.ts, dlocal-config.ts       # Payment gateway
+  cupones.ts                        # Discount codes (can bypass dLocal entirely at 100% off)
+  estado-pedido.ts                  # EstadoPedido labels/colors/next-state helper — single source of truth
+  admin-emails.ts                   # ADMIN_EMAILS allowlist check for /admin
+  email.ts, emails/                 # Transactional email templates (branded)
+  wa-templates.ts                   # WhatsApp message templates (client + courier + imprenta)
+  pdf/                              # render.ts, adjuntos.ts — PDF generation/attachment logic
+  carrito.ts                        # Multi-item cart (localStorage)
+  iconAssets.ts, pdfImages.ts       # Icon illustration assets for customizer + PDFs
+  courier.ts, contacto.ts, site-config.ts, tipo-cambio.ts, telegram.ts, tracking.ts
+  supabase.ts, supabase-browser.ts, supabase-server.ts, supabase-admin.ts
   utils.ts                          # cn() helper
 
 types/
-  pedido.ts                         # Pedido, PersonalizacionRutinas/Semana/Recompensas, EstadoPedido types
+  pedido.ts                         # Pedido, PedidoItem, PersonalizacionRutinas/Recompensas, EstadoPedido, ProductoTipo
 
 supabase/
   precios.sql                       # SQL to create and seed the precios table (run manually in Supabase dashboard)
@@ -68,33 +89,39 @@ supabase/
 
 | Product | Slug | Customizer route | Steps |
 |---|---|---|---|
-| Tablero de Rutinas | `rutinas` | `/personalizar/rutinas` | Nombre → Color → Mañana → Siesta → Noche → Vista previa |
-| Plan de la Semana | `semana` | `/personalizar/semana` | Nombre → Color → Figuritas (up to 10 icons, same for every day) → Vista previa |
-| Tablero de Recompensas | `recompensas` | `/personalizar/recompensas` | Nombre → Color → Sticker → Cantidad → Recompensa → Vista previa |
+| Tablero de Rutinas | `rutinas` | `/personalizar/rutinas` | Nombre (+género) → Color → Mañana (7 íconos) → Noche (7 íconos) → Vista previa |
+| Tablero de Recompensas | `recompensas` | `/personalizar/recompensas` | Nombre (+género) → Cantidad (10 o 20) → Sticker → Vista previa |
+| ~~Plan de la Semana~~ | `semana` | — | No tiene customizer construido. No se vende — no lo trates como producto activo. |
 
-Product metadata (name, tagline, price, FAQs, benefits) lives in `lib/productos.ts`. Prices are also stored in Supabase `precios` table and fetched dynamically at checkout; hardcoded values are fallbacks.
+Product metadata (name, tagline, price, FAQs, benefits) lives in `lib/productos.ts`. `Producto` type only carries `precioDesde` as display copy — the real, editable prices live in the Supabase `precios` table (managed from `/admin/cms`) and are fetched dynamically; the value in `productos.ts` is display fallback, not the source of truth.
+
+`PersonalizacionRutinas` (`types/pedido.ts`) still declares a `siesta` field for backward compatibility with old pedidos, but the current 5-step customizer only collects `manana` and `noche` — don't build new UI assuming `siesta` is active.
 
 ---
 
 ## Data Model
 
-### `pedidos` table (Supabase)
+### `pedidos` table (Supabase) — see `types/pedido.ts` for the full interface
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | uuid PK | auto-generated |
 | `created_at` | timestamptz | auto-generated |
-| `producto` | text | `rutinas` \| `semana` \| `recompensas` |
+| `producto` | text | `rutinas` \| `recompensas` (`ProductoTipo` — `semana` is not a valid value here) |
 | `nombre_nino` | text | child's name |
 | `color_acento` | text | hex color string |
-| `personalizacion` | jsonb | product-specific (see types below) |
+| `personalizacion` | jsonb | product-specific (see shapes below) |
 | `tipo_entrega` | text | `fisico` \| `digital` |
-| `modalidad` | text | `pickup` \| `delivery` (fisico only) |
-| `email` | text | |
-| `whatsapp` | text | |
-| `direccion` | text nullable | delivery address (departamento/ciudad/barrio + calle) |
-| `estado` | text | `pendiente` \| `pagado` \| `enviado` |
-| `archivo_url` | text nullable | future: generated PNG URL |
+| `contacto` | text | email/WhatsApp contact string |
+| `direccion` | text nullable | `"Pickup — …"` or `"Delivery — …"` prefix (other code branches on it), no exact address exposed publicly |
+| `estado` | text | `pendiente` \| `pagado` \| `en_produccion` \| `enviado` \| `entregado` |
+| `archivo_url` | text nullable | generated file URL |
+| `metodo_pago`, `dlocal_payment_id`, `stripe_session_id`, `stripe_payment_intent_id`, `tipo_cambio_usado`, `moneda_pago` | — | payment snapshot, set by the webhook; null on manual/WhatsApp pedidos. `stripe_*` fields are legacy (dLocal is current). |
+| `costo_envio`, `envio_zona`, `envio_calle`, `envio_numero`, `envio_referencia` | — | delivery snapshot |
+| `ruc`, `razon_social` | — | optional billing data |
+| `factura_path`, `factura_enviada_at` | — | invoice, uploaded manually by admin (Storage path, not URL — signed URLs regenerated on demand) |
+
+There is also a `PedidoItem` shape (`types/pedido.ts`) for the multi-item cart — one pedido can carry several items (different kids/products) in one checkout/payment.
 
 ### `precios` table (Supabase)
 
@@ -105,17 +132,16 @@ Product metadata (name, tagline, price, FAQs, benefits) lives in `lib/productos.
 | `precio_digital` | int (Gs.) |
 | `updated_at` | timestamptz |
 
+Recompensas also has separate `precio_impreso_20`/`precio_digital_20` for the 20-step variant.
+
 ### Personalizacion shapes (jsonb)
 
 ```ts
-// rutinas
-{ manana: string[], siesta: string[], noche: string[] }
-
-// semana
-{ figuritas: string[] }   // icon IDs, same set printed for all 7 days
+// rutinas — current customizer only fills manana/noche; siesta kept for legacy pedidos
+{ manana: string[], siesta?: string[], noche: string[] }
 
 // recompensas
-{ pasos: number, recompensa: string, sticker: string }
+{ cantidad: 10 | 20, genero?: "nino" | "nina", pasos?: number, recompensa?: string, sticker?: string }
 ```
 
 ---
@@ -126,42 +152,45 @@ Defined in `app/globals.css` via `@theme inline`:
 
 | Token | Value | Usage |
 |---|---|---|
-| `background` | `#fffef6` | Warm cream — page background |
-| `foreground` | `#233933` | Deep green-gray — all text |
-| `primary` | `#ecbc5d` | Golden mustard — CTA buttons |
+| `background` | `#faf6e7` | Warm cream — page background |
+| `foreground` | `#22244e` | Deep navy blue — all text |
+| `primary` | `#336aea` | "Piki" blue — CTA buttons, links, dominant brand color |
 | `border` | `#e5e7eb` | Light gray — card borders |
 | `--radius` | `0.75rem` | Base border radius |
-| Font | Nunito, 700 bold default | Rounded, friendly |
+| Fonts | Inter (body) + Rubik (h1–h6) | via `next/font/google` |
+
+The palette moved from gold/mustard to blue — `#ecbc5d` (gold) is now a one-off accent (e.g. the Hero's floating "48hs" pill), not the primary color.
 
 Per-product accent colors (used for card headers, icon highlights):
 
 | Product | Color |
 |---|---|
 | Rutinas | `#a8c5a0` (sage green) |
-| Semana | `#a8c8e8` (sky blue) |
 | Recompensas | `#f5d78e` (soft yellow) |
+
+WhatsApp contact elements use `#25D366`.
 
 ---
 
 ## Key Decisions Already Made
 
-- **Placeholder previews**: The customizer shows an in-browser React preview (emoji icons, colored blocks). These are representative, not pixel-perfect reproductions of the printed output.
-- **External payment**: There is no payment gateway integrated. The checkout form collects order details, saves to Supabase, and redirects to WhatsApp or shows a bank transfer confirmation. Payment is confirmed manually.
-- **No user auth**: Customers don't create accounts. Orders are identified by contact info (email + WhatsApp). The admin panel at `/admin` has no auth (internal use only for now).
-- **PNG download post-pay**: After payment is confirmed, the plan is to generate a PNG file (the actual print-ready board) and store the URL in `archivo_url`. This is not yet implemented — currently orders are fulfilled manually by the team.
-- **Pickup location**: Pickup is free and based in Villamorra, Asunción. Delivery costs Gs. 35.000 and uses the delpi.dev API for Paraguay's Departamento → Ciudad → Barrio cascading dropdowns.
+- **Real payment gateway: dLocal Go.** Native Guaraníes, no currency conversion. Redirect or embedded SmartFields (`DlocalCardForm.tsx`) depending on config. If a coupon covers 100% of the total, dLocal is bypassed entirely (it rejects payments under ~1 USD) and the pedido is marked paid directly.
+- **Real PDF previews.** The customizer renders the actual print PDF (`PdfPagesPreview.tsx`, `lib/pdf/render.ts`) with the chosen illustrations — not just an emoji/React placeholder.
+- **No user auth for customers.** Orders are identified by contact info (email + WhatsApp), no accounts.
+- **Admin has auth.** `/admin` is protected by Supabase magic-link sign-in gated by an `ADMIN_EMAILS` allowlist (`lib/admin-emails.ts`) — not open internal-only access anymore.
+- **Multi-item cart.** Persisted in `localStorage`, lets a customer combine several boards (different kids or products) into one pedido/payment.
+- **Pickup address never public.** Pickup is free; the exact location is coordinated over WhatsApp once the order is ready, never shown in web copy or emails. Delivery cost is zone-based via the `delivery_zonas` table (`lib/delivery.ts`) — Asunción/Gran Asunción zones plus a general rate for the rest of the country; `PRECIO_DELIVERY = 35_000` in `lib/precios.ts` is a legacy fallback constant, not the live pricing source.
 - **All prices in Guaraníes (Gs.)**: Formatted with `toLocaleString("es-PY")`.
-- **Icon system**: Icons are emoji mapped in `getIconEmoji()` inside `IconPicker.tsx`. No custom illustrations yet — emoji serve as placeholder icons throughout customizers and previews.
+- **Icon system**: `lib/iconAssets.ts` maps icon IDs to real illustration assets (some with niño/niña variants) with emoji as fallback while an illustration isn't loaded yet — not pure emoji placeholders anymore.
+- **Order emails are automated**, not manual: pago-pendiente reminder (manual trigger), pedido confirmado, en camino/listo-para-retirar (adapts copy to delivery vs pickup), feedback request (on `entregado`), and an on-demand invoice email. See `lib/email.ts` / `lib/emails/`.
 
 ---
 
 ## What's Pending
 
-- **Real PNG generation**: A server-side renderer (e.g. Satori, Puppeteer, or a canvas-based approach) that generates a print-ready PNG/PDF from the order's personalization data. URL stored in `pedidos.archivo_url`.
-- **Payment integration**: Bancard or equivalent Paraguayan payment gateway, or at minimum an automated WhatsApp flow triggered on form submit.
-- **Real icons/illustrations**: Replace emoji with custom-designed SVG icons for each activity. The `getIconEmoji()` map in `IconPicker.tsx` is the integration point — swap emoji strings for `<img>` or `<svg>` references there.
-- **Admin auth**: Protect `/admin` with Supabase Auth or a simple password gate.
-- **Order status updates**: A way for the team to mark orders as `pagado` / `enviado` and notify the customer.
+- **"Plan de la Semana"**: not built. Legacy slug/copy only — don't design new features assuming it's sellable.
+- **Testimonials on the landing**: `components/landing/Testimonial.tsx` exists (with real testimonial fallback content) but isn't imported into `app/page.tsx` yet.
+- **Real illustrations**: several customizer activities still fall back to emoji in `lib/iconAssets.ts` instead of a custom illustration.
 
 ---
 
@@ -169,8 +198,8 @@ Per-product accent colors (used for card headers, icon highlights):
 
 1. **Always use shadcn components** (`components/ui/`) for any interactive element. Don't reach for raw HTML inputs, buttons, or selects.
 2. **Spanish, Latin American neutral** — no Argentina-specific voseo constructions in UI copy (use "vos" forms sparingly and only where natural for Paraguay). No references to Argentina.
-3. **Mobile-first** — design for 375px width first. Max content width is `max-w-lg` (512px) in customizers, `max-w-3xl` in landing sections.
+3. **Mobile-first** — design for 375px width first. Max content width is `max-w-lg` (512px) in customizers; landing sections vary (`max-w-3xl` to `max-w-5xl`) depending on the section.
 4. **No shadows, no gradients** — flat design only. Use borders (`border border-[#e5e7eb]`) and background tints (`colorAcento + "33"`) for depth.
 5. **Minimum button height 40px** — all interactive tap targets must be at least `h-10` (40px).
 6. **Prices always in Guaraníes** — format as `Gs. X.XXX` using `toLocaleString("es-PY")`. Never use `$` or `USD`.
-7. **Supabase client is untyped** — use `supabase` from `lib/supabase.ts` directly, no generic type parameters.
+7. **Four Supabase clients, pick the right one:** `lib/supabase.ts` (`supabase`, anon key, no session — fine for anonymous customer flows), `lib/supabase-browser.ts` (`createSupabaseBrowserClient()`, cookie-synced session for client components), `lib/supabase-server.ts` (`createSupabaseServerClient()`, cookie-synced session for server components/actions), `lib/supabase-admin.ts` (service-role key, bypasses RLS, server-only — never import from browser or client components). None use typed generics.

@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta · Flujo La semana de</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf6e7; --fg: #22244e; --primary: #336aea; --border: #e5e7eb; --muted: #6b6d8a;
+    --acento: #a8c5a0; --ok: #3f8f5a; --no: #c0392b; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ece8d8; font-family: "Inter", system-ui, sans-serif; color: var(--fg); }
+  h1, h2, h3 { font-family: "Rubik", sans-serif; margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* Marco de celular */
+  .tel { width: 375px; height: 812px; margin: 16px auto; background: var(--bg); border: 1px solid #d8d3bf; border-radius: 28px; overflow: clip; position: relative; display: flex; flex-direction: column; }
+  .pantalla { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .pantalla.on { display: flex; }
+  .scroll { flex: 1; overflow-y: auto; padding-bottom: 16px; }
+
+  .btn { height: 40px; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 0 14px; font-weight: 600; font-size: 14px; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.grande { height: 48px; font-size: 15px; width: 100%; }
+  .btn.link { border: 0; background: none; color: var(--primary); padding: 0 8px; }
+
+  /* ── Intro ── */
+  .intro-hero { padding: 24px 16px 8px; text-align: center; }
+  .intro-hero .eyebrow { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .intro-hero h1 { font-size: 26px; line-height: 1.15; margin: 6px 0 8px; }
+  .intro-hero p { font-size: 15px; line-height: 1.45; color: var(--muted); margin: 0; }
+
+  /* Mini tablero de ejemplo */
+  .mini-tablero { margin: 16px 16px 4px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .mini-tablero .tit { text-align: center; font-family: "Rubik"; font-weight: 600; font-size: 15px; color: #3D5240; margin-bottom: 8px; }
+  .mini-fila { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--acento) 22%, white); margin-bottom: 4px; }
+  .mini-fila .d { width: 34px; font-size: 11px; font-weight: 600; color: #3D5240; text-align: center; position: relative; }
+  .mini-fila .d.hoy { background: #ecbc5d; color: #fff; border-radius: 4px; padding: 2px 0; }
+  .mini-fila .f { width: 28px; height: 28px; border-radius: 5px; background: #fff; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .mini-fila .f.v { background: transparent; border: 1px dashed #c9d6c5; }
+  .mini-tablero .pie { font-size: 12px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+  .bloque { margin: 16px 16px 0; }
+  .bloque h2 { font-size: 17px; margin-bottom: 8px; }
+  .lista { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 12px; }
+  .item { display: flex; gap: 10px; padding: 10px 0; font-size: 14px; line-height: 1.4; }
+  .item + .item { border-top: 1px solid var(--border); }
+  .item .ic { width: 22px; height: 22px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .si .ic { background: var(--ok); }
+  .no .ic { background: var(--no); }
+  .item b { font-weight: 600; }
+  .item small { display: block; color: var(--muted); font-size: 13px; }
+  .item a { color: var(--primary); font-weight: 600; text-decoration: none; }
+
+  .pasos { display: flex; flex-direction: column; gap: 8px; }
+  .paso-i { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; font-size: 14px; line-height: 1.4; }
+  .paso-i .n { width: 28px; height: 28px; border-radius: 50%; background: var(--fg); color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; font-size: 13px; }
+  .paso-i small { display: block; color: var(--muted); font-size: 13px; }
+
+  .incluye { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .incluye div { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; font-size: 13px; line-height: 1.3; display: flex; gap: 8px; align-items: center; }
+  .incluye span { font-size: 20px; }
+
+  .pie-fijo { border-top: 1px solid var(--border); background: #fff; padding: 12px 16px 14px; }
+
+  /* ── Actividades ── */
+  .top { padding: 16px 16px 0; }
+  .barra-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .barra-top .volver { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 18px; flex: none; }
+  .progreso { display: flex; gap: 4px; flex: 1; }
+  .progreso span { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+  .progreso span.on { background: var(--primary); }
+  .paso { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .top h1 { font-size: 22px; line-height: 1.2; }
+  .top p { font-size: 14px; color: var(--muted); margin: 6px 0 12px; line-height: 1.4; }
+  .top p b { color: var(--fg); font-weight: 600; }
+
+  .filtros { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0 8px; border-bottom: 1px solid var(--border); }
+  .buscar { margin: 0 16px 8px; height: 40px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; background: #fff; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  .chip { height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--border); background: #fff; white-space: nowrap; font-size: 13px; font-weight: 500; flex: none; }
+  .chip.on { background: var(--fg); color: #fff; border-color: var(--fg); }
+  .chip .n { opacity: .6; margin-left: 2px; }
+
+  .seccion { padding: 14px 16px 6px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px; }
+  .card { position: relative; aspect-ratio: 1; border-radius: var(--radius); background: #fff; border: 1.5px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; }
+  .card .emo { font-size: 32px; line-height: 1; }
+  .card .lbl { font-size: 11.5px; font-weight: 600; text-align: center; margin-top: 6px; line-height: 1.15; }
+  .card.sel { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, white); }
+  .card .tag { position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; background: #ecbc5d; color: #fff; border-radius: 4px; padding: 2px 4px; }
+  .badge { position: absolute; top: 6px; right: 6px; min-width: 26px; height: 22px; border-radius: 11px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+  .card:not(.sel) .mas { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); background: #fff; font-size: 14px; line-height: 19px; text-align: center; color: var(--muted); }
+  .card.crear { border: 1.5px dashed #9fa3c2; background: transparent; color: var(--primary); }
+  .card.crear .emo { font-size: 26px; }
+
+  .vacio { padding: 8px 16px 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+
+  .libres { margin: 8px 16px 0; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .libres .ico { width: 44px; height: 44px; border-radius: 10px; border: 1.5px dashed #b8b8b8; display: flex; align-items: center; justify-content: center; font-size: 20px; flex: none; }
+  .libres .txt { flex: 1; line-height: 1.3; }
+  .libres small { display: block; color: var(--muted); font-size: 12px; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; flex: none; background: #fff; }
+  .stepper button { width: 40px; height: 40px; border: 0; background: #fff; font-size: 18px; }
+  .stepper span { min-width: 28px; text-align: center; font-weight: 600; }
+
+  .barra { border-top: 1px solid var(--border); background: #fff; padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .cuenta { display: flex; justify-content: space-between; font-size: 13px; }
+  .cuenta b { font-weight: 600; }
+
+  /* ── Hojas inferiores ── */
+  .velo { position: absolute; inset: 0; background: rgba(34,36,78,.35); display: none; z-index: 5; }
+  .hoja { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0; padding: 16px 16px 20px; z-index: 6; transform: translateY(105%); transition: transform .2s, visibility .2s; max-height: 92%; overflow-y: auto; visibility: hidden; }
+  .tel.velo-on .velo { display: block; }
+  .hoja.on { transform: none; visibility: visible; }
+  .hoja .cab { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .hoja .cab .mini { width: 56px; height: 56px; border-radius: 10px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 28px; flex: none; }
+  .hoja h3 { font-size: 18px; }
+  .hoja .cab p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .etq { font-size: 13px; font-weight: 600; margin: 0 0 6px; display: block; }
+  .frecs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .frec { height: 52px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 14px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+  .frec small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .frec.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, white); color: var(--primary); }
+  .otra { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: 14px; }
+  .acciones { display: flex; gap: 8px; }
+  .acciones .btn { flex: 1; height: 48px; }
+  .quitar { color: var(--no); }
+
+  /* Crear actividad */
+  .campo { width: 100%; height: 44px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; margin-bottom: 4px; }
+  .ayuda { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.4; }
+  .emojis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 6px; }
+  .emojis button { height: 44px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 22px; }
+  .emojis button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, white); }
+  .previa { display: flex; gap: 12px; align-items: center; background: var(--bg); border-radius: var(--radius); padding: 10px; margin-bottom: 14px; }
+  .previa .card { width: 76px; flex: none; }
+  .previa p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 110px; background: var(--fg); color: #fff; font-size: 13px; border-radius: 10px; padding: 10px 12px; z-index: 4; display: none; }
+  .toast.on { display: block; }
+
+  .nota-maqueta { max-width: 375px; margin: 0 auto 24px; font-size: 12px; color: #6b6d8a; line-height: 1.5; padding: 0 8px; }
+
+  /* ── Preguntas guiadas ── */
+  .sub-prog { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .pregunta h1 { font-size: 21px; line-height: 1.2; }
+  .pregunta .hint { font-size: 14px; color: var(--muted); margin: 6px 0 0; line-height: 1.4; }
+
+  /* Mini tablero en vivo (pegajoso arriba) */
+  .vivo { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 16px 10px; border-bottom: 1px solid var(--border); }
+  .vivo .tablero { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px; }
+  .vivo .fila { display: flex; align-items: center; gap: 3px; padding: 2px 3px; border-radius: 5px; background: color-mix(in srgb, var(--acento) 22%, white); }
+  .vivo .fila + .fila { margin-top: 2px; }
+  .vivo .fila.finde { background: color-mix(in srgb, var(--acento) 45%, white); }
+  .vivo .fila.foco { outline: 2px solid var(--primary); outline-offset: -1px; }
+  .vivo .d { width: 30px; font-size: 10px; font-weight: 600; color: #3D5240; flex: none; }
+  .vivo .f { width: 22px; height: 22px; border-radius: 4px; background: #fff; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
+  .vivo .f.v { background: transparent; border: 1px dashed #c9d6c5; }
+  .vivo .f.nuevo { animation: pop .3s; }
+  @keyframes pop { from { transform: scale(.4); } to { transform: none; } }
+  .vivo .bolsita { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; gap: 6px; align-items: center; min-height: 18px; }
+
+  .card .dias { font-size: 10px; font-weight: 600; color: var(--primary); margin-top: 3px; }
+
+  /* Hoja de días */
+  .dias-sel { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+  .dias-sel.finde { grid-template-columns: 1fr 1fr; }
+  .dias-sel button { height: 48px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-weight: 600; font-size: 14px; }
+  .dias-sel button.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+  .omitir { display: block; margin: 0 auto; }
+
+  /* ── Secciones plegables ── */
+  .vivo.compacto .f { width: 18px; height: 18px; font-size: 11px; }
+  .vivo.compacto .fila { padding: 1px 3px; }
+  .secs { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+  .sec { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+  .sec.abierta { border-color: var(--fg); }
+  .sec-cab { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: none; border: 0; text-align: left; }
+  .sec-cab .ico { width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--acento) 30%, white); display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
+  .sec-cab .tx { flex: 1; min-width: 0; }
+  .sec-cab .tx b { display: block; font-family: "Rubik"; font-weight: 600; font-size: 15px; }
+  .sec-cab .tx small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .sec-cab .tx small.ok { color: var(--ok); font-weight: 600; }
+  .sec-cab .chev { font-size: 14px; color: var(--muted); transition: transform .2s; flex: none; }
+  .sec.abierta .chev { transform: rotate(180deg); }
+  .sec-cuerpo { display: none; padding: 0 12px 12px; }
+  .sec.abierta .sec-cuerpo { display: block; }
+  .sec-cuerpo .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.4; }
+  .sec-cuerpo .grid { padding: 0; }
+  .sec-cuerpo .listo { margin-top: 10px; width: 100%; }
+  .sec { scroll-margin-top: 215px; }
+  .bolsita:empty { display: none; }
+
+  /* ── Tus fichas (sueltas) ── */
+  .mis { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mis-cab { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+  .mis-cab b { font-family: "Rubik"; font-weight: 600; font-size: 15px; }
+  .mis-cab .btn.link { height: 40px; font-size: 13px; }
+  .pila { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; min-height: 58px; align-items: center; }
+  .ficha-s { position: relative; width: 44px; height: 44px; flex: none; border-radius: 8px; background: #fff; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  /* Si hay más de una, se ve como una pila de fichas */
+  .ficha-s.mas1 { box-shadow: none; outline: 1px solid #ddd; outline-offset: 0; }
+  .ficha-s.mas1::before { content: ""; position: absolute; inset: 0; border-radius: 8px; background: #fff; border: 1px solid #ddd; transform: translate(4px, -4px); z-index: -1; }
+  .ficha-s.nuevo { animation: pop .3s; }
+  .ficha-s .x { position: absolute; bottom: -6px; right: -8px; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--fg); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .pila .vacia { font-size: 13px; color: var(--muted); }
+  .velcro-nota { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Hoja de ejemplo armado */
+  .ej .tablero { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 6px; margin-bottom: 10px; }
+  .ej .fila { display: flex; align-items: center; gap: 3px; padding: 2px 3px; border-radius: 5px; background: color-mix(in srgb, var(--acento) 22%, white); }
+  .ej .fila + .fila { margin-top: 2px; }
+  .ej .fila.finde { background: color-mix(in srgb, var(--acento) 45%, white); }
+  .ej .d { width: 30px; font-size: 10px; font-weight: 600; color: #3D5240; flex: none; }
+  .ej .f { width: 30px; height: 30px; border-radius: 4px; background: #fff; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
+  .ej .f.v { background: transparent; border: 1px dashed #c9d6c5; }
+  .ej .aviso-v { background: color-mix(in srgb, #ecbc5d 18%, white); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.4; margin-bottom: 12px; display: flex; gap: 8px; }
+  .sec { scroll-margin-top: 120px; }
+
+  /* ── Flujo completo: nombre, color, resumen ── */
+  @font-face { font-family: "Figtree"; src: url("../public/fonts/Figtree-Bold.woff") format("woff"); font-weight: 700; }
+  @font-face { font-family: "KGPrimaryPenmanship"; src: url("../public/fonts/KGPrimaryPenmanship.ttf") format("truetype"); }
+
+  .cuerpo { padding: 0 16px; }
+  .campo-grande { width: 100%; height: 52px; border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; font: inherit; font-size: 18px; background: #fff; }
+  .generos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .generos button { height: 56px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-weight: 600; font-size: 15px; }
+  .generos button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, white); color: var(--primary); }
+  .colores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .colores button { aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; }
+  .colores button.on { border-color: var(--fg); }
+  .colores-lbl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: 11px; text-align: center; color: var(--muted); margin-top: 4px; }
+
+  /* Tablero A3 en miniatura (como se imprime: vacío, con velcro) */
+  .a3 { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px 8px; aspect-ratio: 297 / 420; display: flex; flex-direction: column; }
+  .a3 .sub { font-family: "KGPrimaryPenmanship", cursive; color: #7A9080; text-align: center; font-size: 15px; line-height: 1; }
+  .a3 .nom { font-family: "Figtree", sans-serif; font-weight: 700; color: #3D5240; text-align: center; font-size: 30px; line-height: 1.05; margin-bottom: 8px; }
+  .a3 .filas { flex: 1; display: flex; flex-direction: column; gap: 4px; justify-content: space-between; }
+  .a3 .fila { flex: 1; display: flex; align-items: center; gap: 3px; padding: 0 4px; border-radius: 5px; background: color-mix(in srgb, var(--acento) 22%, white); }
+  .a3 .fila.finde { background: color-mix(in srgb, var(--acento) 45%, white); }
+  .a3 .d { width: 46px; height: 70%; flex: none; background: #fff; border-radius: 4px; font-family: "Figtree"; font-weight: 700; font-size: 9px; color: #3D5240; display: flex; align-items: center; justify-content: center; }
+  .a3 .v { flex: 1; aspect-ratio: 1; max-height: 80%; border-radius: 3px; border: 1px dashed color-mix(in srgb, var(--acento) 70%, #999); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--acento) 8%, white); font-size: 12px; }
+  .a3 .v::after { content: ""; width: 30%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 1px solid #e2e2e2; }
+  .a3 .v.lleno { background: #fff; border: 1px solid #ddd; }
+  .a3 .v.lleno::after { display: none; }
+  .a3-wrap { width: 230px; margin: 0 auto; }
+  .a3-pie { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* Resumen */
+  .bloque-r { margin: 16px 16px 0; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .bloque-r h2 { font-size: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .bloque-r h2 .btn.link { height: 32px; font-size: 13px; font-family: "Inter"; }
+  .bloque-r .grupo-t { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 6px; }
+  .renglon { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; }
+  .renglon .fi { width: 34px; height: 34px; border-radius: 6px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
+  .renglon .nm { flex: 1; }
+  .renglon .nm small { display: block; font-size: 12px; color: var(--muted); }
+  .renglon .ct { font-weight: 600; }
+  .total-r { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; font-weight: 600; }
+  .incluye-r { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .incluye-r div { display: flex; gap: 10px; align-items: center; }
+  .incluye-r span { font-size: 18px; width: 24px; text-align: center; }
+  .sigue { margin: 16px 16px 0; padding: 12px 14px; border-radius: var(--radius); background: color-mix(in srgb, #ecbc5d 18%, white); font-size: 13px; line-height: 1.45; display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="tel" id="tel">
+
+  <!-- ═════════ Pantalla 0: Qué es ═════════ -->
+  <section class="pantalla on" id="pIntro">
+    <div class="scroll">
+      <div class="intro-hero">
+        <div class="eyebrow">Tablero semanal</div>
+        <h1>La semana de tu hijo, a la vista</h1>
+        <p>Un tablero para que sepa qué pasa cada día: cuándo hay cole, cuándo hay fútbol, cuándo va a lo de los abuelos. Saber qué viene le da tranquilidad.</p>
+      </div>
+
+      <div class="mini-tablero" aria-hidden="true">
+        <div class="tit">La semana de Sofía</div>
+        <div class="mini-fila"><span class="d">Lun</span><span class="f">🏫</span><span class="f">🍽️</span><span class="f">⚽</span><span class="f v"></span><span class="f v"></span></div>
+        <div class="mini-fila"><span class="d hoy">HOY</span><span class="f">🏫</span><span class="f">👵</span><span class="f">🎨</span><span class="f v"></span><span class="f v"></span></div>
+        <div class="mini-fila"><span class="d">Mié</span><span class="f">🏫</span><span class="f">🍽️</span><span class="f">🏊</span><span class="f v"></span><span class="f v"></span></div>
+        <div class="mini-fila"><span class="d">…</span><span class="f v"></span><span class="f v"></span><span class="f v"></span><span class="f v"></span><span class="f v"></span></div>
+        <div class="pie">Las fichas se pegan y se despegan: cada semana se arma distinta.</div>
+      </div>
+
+      <div class="bloque">
+        <h2>Qué es</h2>
+        <div class="lista si">
+          <div class="item"><span class="ic">✓</span><div><b>Las actividades grandes de cada día</b><small>Cole, almuerzo en casa, deporte, visitas, salidas, cumpleaños.</small></div></div>
+          <div class="item"><span class="ic">✓</span><div><b>Armable</b><small>Fichas sueltas con velcro. Lo arman juntos y lo cambian cuando cambia la semana.</small></div></div>
+          <div class="item"><span class="ic">✓</span><div><b>Hecho con las actividades de tu familia</b><small>Elegís de la lista y creás las que falten.</small></div></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h2>Qué no es</h2>
+        <div class="lista no">
+          <div class="item"><span class="ic">✕</span><div><b>No es la rutina paso a paso</b><small>Cepillarse, vestirse, ponerse el pijama… para eso está el <a href="#">Tablero de Rutinas</a>. Se complementan.</small></div></div>
+          <div class="item"><span class="ic">✕</span><div><b>No es un horario</b><small>No lleva horas: muestra qué pasa cada día, en orden.</small></div></div>
+          <div class="item"><span class="ic">✕</span><div><b>No viene armado</b><small>No imprimimos una semana fija. Te llegan las fichas para armarla.</small></div></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h2>Cómo se usa</h2>
+        <div class="pasos">
+          <div class="paso-i"><span class="n">1</span><div><b>Contás cómo es su semana</b><small>Colegio y actividades fijas, extras, familiares y ocasionales. Vas y volvés cuando quieras.</small></div></div>
+          <div class="paso-i"><span class="n">2</span><div><b>Te llega todo listo</b><small>El tablero con su nombre, las fichas recortadas y una bolsita para guardarlas.</small></div></div>
+          <div class="paso-i"><span class="n">3</span><div><b>Arman la semana juntos</b><small>El domingo pegan las fichas de cada día. Cada mañana mueven el cartel HOY.</small></div></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h2>Qué incluye</h2>
+        <div class="incluye">
+          <div><span>🗓️</span>Tablero A3 con su nombre</div>
+          <div><span>🃏</span>Fichas de actividades</div>
+          <div><span>☀️</span>Cartel HOY</div>
+          <div><span>👝</span>Bolsita para las fichas</div>
+        </div>
+      </div>
+    </div>
+    <div class="pie-fijo"><button class="btn primary grande" id="empezar">Empezar a armarlo</button></div>
+  </section>
+
+  <!-- ═════════ Paso 1: Nombre ═════════ -->
+  <section class="pantalla" id="pNombre">
+    <div class="scroll">
+      <div class="top">
+        <div class="barra-top">
+          <button class="volver" data-ir="pIntro" aria-label="Volver">←</button>
+          <div class="progreso"><span class="on"></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="paso">Paso 1 de 4 · Nombre</div>
+        <h1>¿Para quién es el tablero?</h1>
+        <p>Va impreso grande arriba: "La semana de…".</p>
+      </div>
+      <div class="cuerpo">
+        <label class="etq" for="inNombre">Nombre</label>
+        <input class="campo-grande" id="inNombre" maxlength="12" value="Sofía" autocomplete="off">
+        <p class="ayuda" style="margin-top:6px">Hasta 12 letras. Como le dicen en casa.</p>
+        <span class="etq">Es…</span>
+        <div class="generos" id="generos"><button data-g="nina" class="on">Niña</button><button data-g="nino">Niño</button></div>
+        <p class="ayuda" style="margin-top:6px">Lo usamos para elegir las ilustraciones (nene o nena).</p>
+      </div>
+    </div>
+    <div class="pie-fijo"><button class="btn primary grande" data-ir="pColor">Siguiente</button></div>
+  </section>
+
+  <!-- ═════════ Paso 2: Color ═════════ -->
+  <section class="pantalla" id="pColor">
+    <div class="scroll">
+      <div class="top">
+        <div class="barra-top">
+          <button class="volver" data-ir="pNombre" aria-label="Volver">←</button>
+          <div class="progreso"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        </div>
+        <div class="paso">Paso 2 de 4 · Color</div>
+        <h1>Elegí el color del tablero</h1>
+        <p>Es el color de las filas de cada día.</p>
+      </div>
+      <div class="cuerpo">
+        <div class="colores" id="colores"></div>
+        <div class="colores-lbl"><span>Verde salvia</span><span>Rosa polvoso</span><span>Azul cielo</span><span>Amarillo cálido</span></div>
+        <div class="a3-wrap" style="margin-top:18px"><div class="a3" data-a3></div></div>
+      </div>
+    </div>
+    <div class="pie-fijo"><button class="btn primary grande" data-ir="pActiv">Siguiente</button></div>
+  </section>
+
+  <!-- ═════════ Paso 4: Tu tablero y tus fichas ═════════ -->
+  <section class="pantalla" id="pResumen">
+    <div class="scroll" id="scrollResumen">
+      <div class="top">
+        <div class="barra-top">
+          <button class="volver" data-ir="pActiv" aria-label="Volver">←</button>
+          <div class="progreso"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+        </div>
+        <div class="paso">Paso 4 de 4 · Tu pedido</div>
+        <h1 id="rTit">Así llega el tablero</h1>
+        <p>El tablero viene vacío, con un velcro en cada lugar. Las fichas vienen aparte.</p>
+      </div>
+
+      <div class="a3-wrap"><div class="a3" data-a3></div></div>
+      <div class="a3-pie">Tablero A3 · 7 días × 8 lugares</div>
+
+      <div class="bloque-r">
+        <h2><span>Tus fichas</span><button class="btn link" data-ir="pActiv">Editar</button></h2>
+        <div id="rFichas"></div>
+      </div>
+
+      <div class="bloque-r">
+        <h2>También incluye</h2>
+        <div class="incluye-r">
+          <div><span>☀️</span>Cartel HOY para marcar el día</div>
+          <div><span>👝</span>Bolsita para guardar las fichas que no usan</div>
+          <div><span>🧲</span>Velcro en el tablero y en cada ficha</div>
+        </div>
+      </div>
+
+      <div class="sigue"><span>🗓️</span><span><b>¿Y después?</b> Cuando llegue, arman la semana juntos: pegan las fichas en cada día y cada mañana mueven el cartel HOY. La semana siguiente la cambian como quieran.</span></div>
+    </div>
+    <div class="pie-fijo"><button class="btn primary grande">Agregar al carrito</button></div>
+  </section>
+
+  <!-- ═════════ Pantalla: Actividades (secciones plegables) ═════════ -->
+  <section class="pantalla" id="pActiv">
+    <div class="scroll" id="scrollActiv">
+      <div class="top">
+        <div class="barra-top">
+          <button class="volver" id="volver" aria-label="Volver">←</button>
+          <div class="progreso"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+        </div>
+        <div class="paso">Paso 3 de 4 · Actividades</div>
+        <h1 id="tituloActiv">¿Qué hace Sofía en la semana?</h1>
+        <p>Elegí sus actividades y te mandamos una ficha por cada vez. Son sueltas con velcro: después las pegan donde quieran.</p>
+      </div>
+
+      <div class="mis">
+        <div class="mis-cab"><span><b>Sus fichas</b> · <span id="nFichas">0</span></span><button class="btn link" id="verEjemplo">Ver un ejemplo armado</button></div>
+        <div class="pila" id="pila"></div>
+      </div>
+
+      <div class="secs" id="secs"></div>
+    </div>
+
+    <div class="barra">
+      <div class="cuenta"><span id="resumen"></span><span id="faltan"></span></div>
+      <button class="btn primary grande" id="siguiente">Ver mi tablero</button>
+    </div>
+  </section>
+
+  <div class="velo" id="velo"></div>
+
+  <!-- Hoja: qué días -->
+  <div class="hoja" id="hDias">
+    <div class="cab">
+      <div class="mini" id="dMini"></div>
+      <div><h3 id="dTit"></h3><p>¿Qué días?</p></div>
+    </div>
+    <div class="dias-sel" id="diasSel"></div>
+    <p class="ayuda" style="text-align:center">Va una ficha por cada día.</p>
+    <div class="acciones">
+      <button class="btn quitar" id="dQuitar">Quitar</button>
+      <button class="btn primary" id="dListo">Listo</button>
+    </div>
+  </div>
+
+  <!-- Hoja: ejemplo armado -->
+  <div class="hoja ej" id="hEjemplo">
+    <h3 style="margin-bottom:10px">Así podría quedar una semana</h3>
+    <div class="aviso-v"><span>🧲</span><span>Es solo un ejemplo. Cada ficha se pega y se despega con velcro: la acomodan como quieran y la cambian cada semana.</span></div>
+    <div class="tablero" id="tablero"></div>
+    <div class="acciones"><button class="btn primary" id="eCerrar">Entendido</button></div>
+  </div>
+
+  <!-- Hoja: crear actividad -->
+  <div class="hoja" id="hCrear">
+    <h3 style="margin-bottom:12px">Agregar otra actividad</h3>
+    <label class="etq" for="cNombre">Nombre</label>
+    <input class="campo" id="cNombre" maxlength="20" placeholder="Ej: Inglés con Ana">
+    <p class="ayuda">Corto y claro, como lo dirían en casa.</p>
+    <span class="etq">Dibujo</span>
+    <div class="emojis" id="emojis"></div>
+    <p class="ayuda">Es provisorio: antes de imprimir lo cambiamos por una ilustración del mismo estilo que el resto.</p>
+    <div class="acciones">
+      <button class="btn" id="cCancelar">Cancelar</button>
+      <button class="btn primary" id="cCrear" disabled style="opacity:.5">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<p class="nota-maqueta">
+  <b>Maqueta:</b> arriba se ven las fichas sueltas que van a llegar (con ×N), no un tablero ordenado, para que no parezca que se imprime en ese orden.
+  El ejemplo armado es opcional y aclara lo del velcro. Grupos: Colegio y actividades fijas (un toque = lunes a viernes; tocarla de nuevo deja cambiar los días),
+  Actividades extras y Familia (por días), Ocasionales (1 ficha de cada una).
+</p>
+
+<script>
+  const NOMBRE = "Sofía";
+  const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+  const LV = [0, 1, 2, 3, 4];
+
+  // modo: "lv" = un toque y va L–V (se puede cambiar) · "dias" = elegir días · "una" = 1 ficha
+  const SECCIONES = [
+    { id: "fijas", ico: "🏫", tit: "Colegio y actividades fijas", modo: "lv",
+      hint: "Lo que hace todos los días de semana. Un toque y va de lunes a viernes; tocala de nuevo para cambiar los días.",
+      ops: [["cole", "Ir al cole", "🏫"], ["guarde", "Guardería", "🧸"], ["almuerzo-cole", "Almuerzo en el cole", "🥪"],
+            ["almuerzo-casa", "Almuerzo en casa", "🍽️"], ["transporte", "Transporte escolar", "🚌"], ["tarea", "Tarea", "📚"],
+            ["ninera", "Niñera", "🧑‍🍼"], ["siesta", "Siesta", "😴"]] },
+    { id: "extras", ico: "⚽", tit: "Actividades extras", modo: "dias",
+      hint: "Deportes, clases y talleres. Tocá una y elegí los días.",
+      ops: [["futbol", "Fútbol", "⚽"], ["natacion", "Natación", "🏊"], ["danza", "Danza", "🩰"], ["tenis", "Tenis", "🎾"],
+            ["ingles", "Inglés", "🔤"], ["musica", "Música", "🎵"], ["arte", "Arte", "🎨"], ["particular", "Clase particular", "📖"],
+            ["catequesis", "Catequesis", "✝️"], ["terapia", "Terapia", "💬"]] },
+    { id: "familia", ico: "👨‍👩‍👧", tit: "Actividades familiares", modo: "dias",
+      hint: "Con quién está y qué hacen juntos. Tocá y elegí los días.",
+      ops: [["abuelos", "Abuelos", "👵"], ["casa-papa", "Casa de papá", "🏡"], ["casa-mama", "Casa de mamá", "🏠"], ["primos", "Primos", "👧"],
+            ["iglesia", "Iglesia", "⛪"], ["asado", "Asado", "🍖"], ["plaza", "Plaza", "🛝"], ["paseo", "Paseo", "🌳"],
+            ["comer-afuera", "Comer afuera", "🍔"], ["peli", "Peli en casa", "🍿"], ["dia-casa", "Día en casa", "🛋️"]] },
+    { id: "ocasionales", ico: "🎂", tit: "Ocasionales", modo: "una",
+      hint: "Lo que pasa algunas semanas. Va una ficha de cada una para usar cuando toque.",
+      ops: [["cumple", "Cumpleaños", "🎂"], ["doctor", "Doctor", "🩺"], ["dentista", "Dentista", "🦷"], ["sin-clases", "No hay clases", "🚫"],
+            ["excursion", "Excursión", "🚌"], ["amigos", "Jugar con amigos", "🤝"], ["visita", "Viene visita", "🚪"], ["cine", "Cine", "🎬"],
+            ["viaje", "Viaje", "✈️"], ["feriado", "Feriado", "📅"], ["vacuna", "Vacuna", "💉"], ["super", "Súper", "🛒"]] },
+  ];
+  const EMOJIS = ["⭐", "🏃", "🎹", "🥋", "🏀", "⚾", "🐴", "🧘", "🎤", "🧪", "🙏", "🐶", "🚗", "🏥", "🎒", "📚", "🌳", "🏕️", "🎁", "❤️", "👨‍👩‍👧", "🧑‍🏫", "🎈", "🌙"];
+
+  const elegido = {};                 // "sec:id" → { nombre, emo, dias: [] }  (ocasionales: dias vacío = 1 ficha)
+  const tocadas = new Set();
+  let abiertaSec = "fijas", abierta = null, emoNueva = "⭐", seccionCrear = null, ultimo = null;
+  const $ = (id) => document.getElementById(id);
+  const S = (id) => SECCIONES.find(s => s.id === id);
+  const key = (s, id) => s + ":" + id;
+  const delSec = (s) => Object.entries(elegido).filter(([k]) => k.startsWith(s + ":")).map(([, e]) => e);
+  const n = (e) => e.dias.length || 1;
+
+  // Sus fichas: pila de fichas sueltas con ×N (no un tablero ordenado)
+  function renderPila() {
+    const items = SECCIONES.flatMap(s => Object.entries(elegido).filter(([k]) => k.startsWith(s.id + ":")));
+    $("pila").innerHTML = items.length
+      ? items.map(([k, e]) => `<span class="ficha-s ${n(e) > 1 ? "mas1" : ""} ${k === ultimo ? "nuevo" : ""}" title="${e.nombre}">${e.emo}${n(e) > 1 ? `<span class="x">×${n(e)}</span>` : ""}</span>`).join("")
+      : `<span class="vacia">Todavía no elegiste ninguna.</span>`;
+    $("nFichas").textContent = items.reduce((a, [, e]) => a + n(e), 0);
+  }
+
+  // Ejemplo: reparte las fichas por sus días (las ocasionales no van)
+  function renderEjemplo() {
+    const filas = DIAS.map(() => []);
+    for (const s of SECCIONES) for (const [k, e] of Object.entries(elegido)) if (k.startsWith(s.id + ":")) e.dias.forEach(d => filas[d].push(e.emo));
+    $("tablero").innerHTML = filas.map((f, i) => `
+      <div class="fila ${i >= 5 ? "finde" : ""}"><span class="d">${DIAS[i]}</span>
+        ${Array.from({ length: 8 }, (_, j) => f[j] ? `<span class="f">${f[j]}</span>` : `<span class="f v"></span>`).join("")}
+      </div>`).join("");
+  }
+
+  function resumenSec(s) {
+    const es = delSec(s.id);
+    if (es.length) return `<small class="ok">✓ ${es.map(e => e.emo + " " + e.nombre).join(", ")}</small>`;
+    return `<small>${tocadas.has(s.id) ? "Nada elegido" : "Sin revisar"}</small>`;
+  }
+
+  function diasTxt(d) {
+    if (d.length === 5 && LV.every(x => d.includes(x))) return "Lun a Vie";
+    if (d.length === 7) return "Todos los días";
+    return d.map(x => DIAS[x]).join(" · ");
+  }
+
+  function cardHTML(s, [id, nombre, emo, nueva]) {
+    const e = elegido[key(s.id, id)];
+    const dias = e && e.dias.length ? `<div class="dias">${diasTxt(e.dias)}</div>` : "";
+    return `<button class="card ${e ? "sel" : ""}" data-sec="${s.id}" data-id="${id}">
+      ${nueva ? '<span class="tag">Nueva</span>' : ""}
+      <div class="emo">${emo}</div><div class="lbl">${nombre}</div>${dias}
+      ${e ? `<span class="badge">✓</span>` : `<span class="mas">+</span>`}
+    </button>`;
+  }
+
+  function render() {
+    $("secs").innerHTML = SECCIONES.map(s => `
+      <div class="sec ${abiertaSec === s.id ? "abierta" : ""}" id="sec-${s.id}">
+        <button class="sec-cab" data-abrir="${s.id}" aria-expanded="${abiertaSec === s.id}">
+          <span class="ico">${s.ico}</span>
+          <span class="tx"><b>${s.tit}</b>${resumenSec(s)}</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="sec-cuerpo">
+          <p class="hint">${s.hint}</p>
+          <div class="grid">${s.ops.map(o => cardHTML(s, o)).join("")}
+            <button class="card crear" data-crear="${s.id}"><div class="emo">＋</div><div class="lbl">Otra</div></button>
+          </div>
+          <button class="btn listo" data-listo="${s.id}">Listo</button>
+        </div>
+      </div>`).join("");
+
+    const sinRevisar = SECCIONES.filter(s => !tocadas.has(s.id) && !delSec(s.id).length).length;
+    $("resumen").innerHTML = `<b>${Object.values(elegido).reduce((a, e) => a + n(e), 0)}</b> fichas`;
+    $("faltan").textContent = sinRevisar ? `${sinRevisar} ${sinRevisar === 1 ? "grupo" : "grupos"} sin revisar` : "Todo revisado ✓";
+    renderPila();
+  }
+
+  function abrirSec(id) {
+    abiertaSec = abiertaSec === id ? null : id;
+    render();
+    if (abiertaSec) $("sec-" + id).scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  // ── Elegir ──
+  function abrirDias(k, nombre, emo, dias) {
+    abierta = { k, nombre, emo, dias };
+    $("dMini").textContent = emo; $("dTit").textContent = nombre;
+    $("dQuitar").textContent = elegido[k] ? "Quitar" : "Cancelar";
+    pintarDias();
+    $("tel").classList.add("velo-on"); $("hDias").classList.add("on");
+  }
+  function tocar(secId, id) {
+    const s = S(secId), k = key(secId, id);
+    const [, nombre, emo] = s.ops.find(o => o[0] === id);
+    if (s.modo === "una") {
+      if (elegido[k]) delete elegido[k]; else { elegido[k] = { nombre, emo, dias: [] }; ultimo = k; }
+      render();
+    } else if (s.modo === "lv" && !elegido[k]) {
+      elegido[k] = { nombre, emo, dias: [...LV] }; ultimo = k; render();   // primer toque: L–V directo
+    } else {
+      abrirDias(k, nombre, emo, elegido[k] ? [...elegido[k].dias] : []);   // ya elegida (o modo días): elegir días
+    }
+  }
+  function pintarDias() {
+    $("diasSel").innerHTML = DIAS.map((d, i) => `<button data-d="${i}" class="${abierta.dias.includes(i) ? "on" : ""}">${d}</button>`).join("");
+    $("dListo").disabled = !abierta.dias.length; $("dListo").style.opacity = abierta.dias.length ? 1 : .5;
+  }
+  function cerrarHojas() { $("tel").classList.remove("velo-on"); document.querySelectorAll(".hoja").forEach(h => h.classList.remove("on")); abierta = null; render(); }
+
+  $("diasSel").addEventListener("click", (e) => {
+    const d = e.target.dataset.d; if (d === undefined) return;
+    const x = +d; abierta.dias = abierta.dias.includes(x) ? abierta.dias.filter(y => y !== x) : [...abierta.dias, x].sort();
+    pintarDias();
+  });
+  $("dListo").onclick = () => { elegido[abierta.k] = { nombre: abierta.nombre, emo: abierta.emo, dias: abierta.dias }; ultimo = abierta.k; cerrarHojas(); };
+  $("dQuitar").onclick = () => { delete elegido[abierta.k]; cerrarHojas(); };
+  $("velo").onclick = cerrarHojas;
+
+  // ── Ejemplo armado ──
+  $("verEjemplo").onclick = () => { renderEjemplo(); $("tel").classList.add("velo-on"); $("hEjemplo").classList.add("on"); };
+  $("eCerrar").onclick = cerrarHojas;
+
+  // ── Otra actividad ──
+  function abrirCrear(secId) { seccionCrear = secId; $("cNombre").value = ""; emoNueva = "⭐"; pintarCrear(); $("tel").classList.add("velo-on"); $("hCrear").classList.add("on"); setTimeout(() => $("cNombre").focus(), 220); }
+  function pintarCrear() {
+    const v = $("cNombre").value.trim();
+    $("emojis").innerHTML = EMOJIS.map(e => `<button class="${e === emoNueva ? "on" : ""}" data-e="${e}">${e}</button>`).join("");
+    $("cCrear").disabled = !v; $("cCrear").style.opacity = v ? 1 : .5;
+  }
+  $("cNombre").addEventListener("input", pintarCrear);
+  $("emojis").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { emoNueva = b.dataset.e; pintarCrear(); } });
+  $("cCancelar").onclick = cerrarHojas;
+  $("cCrear").onclick = () => {
+    const nombre = $("cNombre").value.trim(); if (!nombre) return;
+    const id = "mia-" + Date.now();
+    S(seccionCrear).ops.push([id, nombre, emoNueva, true]);
+    $("hCrear").classList.remove("on"); $("tel").classList.remove("velo-on");
+    tocar(seccionCrear, id);
+  };
+
+  // ── Eventos de la lista ──
+  $("secs").addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.abrir) return abrirSec(t.dataset.abrir);
+    if (t.dataset.crear) return abrirCrear(t.dataset.crear);
+    if (t.dataset.listo) {
+      tocadas.add(t.dataset.listo);
+      const sig = SECCIONES.find(s => !tocadas.has(s.id) && !delSec(s.id).length);
+      abiertaSec = sig ? sig.id : null;
+      render();
+      if (abiertaSec) $("sec-" + abiertaSec).scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
+    if (t.dataset.sec) tocar(t.dataset.sec, t.dataset.id);
+  });
+
+  $("volver").onclick = () => { $("pActiv").classList.remove("on"); $("pIntro").classList.add("on"); };
+  $("empezar").onclick = () => { $("pIntro").classList.remove("on"); $("pActiv").classList.add("on"); render(); };
+
+  // ══════════ Flujo completo: Intro → Nombre → Color → Actividades → Tu pedido ══════════
+  const COLORES = ["#a8c5a0", "#e8b4b8", "#a8c8e8", "#f5d78e"];
+  const DIAS_LARGOS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  let nombre = "Sofía";
+
+  function ir(id) {
+    document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("on", p.id === id));
+    if (id === "pActiv") { $("tituloActiv").textContent = `¿Qué hace ${nombre} en la semana?`; render(); }
+    if (id === "pResumen") renderResumen();
+    pintarA3();
+    const sc = document.querySelector(`#${id} .scroll`); if (sc) sc.scrollTop = 0;
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) ir(b.dataset.ir); });
+  $("empezar").onclick = () => ir("pNombre");
+  $("volver").onclick = () => ir("pColor");
+  $("siguiente").onclick = () => ir("pResumen");
+
+  $("inNombre").addEventListener("input", (e) => { nombre = e.target.value.trim() || "…"; pintarA3(); });
+  $("generos").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    [...$("generos").children].forEach(x => x.classList.toggle("on", x === b));
+  });
+  $("colores").innerHTML = COLORES.map((c, i) => `<button data-c="${c}" class="${i === 0 ? "on" : ""}" style="background:${c}" aria-label="Color ${i + 1}"></button>`).join("");
+  $("colores").addEventListener("click", (e) => {
+    const c = e.target.dataset.c; if (!c) return;
+    document.documentElement.style.setProperty("--acento", c);
+    [...$("colores").children].forEach(x => x.classList.toggle("on", x.dataset.c === c));
+  });
+
+  // Tablero como se imprime: vacío, con un velcro en cada lugar
+  function pintarA3() {
+    document.querySelectorAll("[data-a3]").forEach(el => {
+      el.innerHTML = `<div class="sub">La semana de</div><div class="nom">${nombre}</div>
+        <div class="filas">${DIAS_LARGOS.map((d, i) => `<div class="fila ${i >= 5 ? "finde" : ""}"><span class="d">${d}</span>${'<span class="v"></span>'.repeat(8)}</div>`).join("")}</div>`;
+    });
+  }
+
+  function renderResumen() {
+    $("rTit").textContent = `Así llega el tablero de ${nombre}`;
+    let html = "", total = 0;
+    for (const s of SECCIONES) {
+      const items = Object.entries(elegido).filter(([k]) => k.startsWith(s.id + ":")).map(([, e]) => e);
+      if (!items.length) continue;
+      html += `<div class="grupo-t">${s.tit}</div>`;
+      html += items.map(e => {
+        total += n(e);
+        const sub = s.modo === "una" ? "Para cuando toque" : diasTxt(e.dias);
+        return `<div class="renglon"><span class="fi">${e.emo}</span><span class="nm">${e.nombre}<small>${sub}</small></span><span class="ct">×${n(e)}</span></div>`;
+      }).join("");
+    }
+    $("rFichas").innerHTML = html
+      ? html + `<div class="total-r"><span>Total</span><span>${total} fichas</span></div>`
+      : `<p class="ayuda" style="margin:0">Todavía no elegiste actividades.</p>`;
+  }
+
+  pintarA3();
+</script>
+</body>
+</html>

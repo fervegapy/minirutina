@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import { iconDir, iconFileName, type Genero } from "./iconAssets";
+import { V2_ACTIVO, capasV2, iconDir, iconFileName, nombreV2, setManifiestoV2, type Genero } from "./iconAssets";
+import type { Personaje } from "./personaje";
 
 function toDataUrl(filePath: string, mime = "image/png"): string {
   const buffer = fs.readFileSync(filePath);
@@ -45,11 +46,33 @@ export function loadImages(
   iconIds: string[],
   genero?: Genero | null,
   idioma?: string | null,
+  personaje?: Personaje | null,
 ): Record<string, string> {
   const images: Record<string, string> = {};
   const dir = iconDir(idioma);
+  const V2_DIR = path.join(ICONS_DIR, "v2");
+  if (V2_ACTIVO) {
+    // Se lee en cada PDF: lo que se publique después queda disponible sin reiniciar.
+    try { setManifiestoV2(JSON.parse(fs.readFileSync(path.join(V2_DIR, "manifiesto.json"), "utf8"))); }
+    catch { setManifiestoV2({}); }
+  }
 
   for (const id of iconIds) {
+    // Set nuevo (v2): en inglés y portugués usa la ficha traducida de
+    // v2/{en,pt}/ (si no está, la ilustración actual de ese idioma). Las capas
+    // del personaje (pelo, ropa, anteojos) son las mismas en todos los idiomas
+    // y van como `${id}#1`, `${id}#2`…, para apilar encima.
+    const v2 = nombreV2(id, genero);
+    const baseV2 = v2 && tryRead(path.join(V2_DIR, dir, `${v2}.png`));
+    if (v2 && baseV2) {
+      images[id] = baseV2;
+      capasV2(v2, personaje).forEach((c, i) => {
+        const capa = tryRead(path.join(V2_DIR, "capas", `${c}.png`));
+        if (capa) images[`${id}#${i + 1}`] = capa;
+      });
+      continue;
+    }
+
     // Resolve gendered variants (e.g. agua-nino.png) when applicable.
     // The dictionary is still keyed by the bare id so TableroPDF doesn't need to know.
     const fileName = iconFileName(id, genero);

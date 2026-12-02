@@ -1,0 +1,178 @@
+{
+ "levantarse": {
+  "en": "Get up",
+  "pt": "Levantar"
+ },
+ "cama": {
+  "en": "Make the bed",
+  "pt": "Arrumar a cama"
+ },
+ "ir_bano": {
+  "en": "Use the bathroom",
+  "pt": "Ir ao banheiro"
+ },
+ "bano": {
+  "en": "Take a bath",
+  "pt": "Tomar banho"
+ },
+ "cepillo": {
+  "en": "Brush teeth",
+  "pt": "Escovar os dentes"
+ },
+ "peinarse": {
+  "en": "Brush hair",
+  "pt": "Pentear o cabelo"
+ },
+ "vestirse": {
+  "en": "Get dressed",
+  "pt": "Se vestir"
+ },
+ "zapatos": {
+  "en": "Put on shoes",
+  "pt": "Calçar os sapatos"
+ },
+ "desayunar": {
+  "en": "Eat breakfast",
+  "pt": "Tomar café da manhã"
+ },
+ "manos": {
+  "en": "Wash hands",
+  "pt": "Lavar as mãos"
+ },
+ "agua": {
+  "en": "Drink water",
+  "pt": "Beber água"
+ },
+ "remedios": {
+  "en": "Medicine",
+  "pt": "Remédio"
+ },
+ "ordenar": {
+  "en": "Tidy up",
+  "pt": "Arrumar as coisas"
+ },
+ "calendario": {
+  "en": "Calendar",
+  "pt": "Calendário"
+ },
+ "mochila": {
+  "en": "Backpack",
+  "pt": "Mochila"
+ },
+ "leer": {
+  "en": "Read",
+  "pt": "Ler"
+ },
+ "orar": {
+  "en": "Pray",
+  "pt": "Orar"
+ },
+ "guarde": {
+  "en": "Go to daycare",
+  "pt": "Ir para a creche"
+ },
+ "cole": {
+  "en": "Go to school",
+  "pt": "Ir para a escola"
+ },
+ "almuerzo": {
+  "en": "Lunch",
+  "pt": "Almoço"
+ },
+ "siesta": {
+  "en": "Nap",
+  "pt": "Soneca"
+ },
+ "lectura": {
+  "en": "Read",
+  "pt": "Ler"
+ },
+ "juego": {
+  "en": "Play",
+  "pt": "Brincar"
+ },
+ "tarea": {
+  "en": "Homework",
+  "pt": "Lição de casa"
+ },
+ "merienda": {
+  "en": "Snack",
+  "pt": "Lanche"
+ },
+ "tv": {
+  "en": "TV",
+  "pt": "TV"
+ },
+ "dibujo": {
+  "en": "Draw",
+  "pt": "Desenhar"
+ },
+ "mamallega": {
+  "en": "Mom comes home",
+  "pt": "Mamãe chega"
+ },
+ "papallega": {
+  "en": "Dad comes home",
+  "pt": "Papai chega"
+ },
+ "papamamallegan": {
+  "en": "Mom and dad come home",
+  "pt": "Papai e mamãe chegam"
+ },
+ "cena": {
+  "en": "Dinner",
+  "pt": "Jantar"
+ },
+ "cara": {
+  "en": "Wash face",
+  "pt": "Lavar o rosto"
+ },
+ "pijama": {
+  "en": "Pajamas",
+  "pt": "Pijama"
+ },
+ "cepillarse": {
+  "en": "Brush teeth",
+  "pt": "Escovar os dentes"
+ },
+ "leche": {
+  "en": "Milk",
+  "pt": "Leite"
+ },
+ "calma": {
+  "en": "Quiet time",
+  "pt": "Momento de calma"
+ },
+ "cuento": {
+  "en": "Story",
+  "pt": "História"
+ },
+ "cancion": {
+  "en": "Song",
+  "pt": "Música"
+ },
+ "charla": {
+  "en": "Talk about the day",
+  "pt": "Conversa do dia"
+ },
+ "preparar": {
+  "en": "Get ready for tomorrow",
+  "pt": "Preparar para amanhã"
+ },
+ "luces": {
+  "en": "Lights out",
+  "pt": "Apagar as luzes"
+ },
+ "dormir": {
+  "en": "Sleep",
+  "pt": "Dormir"
+ },
+ "nino": {
+  "en": "Boy",
+  "pt": "Menino"
+ },
+ "nina": {
+  "en": "Girl",
+  "pt": "Menina"
+ }
+}

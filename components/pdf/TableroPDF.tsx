@@ -214,14 +214,28 @@ function IconCard({
     >
       {src ? (
         // Illustration fills the card edge-to-edge — the PNG itself defines the look.
-        <Image
-          src={src}
-          style={{
-            width:     w,
-            height:    h,
-            objectFit: "cover",
-          }}
-        />
+        <>
+          <Image
+            src={src}
+            style={{
+              width:     w,
+              height:    h,
+              objectFit: "cover",
+            }}
+          />
+          {/* Capas del personaje (pelo, ropa, anteojos) del set nuevo: mismas
+              medidas que la base, apiladas encima. Ver lib/pdfImages.ts. */}
+          {[1, 2, 3].map((n) => {
+            const capa = images[`${iconId}#${n}`];
+            return capa ? (
+              <Image
+                key={n}
+                src={capa}
+                style={{ position: "absolute", top: 0, left: 0, width: w, height: h, objectFit: "cover" }}
+              />
+            ) : null;
+          })}
+        </>
       ) : (
         <View
           style={{

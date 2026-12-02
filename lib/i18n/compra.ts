@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 
 // ─── Nombres de producto ─────────────────────────────────────────────────────
 const PRODUCTO: Record<Locale, Record<string, string>> = {
-  es: { rutinas: "Tablero de Rutinas", recompensas: "Tablero de Recompensas", semana: "Plan de la Semana" },
+  es: { rutinas: "Tablero de Rutinas", recompensas: "Tablero de Recompensas", semana: "Tablero Semanal" },
   en: { rutinas: "Routine Chart", recompensas: "Reward Chart", semana: "Weekly Plan" },
   pt: { rutinas: "Quadro de Rotinas", recompensas: "Quadro de Recompensas", semana: "Plano da Semana" },
 };

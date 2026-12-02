@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
         genero:      body.genero,
         cantidad:    body.cantidad,
         idioma:      body.idioma,
+        personaje:   body.personaje,
       },
       true,
     );
@@ -123,6 +124,7 @@ export async function POST(req: NextRequest) {
       cantidad:    p.cantidad,
       sticker:     p.sticker,
       idioma:      p.idioma,
+      personaje:   p.personaje,
     },
     false,
     mode,

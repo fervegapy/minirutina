@@ -1,0 +1,34 @@
+{
+ "abuelos": {},
+ "casa-mama": {},
+ "cumple": {},
+ "futbol": {},
+ "vacuna-nina": {
+  "anteojos": true,
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "vacuna-nino": {
+  "anteojos": true,
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "coral",
+   "lila",
+   "verde"
+  ]
+ }
+}

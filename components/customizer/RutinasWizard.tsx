@@ -11,6 +11,10 @@ import IconPicker, {
   ICONOS_NOCHE,
 } from "@/components/customizer/IconPicker";
 import GenderPicker, { type Genero } from "@/components/customizer/GenderPicker";
+import PersonajePicker from "@/components/customizer/PersonajePicker";
+import { V2_ACTIVO } from "@/lib/iconAssets";
+import { leerPersonaje, personajeInicial, type Personaje } from "@/lib/personaje";
+import { useIlustracionesV2 } from "@/lib/useIlustracionesV2";
 import { track } from "@/lib/tracking";
 import { metaTrack } from "@/lib/meta-pixel";
 import { useCarrito } from "@/lib/carrito";
@@ -39,9 +43,18 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
   const STEPS_META = t.rutinas.meta(REQUIRED_ICONS);
   const router = useRouter();
   const { addItem } = useCarrito();
+  useIlustracionesV2(); // redibuja cuando llega la lista de ilustraciones nuevas
   const [step, setStep] = useState(0);
   const [nombre, setNombre] = useState("");
   const [genero, setGenero] = useState<Genero | null>(null);
+  // Pelo, ropa y anteojos del personaje. Solo con el set nuevo de ilustraciones.
+  const [personaje, setPersonaje] = useState<Personaje>(personajeInicial(null));
+  const elegirGenero = (g: Genero) => {
+    // Al cambiar de nene a nena (o al revés) la ropa vuelve a la del dibujo; el pelo y los anteojos se conservan.
+    if (g !== genero) setPersonaje((p) => ({ ...p, ropa: personajeInicial(g).ropa }));
+    setGenero(g);
+  };
+  const personajeElegido = V2_ACTIVO && genero ? personaje : undefined;
   const [color, setColor] = useState("#a8c5a0");
   const [manana, setManana] = useState<string[]>([]);
   const [noche, setNoche] = useState<string[]>([]);
@@ -56,10 +69,11 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
   // (The PDF preview regenerates itself via the step effect below.)
   const persist = useWizardPersist(
     "wizard:rutinas",
-    { step, nombre, genero, color, manana, noche },
+    { step, nombre, genero, color, manana, noche, personaje },
     (s) => {
       if (typeof s.nombre === "string") setNombre(s.nombre);
       if (s.genero === "nino" || s.genero === "nina") setGenero(s.genero);
+      if (s.personaje) setPersonaje(leerPersonaje(s.personaje, s.genero === "nina" ? "nina" : "nino"));
       if (typeof s.color === "string") setColor(s.color);
       if (Array.isArray(s.manana)) setManana(s.manana);
       if (Array.isArray(s.noche)) setNoche(s.noche);
@@ -147,6 +161,7 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
           noche,
           genero,
           idioma,
+          personaje: personajeElegido,
         }),
       });
       if (!res.ok) throw new Error(t.errorPdf);
@@ -170,7 +185,7 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
       color_acento:    color,
       genero,
       // El idioma viaja con el tablero: con él se arma el PDF y el email.
-      personalizacion: { manana, noche, genero, idioma },
+      personalizacion: { manana, noche, genero, idioma, ...(personajeElegido ? { personaje: personajeElegido } : {}) },
     });
     track({
       evento:   "checkout_started",
@@ -225,11 +240,16 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
               </h3>
               <GenderPicker
                 value={genero}
-                onChange={setGenero}
+                onChange={elegirGenero}
                 accentColor={color}
                 idioma={idioma}
                 etiquetas={{ nino: t.nino, nina: t.nina }}
               />
+              {V2_ACTIVO && genero && (
+                <div className="mt-5">
+                  <PersonajePicker genero={genero} value={personaje} onChange={setPersonaje} idioma={idioma} />
+                </div>
+              )}
             </div>
           )}
 
@@ -249,6 +269,7 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
                 accentColor={color}
                 genero={genero}
                 idioma={idioma}
+                personaje={personajeElegido}
               />
             </div>
           )}
@@ -263,6 +284,7 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
                 accentColor={color}
                 genero={genero}
                 idioma={idioma}
+                personaje={personajeElegido}
               />
             </div>
           )}

@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 const PRODUCTO_LABEL: Record<string, string> = {
   rutinas: "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
+  semana:      "Tablero Semanal",
 };
 
 // Delivery / Retiro / Digital, derived from the pedido. `direccion` is the

@@ -56,6 +56,7 @@ export async function generarAdjuntosDigitales(pedidoId: string): Promise<EmailA
         cantidad:    p.cantidad,
         sticker:     p.sticker,
         idioma:      p.idioma,
+        personaje:   p.personaje,
       };
 
       // Versión imprenta (frente y dorso, como el impreso que armamos acá)

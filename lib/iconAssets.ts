@@ -8,7 +8,6 @@ export type Genero = "nino" | "nina";
 // File convention: `${id}-${genero}.png` (e.g. agua-nino.png, agua-nina.png).
 export const GENDERED_ICONS = new Set<string>([
   "agua",
-  "cama",
   "calma",
   "cancion",
   "cara",
@@ -35,7 +34,89 @@ export function iconDir(idioma?: string | null): string {
   return idioma === "en" || idioma === "pt" ? `${idioma}/` : "";
 }
 
+// ─── Set nuevo de ilustraciones (v2) ─────────────────────────────────────────
+// Las genera Gemini y las publica `python3 ilustraciones/publicar.py`, que
+// también escribe public/icons/v2/manifiesto.json con lo que hay disponible. Solo se
+// usan si NEXT_PUBLIC_ILUSTRACIONES_V2=1; si una ilustración todavía no está
+// publicada, se sigue viendo la actual. Así se puede ir cargando de a poco.
+export interface InfoV2 { pelo?: string[]; ropa?: string[]; anteojos?: boolean; idiomas?: string[] }
+
+// Lo publicado no va dentro del código: se lee de public/icons/v2/manifiesto.json
+// al cargar la página (lib/useIlustracionesV2.ts) o al armar un PDF
+// (lib/pdfImages.ts). Así publicar ilustraciones no requiere reiniciar ni deployar código.
+let V2: Record<string, InfoV2> = {};
+export function setManifiestoV2(m: unknown) {
+  V2 = m && typeof m === "object" ? (m as Record<string, InfoV2>) : {};
+}
+import type { Personaje } from "./personaje";
+
+export const V2_ACTIVO = process.env.NEXT_PUBLIC_ILUSTRACIONES_V2 === "1";
+
+
+// Ids del sitio que comparten ilustración en el set nuevo.
+const ALIAS_V2: Record<string, string> = { cepillo: "cepillarse" };
+
+/** Nombre del archivo v2 (sin extensión) para un ícono, o null si no está publicado. */
+export function nombreV2(id: string, genero?: Genero | null): string | null {
+  if (!V2_ACTIVO) return null;
+  const base = ALIAS_V2[id] ?? id;
+  if (genero && V2[`${base}-${genero}`]) return `${base}-${genero}`;
+  return V2[base] ? base : null;
+}
+
+/** Capas a apilar sobre la imagen base para un personaje: pelo, ropa, anteojos. */
+export function capasV2(nombre: string, personaje?: Personaje | null): string[] {
+  const info = V2[nombre];
+  if (!info || !personaje) return [];
+  const capas: string[] = [];
+  if (info.pelo?.includes(personaje.pelo)) capas.push(`${nombre}.pelo-${personaje.pelo}`);
+  if (info.ropa?.includes(personaje.ropa)) capas.push(`${nombre}.ropa-${personaje.ropa}`);
+  if (personaje.anteojos && info.anteojos) capas.push(`${nombre}.anteojos`);
+  return capas;
+}
+
+export interface IlustracionV2 { src: string; capas: string[] }
+
+/**
+ * Ilustración del set nuevo lista para apilar en la web.
+ * `etiqueta`: true = la ficha con el texto dibujado (Rutinas); false = el
+ * dibujo solo (Tablero Semanal, selector de personaje). Con etiqueta en
+ * inglés o portugués usa public/icons/v2/{en,pt}/; si esa traducción no está
+ * publicada devuelve null y se sigue viendo la ilustración actual.
+ */
+export function ilustracionV2(
+  id: string,
+  genero?: Genero | null,
+  personaje?: Personaje | null,
+  etiqueta = false,
+  idioma?: string | null,
+): IlustracionV2 | null {
+  const nombre = nombreV2(id, genero);
+  if (!nombre) return null;
+  const traducida = etiqueta && (idioma === "en" || idioma === "pt");
+  if (traducida && !V2[nombre]?.idiomas?.includes(idioma)) return null;
+  const dir = etiqueta ? "/icons/v2/" : "/icons/v2/sin/";
+  return {
+    src: `${dir}${traducida ? `${idioma}/` : ""}${nombre}.png`,
+    capas: capasV2(nombre, personaje).map((c) => `${dir}capas/${c}.png`),
+  };
+}
+
 /** Returns the public URL for use in <img src> on the web. */
 export function iconUrl(id: string, genero?: Genero | null, idioma?: string | null): string {
   return `/icons/${iconDir(idioma)}${iconFileName(id, genero)}`;
+}
+
+/**
+ * Dibujo para previsualizar el personaje en el selector: la cabeza del nene o
+ * la nena si ya está publicada; si no, cualquier ilustración de ese género que
+ * tenga capas. Null si todavía no hay ninguna (el selector muestra solo colores).
+ */
+export function muestraPersonajeV2(genero: Genero, personaje?: Personaje | null): IlustracionV2 | null {
+  if (!V2_ACTIVO) return null;
+  const nombre = V2[genero]?.pelo?.length
+    ? genero
+    : Object.keys(V2).sort().find((k) => k.endsWith(`-${genero}`) && V2[k]?.pelo?.length);
+  if (!nombre) return null;
+  return { src: `/icons/v2/sin/${nombre}.png`, capas: capasV2(nombre, personaje).map((c) => `/icons/v2/sin/capas/${c}.png`) };
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { iconUrl, type Genero } from "@/lib/iconAssets";
+import { iconUrl, ilustracionV2, type Genero } from "@/lib/iconAssets";
+import type { Personaje } from "@/lib/personaje";
+import Ilustracion from "@/components/customizer/Ilustracion";
 import { ACTIVIDADES } from "@/lib/i18n/compra";
 import type { Locale } from "@/lib/i18n";
 
@@ -70,6 +72,8 @@ interface IconPickerProps {
   accentColor?: string;
   genero?: Genero | null;
   idioma?: Locale;
+  /** Pelo, ropa y anteojos del personaje (set nuevo de ilustraciones). */
+  personaje?: Personaje | null;
 }
 
 export default function IconPicker({
@@ -80,6 +84,7 @@ export default function IconPicker({
   accentColor = "#336aea",
   genero = null,
   idioma = "es",
+  personaje = null,
 }: IconPickerProps) {
   const toggle = (id: string) => {
     if (selected.includes(id)) {
@@ -118,6 +123,7 @@ export default function IconPicker({
                 label={idioma === "es" ? icono.label : ACTIVIDADES[idioma][icono.id] ?? icono.label}
                 genero={genero}
                 idioma={idioma}
+                personaje={personaje}
               />
             </button>
           );
@@ -134,15 +140,20 @@ function IconImage({
   label,
   genero,
   idioma,
+  personaje,
 }: {
   id: string;
   label: string;
   genero: Genero | null;
   idioma: Locale;
+  personaje: Personaje | null;
 }) {
+  // Set nuevo: ficha con la etiqueta en el idioma de la compra (si ya está publicada).
+  const v2 = ilustracionV2(id, genero, personaje, true, idioma);
   // Re-key on (id, genero) so changing gender re-mounts and clears the failed state
   const src = iconUrl(id, genero, idioma);
   const [failed, setFailed] = useState(false);
+  if (v2) return <Ilustracion il={v2} alt={label} fit="cover" className="absolute inset-0 w-full h-full" />;
   if (failed) {
     return (
       <span className="w-full h-full flex items-center justify-center text-7xl leading-none">

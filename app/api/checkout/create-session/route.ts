@@ -54,7 +54,7 @@ function pre(body: Body): string {
 const NOMBRE_PRODUCTO: Record<string, string> = {
   rutinas:     "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
-  semana:      "Plan de la Semana",
+  semana:      "Tablero Semanal",
 };
 
 // ─── Pedidos de afuera (ARS / BRL / USD) ─────────────────────────────────────
@@ -146,6 +146,10 @@ async function crearPagoExterior(
 }
 
 export async function POST(req: NextRequest) {
+  // Ambiente de prueba (ver middleware.ts): no se cobra.
+  if (process.env.NEXT_PUBLIC_PAGOS_BLOQUEADOS === "1") {
+    return NextResponse.json({ ok: false, error: "Sitio de prueba: las compras están desactivadas." }, { status: 403 });
+  }
   try {
     const body = (await req.json()) as Body;
     const { pedidoId, email, nombreNino, producto, tipoEntrega, modalidad } = body;

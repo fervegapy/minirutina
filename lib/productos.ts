@@ -141,4 +141,66 @@ export const productos: Record<string, Producto> = {
     ],
     customizerHref: "/personalizar/recompensas",
   },
+  semana: {
+    slug: "semana",
+    nombre: "Tablero Semanal",
+    tagline: "Para que sepa qué pasa cada día: cuándo hay cole, cuándo fútbol, cuándo va a lo de los abuelos.",
+    emoji: "🗓️",
+    accentColor: "#a8c8e8",
+    precioDesde:          "Gs. 149.000",
+    descripcion:
+      "Un tablero A3 con el nombre de tu hijo y una fila para cada día de la semana. Las actividades vienen en fichas sueltas con velcro: el domingo arman la semana juntos y cada mañana mueven el cartel HOY. Muestra las actividades grandes de cada día (cole, deporte, visitas, salidas), no la rutina paso a paso: para eso está el Tablero de Rutinas.",
+    paraQuien:
+      "Para niños de 3 a 9 años a los que les da tranquilidad saber qué viene. Ideal si la semana cambia mucho de un día a otro, si alternan casas o si tienen varias actividades.",
+    incluye: [
+      "1 tablero A3 impreso en papel 300g con plastificado mate",
+      "Nombre de tu niño y color a elección",
+      "7 filas (lunes a domingo) con 8 lugares por día",
+      "Fichas de las actividades que elijas, con velcro",
+      "Cartel HOY para marcar el día",
+      "Bolsita para guardar las fichas",
+      "Tiempo de entrega: 48 horas hábiles",
+    ],
+    beneficios: [
+      {
+        icono: "🧭",
+        titulo: "Sabe qué viene",
+        desc: "Ver la semana le da previsibilidad: menos sorpresas, menos ansiedad y menos \"¿hoy qué hay?\".",
+      },
+      {
+        icono: "🧩",
+        titulo: "Se arma y se cambia",
+        desc: "Las fichas se pegan y se despegan. Cada semana se arma distinta, sin imprimir nada nuevo.",
+      },
+      {
+        icono: "🤝",
+        titulo: "Un momento juntos",
+        desc: "Armar la semana el domingo es un ritual corto para hablar de lo que viene.",
+      },
+      {
+        icono: "🎨",
+        titulo: "Con sus actividades",
+        desc: "Elegís las actividades de tu familia y podés agregar las que no estén en la lista.",
+      },
+    ],
+    faqs: [
+      {
+        q: "¿Viene con la semana armada?",
+        a: "No. El tablero llega vacío, con velcro en cada lugar, y las fichas aparte. Las pegan donde quieran y las cambian cada semana.",
+      },
+      {
+        q: "¿En qué se diferencia del Tablero de Rutinas?",
+        a: "Rutinas muestra los pasos de la mañana y la noche (vestirse, cepillarse). El semanal muestra qué pasa cada día de la semana (cole, fútbol, abuelos). Se complementan.",
+      },
+      {
+        q: "¿Cuántas fichas vienen?",
+        a: "Las que elijas al personalizarlo: una por cada vez que pasa la actividad en la semana, más una de cada ocasional.",
+      },
+      {
+        q: "¿En cuánto tiempo llega?",
+        a: "En 48 horas hábiles desde que confirmamos el pago.",
+      },
+    ],
+    customizerHref: "/personalizar/semana",
+  },
 };

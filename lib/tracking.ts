@@ -32,7 +32,7 @@ export type TrackEvent =
 
 interface TrackArgs {
   evento:    TrackEvent;
-  producto?: "rutinas" | "recompensas";
+  producto?: "rutinas" | "recompensas" | "semana";
   paso?:     string;
   data?:     Record<string, unknown>;
   pedidoId?: string;

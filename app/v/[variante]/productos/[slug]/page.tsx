@@ -8,6 +8,7 @@ import Footer from "@/components/landing/Footer";
 import ProductGallery from "@/components/ProductGallery";
 import MetaViewContent from "@/components/meta/MetaViewContent";
 import PrecioProducto from "@/components/producto/PrecioProducto";
+import SemanaExplicacion from "@/components/producto/SemanaExplicacion";
 import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
 import { getProducto, getProductoUI } from "@/lib/i18n/producto";
@@ -25,7 +26,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return VARIANTES.flatMap((variante) =>
-    ["rutinas", "recompensas"].map((slug) => ({ variante, slug })),
+    ["rutinas", "recompensas", "semana"].map((slug) => ({ variante, slug })),
   );
 }
 
@@ -180,8 +181,11 @@ export default async function ProductoPage({
           </div>
         </section>
 
+        {/* Tablero Semanal: qué es / qué no es / cómo se usa (solo en español por ahora) */}
+        {params.slug === "semana" && locale === "es" && <SemanaExplicacion />}
+
         {/* Descripción */}
-        <section className="bg-white px-6 py-16">
+        <section className={`${params.slug === "semana" && locale === "es" ? "" : "bg-white "}px-6 py-16`}>
           <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-start">
             <div>
               <h2 className="text-2xl font-bold text-[#22244e] mb-4">

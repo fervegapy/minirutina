@@ -13,13 +13,13 @@ import type { HomeDict } from "@/lib/i18n/home";
 
 // Los títulos son más cortos que los de lib/productos.ts: en la tarjeta el
 // título tiene que leerse de un vistazo, el detalle ya lo explica la página.
-const SLUGS = ["rutinas", "recompensas"] as const;
+const SLUGS = ["rutinas", "recompensas", "semana"] as const;
 
 export default function ProductosDestacados({ d, locale }: { d: HomeDict; locale: Locale }) {
   const CARDS = SLUGS.map((slug) => ({ slug, ...d.cards[slug] }));
   return (
     <section id="productos" className="px-6 pb-16">
-      <div className="max-w-3xl mx-auto grid gap-6 md:grid-cols-2">
+      <div className="max-w-5xl mx-auto grid gap-6 md:grid-cols-3">
         {CARDS.map((card) => {
           const accent = productosData[card.slug].accentColor;
           return (

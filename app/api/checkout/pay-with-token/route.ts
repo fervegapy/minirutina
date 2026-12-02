@@ -31,6 +31,10 @@ const NOMBRE_PRODUCTO: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  // Ambiente de prueba (ver middleware.ts): no se cobra.
+  if (process.env.NEXT_PUBLIC_PAGOS_BLOQUEADOS === "1") {
+    return NextResponse.json({ ok: false, error: "Sitio de prueba: las compras están desactivadas." }, { status: 403 });
+  }
   try {
     const body = (await req.json()) as Body;
     const { pedidoId, token, email, nombre, nombreNino, producto, tipoEntrega, modalidad } = body;

@@ -34,8 +34,10 @@ import DlocalCardForm, { type DlocalCardFormHandle } from "@/components/checkout
 import { useCarrito, type CartItem, type Formato, type Producto } from "@/lib/carrito";
 import { formatPrecio, getMonedaClient, precioEn, vendeImpreso, type Moneda, type PreciosProducto, type Tasas } from "@/lib/mercado";
 import { leerTasas } from "@/lib/tasas";
+import { leerPersonaje, textoPersonaje } from "@/lib/personaje";
 
 const PRECIO_DELIVERY_FALLBACK = 35000;
+const PAGOS_BLOQUEADOS = process.env.NEXT_PUBLIC_PAGOS_BLOQUEADOS === "1";
 const FALLBACK_IMPRESO = 149000;
 const FALLBACK_DIGITAL = 89000;
 
@@ -339,6 +341,9 @@ function CheckoutInner({ idioma }: { idioma: Locale }) {
   // ─── Submit ─────────────────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Ambiente de prueba: se puede recorrer todo el flujo, pero no se guarda el
+    // pedido ni se cobra (la base de datos y dLocal son los de producción).
+    if (PAGOS_BLOQUEADOS) return setError("Sitio de prueba: las compras están desactivadas.");
 
     if (items.length === 0) {
       setError(t.carritoVacio);
@@ -946,7 +951,7 @@ function CartItemRow({
   const productoLabel = nombreProducto(item.producto, idioma);
 
   // Personalization summary — what feels meaningful per product
-  const summary = (() => {
+  const resumenBase = (() => {
     const p = item.personalizacion as Record<string, unknown> | null;
     if (!p) return "";
     if (item.producto === "rutinas") {
@@ -958,8 +963,16 @@ function CartItemRow({
       const cantidad = (p as { cantidad?: number }).cantidad ?? 10;
       return t.resumenRecompensas(cantidad);
     }
+    if (item.producto === "semana") {
+      const fichas = Array.isArray((p as { fichas?: unknown }).fichas) ? (p as { fichas: { cantidad?: number }[] }).fichas : [];
+      const total = fichas.reduce((n, f) => n + (Number(f.cantidad) || 0), 0);
+      return `Tablero A3 + ${total} fichas`;
+    }
     return "";
   })();
+  // Pelo, ropa y anteojos del personaje, si se eligieron (set nuevo de ilustraciones).
+  const pj = (item.personalizacion as { personaje?: unknown } | null)?.personaje;
+  const summary = pj ? `${resumenBase} · ${textoPersonaje(leerPersonaje(pj), idioma).toLowerCase()}` : resumenBase;
 
   return (
     <div className="flex gap-3">

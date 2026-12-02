@@ -43,6 +43,7 @@ import FacturaModal from "@/components/admin/FacturaModal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { leerPersonaje, textoPersonaje } from "@/lib/personaje";
 
 // react-pdf needs DOM APIs — client-only.
 const PdfPagesPreview = dynamic(
@@ -345,6 +346,12 @@ Pedido ID: ${pedido.id.slice(0, 8)}
                             {it.tipo_entrega === "digital" ? "📲 Digital" : "📦 Impreso"}
                           </span>
                         </p>
+                        {/* Pelo, ropa y anteojos elegidos (set nuevo de ilustraciones). */}
+                        {(it.personalizacion as { personaje?: unknown } | null)?.personaje ? (
+                          <p className="text-xs text-zinc-500 mt-0.5">
+                            Personaje: {textoPersonaje(leerPersonaje((it.personalizacion as { personaje?: unknown }).personaje)).toLowerCase()}
+                          </p>
+                        ) : null}
                       </div>
                       <span className="shrink-0 text-sm font-bold text-zinc-900 tabular-nums">
                         Gs. {it.precio_pyg.toLocaleString("es-PY")}

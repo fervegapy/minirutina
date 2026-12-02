@@ -4,6 +4,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAdminEmail } from "@/lib/admin-emails";
+import { CLAVE_COOKIE, huella } from "@/lib/clave";
 import { MONEDA_COOKIE, MONEDA_COOKIE_MAX_AGE, monedaFromCountryCode, type Moneda } from "@/lib/mercado";
 import { LOCALE_COOKIE, PAIS_COOKIE, PAIS_FORZADO_COOKIE, PAIS_IP_COOKIE, isLocale, varianteDe, type Locale } from "@/lib/i18n";
 
@@ -104,8 +105,38 @@ function publico(req: NextRequest): NextResponse {
   return conCookies(NextResponse.next());
 }
 
-export async function middleware(req: NextRequest) {
+// ─── Ambiente de prueba con contraseña ──────────────────────────────────────
+// Si SITIO_CLAVE está definida (solo en el ambiente Preview de Vercel), todo
+// el sitio pide esa contraseña antes de mostrarse. En producción no se define
+// y esto no hace nada. La cookie guarda una huella de la clave, no la clave.
+const SITIO_CLAVE = process.env.SITIO_CLAVE;
+
+async function candado(req: NextRequest): Promise<NextResponse | null> {
+  if (!SITIO_CLAVE) return null;
   const p = req.nextUrl.pathname;
+  // La propia pantalla de la clave, su API y los archivos estáticos pasan.
+  if (p === "/clave" || p === "/api/clave" || /\.[a-z0-9]+$/i.test(p)) return null;
+  if (req.cookies.get(CLAVE_COOKIE)?.value === (await huella(SITIO_CLAVE))) return null;
+  if (p.startsWith("/api/")) return NextResponse.json({ error: "Falta la contraseña del sitio de prueba." }, { status: 401 });
+  const url = req.nextUrl.clone();
+  url.pathname = "/clave";
+  url.search = "";
+  url.searchParams.set("volver", req.nextUrl.pathname + req.nextUrl.search);
+  return NextResponse.redirect(url);
+}
+
+// Las rutas que este middleware atendía antes de agregar la contraseña.
+const RUTAS = /^\/(admin|auth|en|pt|productos|personalizar|pagar)(\/|$)|^\/(checkout|confirmacion)?$/;
+
+export async function middleware(req: NextRequest) {
+  const bloqueo = await candado(req);
+  if (bloqueo) return bloqueo;
+  const p = req.nextUrl.pathname;
+  if (!RUTAS.test(p)) {
+    const res = NextResponse.next();
+    if (SITIO_CLAVE) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
   if (!p.startsWith("/admin") && !p.startsWith("/auth")) return publico(req);
 
   // Build a response we can attach cookies to as the session refreshes.
@@ -162,14 +193,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Solo las rutas con sesión. Los clientes no tienen cuenta (los pedidos se
-  // identifican por contacto), así que el único que se autentica es el admin:
-  // correr esto en la landing, los customizers y el checkout solo agregaba el
-  // arranque del cliente de Supabase al TTFB de todo el embudo, sin usarlo.
-  // Las públicas pasan por publico(), que es solo leer headers/cookies.
-  matcher: [
-    "/admin/:path*", "/auth/:path*",
-    "/", "/en", "/en/:path*", "/pt", "/pt/:path*",
-    "/productos/:path*", "/personalizar/:path*", "/checkout", "/confirmacion", "/pagar/:path*",
-  ],
+  // Supabase solo arranca en /admin y /auth; las públicas pasan por
+  // publico(), que es solo leer headers/cookies. Todas las rutas menos los archivos de Next: con SITIO_CLAVE definida hay
+  // que cubrir el sitio entero. Las que no están en RUTAS salen enseguida.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

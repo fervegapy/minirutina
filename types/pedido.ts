@@ -1,3 +1,4 @@
+import type { Personaje } from "@/lib/personaje";
 import type { Atribucion } from "@/lib/atribucion";
 
 export type EstadoPedido =
@@ -7,7 +8,7 @@ export type EstadoPedido =
   | "enviado"        // despachado al cliente
   | "entregado";     // confirmado en mano del cliente
 export type TipoEntrega = "digital" | "fisico";
-export type ProductoTipo = "rutinas" | "recompensas";
+export type ProductoTipo = "rutinas" | "recompensas" | "semana";
 
 export interface PedidoItem {
   id:              string;
@@ -15,7 +16,7 @@ export interface PedidoItem {
   producto:        ProductoTipo;
   nombre_nino:     string;
   color_acento:    string;
-  personalizacion: PersonalizacionRutinas | PersonalizacionRecompensas;
+  personalizacion: PersonalizacionRutinas | PersonalizacionRecompensas | PersonalizacionSemana;
   tipo_entrega:    TipoEntrega;
   precio_pyg:      number;
   orden:           number;
@@ -28,7 +29,7 @@ export interface Pedido {
   producto: ProductoTipo;
   nombre_nino: string;
   color_acento: string;
-  personalizacion: PersonalizacionRutinas | PersonalizacionRecompensas;
+  personalizacion: PersonalizacionRutinas | PersonalizacionRecompensas | PersonalizacionSemana;
   tipo_entrega: TipoEntrega;
   contacto: string;
   direccion?: string | null;
@@ -64,6 +65,8 @@ export interface PersonalizacionRutinas {
   manana: string[];
   siesta: string[];
   noche: string[];
+  /** Pelo, ropa y anteojos del personaje (set nuevo de ilustraciones). */
+  personaje?: Personaje;
 }
 
 export interface PersonalizacionRecompensas {
@@ -73,6 +76,28 @@ export interface PersonalizacionRecompensas {
   pasos?: number;
   recompensa?: string;
   sticker?: string;
+}
+
+// Tablero semanal ("La semana de…"): el tablero se imprime vacío y las
+// actividades van como fichas sueltas con velcro. `dias` solo sirve para
+// calcular cuántas fichas mandar (una por día); no fija dónde se pegan.
+export type GrupoSemana = "fijas" | "extras" | "familia" | "ocasionales";
+
+export interface FichaSemana {
+  id:       string;          // id del catálogo, o "mia-…" si la creó la familia
+  nombre:   string;
+  emoji:    string;          // provisorio hasta tener ilustración
+  grupo:    GrupoSemana;
+  dias:     number[];        // 0 = lunes … 6 = domingo; vacío en ocasionales
+  cantidad: number;          // fichas a imprimir (= dias.length, o 1)
+  creada?:  boolean;         // true si no está en el catálogo
+}
+
+export interface PersonalizacionSemana {
+  genero?: "nino" | "nina";
+  personaje?: Personaje;
+  fichas:  FichaSemana[];
+  idioma?: string;
 }
 
 export interface Database {

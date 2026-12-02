@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta · La semana de</title>
+<style>
+  @font-face { font-family: "Figtree"; src: url("../public/fonts/Figtree-Bold.woff") format("woff"); font-weight: 700; }
+  @font-face { font-family: "KGPrimaryPenmanship"; src: url("../public/fonts/KGPrimaryPenmanship.ttf") format("truetype"); }
+  @font-face { font-family: "Nunito"; src: url("../public/fonts/Nunito-Regular.woff") format("woff"); font-weight: 400; }
+  @font-face { font-family: "Nunito"; src: url("../public/fonts/Nunito-Bold.woff") format("woff"); font-weight: 700; }
+
+  :root {
+    --acento: #a8c5a0;
+    --texto: #3D5240;
+    --sub: #7A9080;
+    --dot-teal: #B2DDD5;
+    --hoy: #ecbc5d;
+    /* Las variables de layout (--W, --card, etc.) las calcula el script según el formato */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #faf6e7; color: #22244e;
+    font-family: "Nunito", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px;
+  }
+
+  /* ── Controles (fuera del tablero) ── */
+  .controles {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 16px;
+    max-width: 960px; width: 100%; font-size: 14px;
+  }
+  .controles input[type=text] { height: 40px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0 10px; font: inherit; width: 130px; }
+  .grupo { display: flex; gap: 6px; align-items: center; }
+  .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.on { border-color: #22244e; }
+  .controles button:not(.swatch) { height: 40px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; padding: 0 12px; font: inherit; cursor: pointer; }
+  .controles button.on:not(.swatch) { background: #336aea; color: #fff; border-color: #336aea; }
+  .nota { font-size: 13px; color: #3D5240; max-width: 960px; text-align: center; margin: 0; }
+
+  /* ── Tablero: todo en mm, escalado con zoom ── */
+  .hoja {
+    position: relative; width: calc(var(--W) * 1mm); height: calc(var(--H) * 1mm);
+    background: #fff; overflow: hidden; border: 1px solid #e5e7eb;
+  }
+  .dot { position: absolute; border-radius: 50%; background: var(--dot-teal); }
+  .deco { position: absolute; top: calc(var(--s) * 8mm); width: calc(var(--s) * 44mm); height: calc(var(--s) * 44mm); object-fit: contain; }
+  .deco.l { left: calc(var(--s) * 10mm); } .deco.r { right: calc(var(--s) * 10mm); }
+
+  .sub {
+    position: absolute; top: calc(var(--s) * 11mm); left: 0; right: 0; text-align: center;
+    font-family: "KGPrimaryPenmanship", cursive; font-size: calc(var(--s) * 44pt); color: var(--sub); line-height: 1;
+  }
+  .nombre {
+    position: absolute; top: calc(var(--s) * 27mm); left: 0; right: 0; text-align: center;
+    font-family: "Figtree", sans-serif; font-weight: 700; font-size: calc(var(--s) * 80pt); color: var(--texto); line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Filas de días */
+  .filas {
+    position: absolute; top: calc(var(--headerH) * 1mm); left: calc(var(--m) * 1mm); right: calc(var(--m) * 1mm);
+    display: flex; flex-direction: column; gap: calc(var(--rowGap) * 1mm);
+  }
+  .fila {
+    position: relative; height: calc(var(--rowH) * 1mm); border-radius: calc(var(--s) * 4mm);
+    display: flex; align-items: center; padding: 0 calc(var(--rowPad) * 1mm);
+    background: color-mix(in srgb, var(--acento) 22%, white);
+  }
+  .fila.finde { background: color-mix(in srgb, var(--acento) 45%, white); }
+  .dia {
+    position: relative; width: calc(var(--labelW) * 1mm); height: calc(var(--card) * 0.8mm); flex: none;
+    margin-right: calc(var(--labelGap) * 1mm);
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; border-radius: calc(var(--s) * 3mm);
+    font-family: "Figtree", sans-serif; font-weight: 700; font-size: calc(var(--s) * 16pt); color: var(--texto);
+  }
+  /* Punto de velcro en la etiqueta del día: ahí se pega el cartel HOY */
+  .dia .velcro-hoy {
+    position: absolute; right: calc(var(--s) * 1.5mm); top: 50%; transform: translateY(-50%);
+    width: calc(var(--s) * 5mm); height: calc(var(--s) * 5mm); border-radius: 50%; background: #eee;
+  }
+  /* Cartel HOY: ficha suelta, un poco más grande que la etiqueta, que tapa el día */
+  .cartel-hoy {
+    position: absolute; inset: calc(var(--s) * -2mm) calc(var(--s) * -2.5mm);
+    background: var(--hoy); border-radius: calc(var(--s) * 3.5mm); border: calc(var(--s) * 0.8mm) solid #fff;
+    transform: rotate(-3deg);
+    display: flex; align-items: center; justify-content: center; gap: calc(var(--s) * 1.5mm);
+    font-family: "Figtree", sans-serif; font-weight: 700; font-size: calc(var(--s) * 22pt); color: #fff; letter-spacing: calc(var(--s) * 0.6mm);
+  }
+  .cartel-hoy .sol { font-size: calc(var(--s) * 15pt); }
+
+  .slots { flex: 1; display: flex; justify-content: space-between; }
+
+  /* Variante "día arriba": la etiqueta pasa a ser una pestaña sobre las fichas y libera ancho */
+  .arriba .fila { flex-direction: column; align-items: stretch; justify-content: center; padding: calc(var(--rowPad) * 1mm); gap: calc(var(--s) * 1.5mm); }
+  .arriba .dia {
+    width: auto; align-self: flex-start; height: calc(var(--tabH) * 1mm); margin: 0;
+    padding: 0 calc(var(--s) * 5mm); font-size: calc(var(--s) * 13pt);
+  }
+  .arriba .slots { flex: none; }
+
+  /* Espacio vacío = velcro; ficha = tarjeta suelta */
+  .slot, .ficha { width: calc(var(--card) * 1mm); height: calc(var(--card) * 1mm); border-radius: calc(var(--s) * 2.5mm); flex: none; }
+  .slot {
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--acento) 10%, white);
+    border: 0.3mm dashed color-mix(in srgb, var(--acento) 70%, #999);
+  }
+  .slot::after { content: ""; width: 32%; height: 32%; border-radius: 50%; background: #fff; border: 0.3mm solid #e2e2e2; }
+  .ficha {
+    overflow: hidden; background: #fff; border: 0.3mm solid #dcdcdc;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ficha img { width: 100%; height: 100%; object-fit: cover; }
+  .ficha .emo { font-size: calc(var(--card) * 1.1pt); line-height: 1; }
+  .ficha .lbl { font-family: "Nunito"; font-weight: 700; font-size: calc(var(--card) * 0.24pt); color: var(--texto); margin-top: 1mm; text-transform: uppercase; }
+  .ficha.libre { border: 0.5mm dashed #b8b8b8; }
+  .ficha.libre .lbl { color: #999; }
+
+  /* Banco */
+  .banco {
+    position: absolute; left: calc(var(--m) * 1mm); right: calc(var(--m) * 1mm); top: calc(var(--bancoTop) * 1mm);
+    border-radius: calc(var(--s) * 4mm); border: 0.5mm solid color-mix(in srgb, var(--acento) 70%, white);
+    padding: calc(var(--s) * 2.5mm) calc(var(--rowPad) * 1mm);
+  }
+  .banco h3 {
+    margin: 0 0 calc(var(--s) * 2mm); text-align: center;
+    font-family: "KGPrimaryPenmanship", cursive; font-weight: 400; font-size: calc(var(--s) * 24pt); color: var(--sub); line-height: 1;
+  }
+  .banco .grid { display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: calc(var(--s) * 2.5mm); }
+
+  .marca {
+    position: absolute; bottom: 2.5mm; left: 0; right: 0; text-align: center;
+    font-family: "Nunito"; font-size: 6.5pt; letter-spacing: 2pt; text-transform: uppercase; color: var(--texto); opacity: .25;
+  }
+</style>
+</head>
+<body>
+
+<div class="controles">
+  <label>Nombre <input type="text" id="nombre" value="Sofía" maxlength="12"></label>
+  <div class="grupo" id="swatches"></div>
+  <div class="grupo" id="formatos"></div>
+  <div class="grupo" id="layouts">
+    <button data-l="izq" class="on">Día a la izquierda</button>
+    <button data-l="arriba">Día arriba</button>
+  </div>
+  <div class="grupo">
+    <button id="btnArmado" class="on">Armado</button>
+    <button id="btnVacio">Vacío</button>
+  </div>
+</div>
+<p class="nota" id="nota"></p>
+
+<div id="escala">
+  <div class="hoja" id="hoja">
+    <div id="dots"></div>
+    <img class="deco l" src="../public/decorations/manana-left.png" alt="">
+    <img class="deco r" src="../public/decorations/noche-right.png" alt="">
+    <div class="sub">La semana de</div>
+    <div class="nombre" id="nombreTxt">Sofía</div>
+    <div class="filas" id="filas"></div>
+    <div class="marca">minirutina.com</div>
+  </div>
+</div>
+
+<script>
+  const COLORES = ["#a8c5a0", "#e8b4b8", "#a8c8e8", "#f5d78e"];
+  const FORMATOS = {
+    "A4": [210, 297],
+    "25 × 35": [250, 350],
+    "A3": [297, 420],
+  };
+  const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  const I = (src) => ({ src: "../public/icons/" + src + ".png" });
+  const E = (emo, lbl) => ({ emo, lbl });
+
+  const cole = [I("levantarse-nina"), I("desayunar"), I("vestirse-nina"), I("mochila"), I("cole")];
+  const SEMANA = [
+    [...cole, E("⚽", "Fútbol"), I("cena"), I("cuento")],
+    [...cole, E("🎨", "Arte"), I("cena"), null],
+    [...cole, E("🏊", "Natación"), I("cena"), I("cuento")],
+    [...cole, E("👵", "Abuelos"), I("cena"), null],
+    [...cole, E("🍕", "Pizza"), E("🎬", "Peli"), null],
+    [I("levantarse-nina"), I("desayunar"), E("🛝", "Plaza"), E("🎂", "Cumple"), E("🧩", "Juego libre"), I("cena"), null, null],
+    [I("levantarse-nina"), E("⛪", "Misa"), E("👨‍👩‍👧", "Familia"), E("🍖", "Asado"), E("😴", "Siesta"), I("bano"), I("cuento"), null],
+  ];
+  const BANCO = [E("🚲", "Bici"), E("📚", "Tarea"), E("🎵", "Música"), E("🧹", "Ordenar"), E("🐶", "Mascota"),
+    E("🛒", "Súper"), E("🩺", "Doctor"), { libre: true }, { libre: true }, { libre: true }];
+  const HOY = 2; // miércoles
+
+  let armado = true;
+  let formato = "A3";
+  let diaArriba = false;
+  let L = {};
+  const $ = (id) => document.getElementById(id);
+
+  // ── Layout: todo se deriva del ancho; 8 fichas por fila definen el tamaño de ficha ──
+  function calcular() {
+    const [W, H] = FORMATOS[formato];
+    const s = W / 297;                       // escala relativa al A3
+    const m = 6 + 2 * s;                     // margen lateral
+    const gap = 2 * s;
+    const rowPad = (diaArriba ? 2 : 2.5) * s;
+    const labelW = diaArriba ? 0 : 34 * s, labelGap = diaArriba ? 0 : 3 * s;
+    const tabH = 7 * s;
+    const anchoFichas = W - 2 * m - 2 * rowPad - labelW - labelGap;
+    const card = (anchoFichas - 7 * gap) / 8;
+    const rowH = diaArriba ? tabH + 1.5 * s + card + 2 * rowPad + 1 : card + 2 * rowPad + 1;
+    // Sin banco: el alto que sobra se reparte entre filas (hasta 8 mm) y el resto centra el bloque
+    const headerMin = 64 * s, pie = 9;
+    const sobra = H - headerMin - pie - 7 * rowH;
+    const rowGap = Math.max(2.2 * s, Math.min(8 * s, sobra / 6));
+    const bloque = 7 * rowH + 6 * rowGap;
+    const headerH = Math.max(headerMin, headerMin + (H - headerMin - pie - bloque) / 2);
+    L = { W, H, s, m, rowPad, labelW, labelGap, rowGap, card, rowH, headerH, tabH };
+    const root = document.documentElement.style;
+    for (const [k, v] of Object.entries(L)) root.setProperty("--" + k, v);
+    $("hoja").classList.toggle("arriba", diaArriba);
+    const pct = Math.round((card / 39.6) * 100);
+    const altoUsado = Math.ceil(headerMin + bloque + pie);
+    $("nota").textContent =
+      `${formato} (${W} × ${H} mm) · fichas de ${card.toFixed(1)} mm (${pct}% de las de Rutinas) · ` +
+      `alto que realmente usa: ~${altoUsado} mm · las fichas sueltas van en una bolsita aparte`;
+  }
+
+  function ficha(f) {
+    if (!f) return `<div class="slot"></div>`;
+    if (f.libre) return `<div class="ficha libre"><div class="emo">✏️</div><div class="lbl">Libre</div></div>`;
+    if (f.src) return `<div class="ficha"><img src="${f.src}" alt=""></div>`;
+    return `<div class="ficha"><div class="emo">${f.emo}</div><div class="lbl">${f.lbl}</div></div>`;
+  }
+
+  function render() {
+    calcular();
+    $("filas").innerHTML = DIAS.map((d, i) => {
+      const fichas = Array.from({ length: 8 }, (_, k) => armado ? SEMANA[i][k] : null);
+      const hoy = armado && i === HOY ? `<div class="cartel-hoy"><span class="sol">☀︎</span>HOY</div>` : "";
+      return `<div class="fila ${i >= 5 ? "finde" : ""}">
+        <div class="dia">${d}${hoy}</div>
+        <div class="slots">${fichas.map(ficha).join("")}</div>
+      </div>`;
+    }).join("");
+    ajustar();
+  }
+
+  const DOTS = [[55,8,2.8],[80,4,3.2],[108,16,2.2],[136,5,2],[163,19,2.5],[186,10,2],[200,36,2.2],[222,7,3],[244,21,2.8],[264,14,2],[280,33,1.8],[36,50,2],[88,58,1.8],[148,64,2.5],[202,60,2],[256,59,2]];
+  function dots() {
+    const s = L.s;
+    $("dots").innerHTML = DOTS.map(([x,y,r]) => `<div class="dot" style="left:${(x-r)*s}mm;top:${(y-r)*s}mm;width:${r*2*s}mm;height:${r*2*s}mm"></div>`).join("");
+  }
+
+  $("swatches").innerHTML = COLORES.map((c, i) => `<button class="swatch ${i===0?"on":""}" style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join("");
+  $("swatches").addEventListener("click", (e) => {
+    const c = e.target.dataset.c; if (!c) return;
+    document.documentElement.style.setProperty("--acento", c);
+    document.querySelectorAll(".swatch").forEach(s => s.classList.toggle("on", s.dataset.c === c));
+  });
+  $("formatos").innerHTML = Object.keys(FORMATOS).map(f => `<button data-f="${f}" class="${f===formato?"on":""}">${f}</button>`).join("");
+  $("formatos").addEventListener("click", (e) => {
+    const f = e.target.dataset.f; if (!f) return;
+    formato = f;
+    document.querySelectorAll("#formatos button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+    render(); dots();
+  });
+  $("layouts").addEventListener("click", (e) => {
+    const l = e.target.dataset.l; if (!l) return;
+    diaArriba = l === "arriba";
+    document.querySelectorAll("#layouts button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+    render();
+  });
+  $("nombre").addEventListener("input", (e) => { $("nombreTxt").textContent = e.target.value || " "; });
+  $("btnArmado").onclick = () => { armado = true; $("btnArmado").classList.add("on"); $("btnVacio").classList.remove("on"); render(); };
+  $("btnVacio").onclick = () => { armado = false; $("btnVacio").classList.add("on"); $("btnArmado").classList.remove("on"); render(); };
+
+  // Escala de pantalla: el A3 se ve más grande que el A4, para comparar tamaños reales
+  function ajustar() {
+    const pxPorMm = 96 / 25.4;
+    const z = Math.min(1, (window.innerWidth - 32) / (297 * pxPorMm));
+    $("escala").style.zoom = z;
+  }
+  window.addEventListener("resize", ajustar);
+  render(); dots();
+</script>
+</body>
+</html>

@@ -37,3 +37,12 @@ next-env.d.ts
 
 # supabase CLI scratch
 supabase/.temp/
+
+# ilustraciones: material de trabajo local (el repo es público y parte sale
+# de un pack de terceros). Lo que usa el sitio está en public/icons/v2/.
+ilustraciones/base/
+ilustraciones/rgba/
+ilustraciones/prueba/
+ilustraciones/indice.png
+ilustraciones/revision-capas.png
+ilustraciones/nuevas/referencias/

@@ -10,6 +10,7 @@ import path from "path";
 import fs from "fs";
 import { loadImages, loadRecompensaImages, loadStickerImage } from "@/lib/pdfImages";
 import type { Genero } from "@/lib/iconAssets";
+import { leerPersonaje, type Personaje } from "@/lib/personaje";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { getPdfTextos } from "@/lib/i18n/compra";
 import TableroPDF from "@/components/pdf/TableroPDF";
@@ -46,9 +47,10 @@ async function buildRutinasBuffer(
   watermark: boolean,
   genero: Genero | null,
   idioma: Locale,
+  personaje?: Personaje | null,
 ) {
   const allIconIds = [...manana, ...noche];
-  const images = loadImages(allIconIds, genero, idioma);
+  const images = loadImages(allIconIds, genero, idioma, personaje);
   const element = React.createElement(TableroPDF, {
     nombreNino, colorAcento, manana, noche, images,
     subtitleFont: SUBTITLE_FONT,
@@ -86,9 +88,10 @@ async function buildImprentaRutinasBuffer(
   noche: string[],
   genero: Genero | null,
   idioma: Locale,
+  personaje?: Personaje | null,
 ) {
   const allIconIds = [...manana, ...noche];
-  const images = loadImages(allIconIds, genero, idioma);
+  const images = loadImages(allIconIds, genero, idioma, personaje);
   // Reuse the green check sticker from /public/recompensas/stickers/check.png
   // as the visual on the "Listo" fichas — keeps the cumplido check identical
   // across both products.
@@ -134,6 +137,8 @@ export interface PdfData {
   sticker?: string;
   /** Idioma del pedido (personalizacion.idioma). Español si falta. */
   idioma?: string | null;
+  /** Pelo, ropa y anteojos del personaje (personalizacion.personaje). */
+  personaje?: unknown;
 }
 
 // Generate the right buffer from inline preview data or DB pedido data.
@@ -156,6 +161,7 @@ export async function generateBuffer(
     return buildRecompensasBuffer(data.nombreNino, genero, cantidad, watermark, idioma);
   }
   // default → rutinas
+  const personaje = data.personaje ? leerPersonaje(data.personaje, data.genero) : null;
   if (mode === "imprenta") {
     return buildImprentaRutinasBuffer(
       data.nombreNino,
@@ -164,6 +170,7 @@ export async function generateBuffer(
       data.noche ?? [],
       data.genero ?? null,
       idioma,
+      personaje,
     );
   }
   return buildRutinasBuffer(
@@ -174,6 +181,7 @@ export async function generateBuffer(
     watermark,
     data.genero ?? null,
     idioma,
+    personaje,
   );
 }
 

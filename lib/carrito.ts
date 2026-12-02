@@ -12,7 +12,7 @@ import { metaTrack } from "@/lib/meta-pixel";
 
 const STORAGE_KEY = "mr_carrito_v1";
 
-export type Producto = "rutinas" | "recompensas";
+export type Producto = "rutinas" | "recompensas" | "semana";
 export type Formato  = "fisico" | "digital";
 
 export interface CartItem {

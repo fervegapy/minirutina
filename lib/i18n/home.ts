@@ -20,7 +20,7 @@ export interface HomeDict {
   h1: string;
   h1Destacado: string;
   bajada: string;
-  cards: { rutinas: { titulo: string; bajada: string }; recompensas: { titulo: string; bajada: string } };
+  cards: { rutinas: { titulo: string; bajada: string }; recompensas: { titulo: string; bajada: string }; semana: { titulo: string; bajada: string } };
   cta: string;
   pasos: { icon: string; texto: string }[];
   porQue: { volanta: string; titulo: string; destacado: string; bajada: string; motivos: Item[] };
@@ -62,6 +62,10 @@ const esPy: HomeDict = {
     recompensas: {
       titulo: "Tablero de recompensas",
       bajada: "10 o 20 pasos hasta el premio que vos elegís. Para instalar un hábito nuevo sin peleas ni castigos.",
+    },
+    semana: {
+      titulo: "Tablero semanal",
+      bajada: "La semana de tu hijo a la vista: cole, deportes, abuelos. Con fichas sueltas que arman juntos cada domingo.",
     },
   },
   cta: "Personalizar tablero",
@@ -266,6 +270,10 @@ const en: HomeDict = {
       titulo: "Reward chart",
       bajada: "10 or 20 steps to a reward you choose. To build a new habit without fights or punishments.",
     },
+    semana: {
+      titulo: "Weekly chart",
+      bajada: "Your child's week at a glance: school, sports, grandparents. With loose cards you set up together every Sunday.",
+    },
   },
   cta: "Personalize chart",
   pasos: [
@@ -401,6 +409,10 @@ const pt: HomeDict = {
     recompensas: {
       titulo: "Quadro de recompensas",
       bajada: "10 ou 20 passos até o prêmio que você escolher. Para criar um hábito novo sem brigas nem castigos.",
+    },
+    semana: {
+      titulo: "Quadro semanal",
+      bajada: "A semana do seu filho à vista: escola, esportes, avós. Com fichas soltas que montam juntos todo domingo.",
     },
   },
   cta: "Personalizar quadro",
