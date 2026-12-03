@@ -4,7 +4,10 @@
  "cumple": {},
  "futbol": {},
  "vacuna-nina": {
-  "anteojos": true,
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
   "pelo": [
    "negro",
    "pelirrojo",
@@ -18,7 +21,10 @@
   ]
  },
  "vacuna-nino": {
-  "anteojos": true,
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
   "pelo": [
    "negro",
    "pelirrojo",

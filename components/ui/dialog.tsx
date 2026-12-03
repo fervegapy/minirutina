@@ -45,7 +45,7 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             aria-label={closeLabel}
-            className="absolute top-3 right-3 inline-flex size-10 items-center justify-center rounded-lg text-[#22244e]/50 transition-colors hover:bg-[#22244e]/5 hover:text-[#22244e] focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-lg text-[#22244e]/50 transition-colors hover:bg-[#22244e]/5 hover:text-[#22244e] focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
           >
             <XIcon className="size-4" />
           </DialogPrimitive.Close>

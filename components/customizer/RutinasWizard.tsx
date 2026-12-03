@@ -47,10 +47,10 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
   const [step, setStep] = useState(0);
   const [nombre, setNombre] = useState("");
   const [genero, setGenero] = useState<Genero | null>(null);
-  // Pelo, ropa y anteojos del personaje. Solo con el set nuevo de ilustraciones.
+  // Pelo, ropa y accesorios del personaje. Solo con el set nuevo de ilustraciones.
   const [personaje, setPersonaje] = useState<Personaje>(personajeInicial(null));
   const elegirGenero = (g: Genero) => {
-    // Al cambiar de nene a nena (o al revés) la ropa vuelve a la del dibujo; el pelo y los anteojos se conservan.
+    // Al cambiar de nene a nena (o al revés) la ropa vuelve a la del dibujo; el pelo y los accesorios se conservan.
     if (g !== genero) setPersonaje((p) => ({ ...p, ropa: personajeInicial(g).ropa }));
     setGenero(g);
   };

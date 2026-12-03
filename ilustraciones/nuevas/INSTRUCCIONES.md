@@ -125,7 +125,23 @@ Generá primero estas cinco, que cubren los casos distintos: **Fútbol** (objeto
 python3 /Users/fervega/MiniRutina/ilustraciones/publicar.py
 ```
 
-Las deja en formato, las publica en el sitio local y genera las capas de pelo, ropa y anteojos. Recargá la página para verlas. Revisá `ilustraciones/revision-capas.png` para ver cómo quedaron las variantes.
+Las deja en formato, las publica en el sitio local y genera las capas de pelo, ropa, anteojos y audífono. Recargá la página para verlas. Revisá `ilustraciones/revision-capas.png` para ver cómo quedaron las variantes.
+
+### 8. Accesorios del personaje
+
+El cliente puede elegir anteojos, audífono, yeso o silla de ruedas (uno o varios).
+
+- **Anteojos y audífono** no se generan: `publicar.py` los dibuja solos sobre cada escena con el nene o la nena.
+- **Silla de ruedas y yeso** cambian la pose, así que son otra imagen. No hace falta hacerlas todas de entrada: generá las de un pedido cuando llegue (el admin lo marca con ⚠️) y confirmalas por WhatsApp. Se acumulan para los pedidos siguientes.
+
+Para cada escena 👦👧 del pedido, en el mismo chat donde está la imagen base (o adjuntándola), escribí la escena de la tabla y agregá al final:
+
+| Accesorio | Nombre del archivo | Qué agregar al mensaje |
+|---|---|---|
+| Silla de ruedas | `{id}-nino-silla`, `{id}-nina-silla` | Igual a la imagen anterior, mismo estilo y encuadre, pero el personaje usa silla de ruedas: si está de pie o sentado, va sentado en una silla de ruedas manual liviana, azul grisácea; si está acostado, la silla queda al lado. Todo lo demás igual. |
+| Yeso | `{id}-nino-yeso`, `{id}-nina-yeso` | Igual a la imagen anterior, misma pose y encuadre, pero el personaje tiene un yeso blanco en el antebrazo izquierdo, sin cabestrillo. Todo lo demás igual. |
+
+Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa escena todavía no tiene versión con silla, se ve la escena común.
 
 ## Escenas
 

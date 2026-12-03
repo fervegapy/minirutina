@@ -39,7 +39,13 @@ export function iconDir(idioma?: string | null): string {
 // también escribe public/icons/v2/manifiesto.json con lo que hay disponible. Solo se
 // usan si NEXT_PUBLIC_ILUSTRACIONES_V2=1; si una ilustración todavía no está
 // publicada, se sigue viendo la actual. Así se puede ir cargando de a poco.
-export interface InfoV2 { pelo?: string[]; ropa?: string[]; anteojos?: boolean; idiomas?: string[] }
+export interface InfoV2 {
+  pelo?: string[]; ropa?: string[]; idiomas?: string[];
+  /** Accesorios de tipo "capa" que se pudieron dibujar sobre esta ilustración. */
+  accesorios?: string[];
+  /** Manifiestos viejos: antes solo había anteojos. */
+  anteojos?: boolean;
+}
 
 // Lo publicado no va dentro del código: se lee de public/icons/v2/manifiesto.json
 // al cargar la página (lib/useIlustracionesV2.ts) o al armar un PDF
@@ -48,7 +54,7 @@ let V2: Record<string, InfoV2> = {};
 export function setManifiestoV2(m: unknown) {
   V2 = m && typeof m === "object" ? (m as Record<string, InfoV2>) : {};
 }
-import type { Personaje } from "./personaje";
+import { ACCESORIOS, type Personaje } from "./personaje";
 
 export const V2_ACTIVO = process.env.NEXT_PUBLIC_ILUSTRACIONES_V2 === "1";
 
@@ -56,23 +62,49 @@ export const V2_ACTIVO = process.env.NEXT_PUBLIC_ILUSTRACIONES_V2 === "1";
 // Ids del sitio que comparten ilustración en el set nuevo.
 const ALIAS_V2: Record<string, string> = { cepillo: "cepillarse" };
 
-/** Nombre del archivo v2 (sin extensión) para un ícono, o null si no está publicado. */
-export function nombreV2(id: string, genero?: Genero | null): string | null {
+// Accesorios que cambian la pose (silla de ruedas, yeso): son otra ilustración.
+const VARIANTES = ACCESORIOS.filter((a) => a.tipo === "variante").map((a) => a.id as string);
+const CAPAS_ACC = ACCESORIOS.filter((a) => a.tipo === "capa").map((a) => a.id as string);
+
+/**
+ * Nombre del archivo v2 (sin extensión) para un ícono, o null si no está publicado.
+ * Si el personaje lleva silla de ruedas o yeso y ya está la versión de esa
+ * escena ({escena}-{genero}-silla), usa esa.
+ */
+export function nombreV2(id: string, genero?: Genero | null, personaje?: Personaje | null): string | null {
   if (!V2_ACTIVO) return null;
   const base = ALIAS_V2[id] ?? id;
-  if (genero && V2[`${base}-${genero}`]) return `${base}-${genero}`;
+  if (genero) {
+    for (const acc of VARIANTES) {
+      if (personaje?.accesorios.includes(acc) && V2[`${base}-${genero}-${acc}`]) return `${base}-${genero}-${acc}`;
+    }
+    if (V2[`${base}-${genero}`]) return `${base}-${genero}`;
+  }
   return V2[base] ? base : null;
 }
 
-/** Capas a apilar sobre la imagen base para un personaje: pelo, ropa, anteojos. */
+/** Capas a apilar sobre la imagen base para un personaje: pelo, ropa y accesorios. */
 export function capasV2(nombre: string, personaje?: Personaje | null): string[] {
   const info = V2[nombre];
   if (!info || !personaje) return [];
   const capas: string[] = [];
   if (info.pelo?.includes(personaje.pelo)) capas.push(`${nombre}.pelo-${personaje.pelo}`);
   if (info.ropa?.includes(personaje.ropa)) capas.push(`${nombre}.ropa-${personaje.ropa}`);
-  if (personaje.anteojos && info.anteojos) capas.push(`${nombre}.anteojos`);
+  const disponibles = info.accesorios ?? (info.anteojos ? ["anteojos"] : []);
+  for (const acc of CAPAS_ACC) {
+    if (personaje.accesorios.includes(acc) && disponibles.includes(acc)) capas.push(`${nombre}.${acc}`);
+  }
   return capas;
+}
+
+/** Accesorios elegidos que todavía no tienen dibujo para esta ilustración. */
+export function accesoriosSinDibujo(nombre: string | null, personaje?: Personaje | null): string[] {
+  if (!personaje?.accesorios.length) return [];
+  const info = nombre ? V2[nombre] : undefined;
+  const disponibles = info?.accesorios ?? (info?.anteojos ? ["anteojos"] : []);
+  return personaje.accesorios.filter((acc) =>
+    VARIANTES.includes(acc) ? !nombre?.endsWith(`-${acc}`) : !disponibles.includes(acc),
+  );
 }
 
 export interface IlustracionV2 { src: string; capas: string[] }
@@ -91,7 +123,7 @@ export function ilustracionV2(
   etiqueta = false,
   idioma?: string | null,
 ): IlustracionV2 | null {
-  const nombre = nombreV2(id, genero);
+  const nombre = nombreV2(id, genero, personaje);
   if (!nombre) return null;
   const traducida = etiqueta && (idioma === "en" || idioma === "pt");
   if (traducida && !V2[nombre]?.idiomas?.includes(idioma)) return null;
@@ -118,5 +150,8 @@ export function muestraPersonajeV2(genero: Genero, personaje?: Personaje | null)
     ? genero
     : Object.keys(V2).sort().find((k) => k.endsWith(`-${genero}`) && V2[k]?.pelo?.length);
   if (!nombre) return null;
+  // Si eligió algo que ese dibujo todavía no muestra (silla de ruedas, por
+  // ejemplo), el selector usa el dibujo provisional, que sí lo muestra.
+  if (accesoriosSinDibujo(nombre, personaje).length) return null;
   return { src: `/icons/v2/sin/${nombre}.png`, capas: capasV2(nombre, personaje).map((c) => `/icons/v2/sin/capas/${c}.png`) };
 }

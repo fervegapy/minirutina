@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,10 +16,12 @@ import TableroSemanaPreview from "@/components/customizer/TableroSemanaPreview";
 import { track } from "@/lib/tracking";
 import { metaTrack } from "@/lib/meta-pixel";
 import { useCarrito } from "@/lib/carrito";
+import { supabase } from "@/lib/supabase";
+import { formatPrecio, precioEn, type PreciosProducto } from "@/lib/mercado";
 import { useWizardPersist } from "@/lib/useWizardPersist";
 import {
-  DIAS_CORTOS, EMOJIS_NUEVA, GRUPOS, LUNES_A_VIERNES, MAX_FICHAS, MAX_POR_ACTIVIDAD, MIN_FICHAS, VISIBLES_POR_GRUPO,
-  cantidadFichas, diasVacios, ejemploArmado, grupo, normalizar, textoDias, textoDiasVacios, totalFichas,
+  DIAS_CORTOS, EMOJIS_NUEVA, GRUPOS, LUNES_A_VIERNES, MAX_FICHAS, MIN_FICHAS, VISIBLES_POR_GRUPO,
+  cantidadFichas, diasDe, diasVacios, ejemploArmado, grupo, normalizar, textoDias, textoDiasVacios, totalFichas,
   type ActividadCatalogo,
 } from "@/lib/semana";
 import type { FichaSemana, GrupoSemana } from "@/types/pedido";
@@ -32,7 +34,7 @@ const META: { titulo: string; sub: (n: string) => string }[] = [
   { titulo: "¿Para quién es el tablero?", sub: () => "Va impreso grande arriba: “La semana de…”." },
   { titulo: "Elegí el color", sub: () => "Es el color de las filas de cada día." },
   { titulo: "¿Qué hace en la semana?", sub: (n) => `Elegí las actividades de ${n || "tu hijo"} y te mandamos una ficha por cada vez. Son sueltas con velcro: después las pegan donde quieran.` },
-  { titulo: "Tu pedido", sub: () => "El tablero viene vacío, con un velcro en cada lugar. Las fichas vienen aparte." },
+  { titulo: "Tu pedido", sub: () => "Llega vacío, con un velcro en cada lugar, y las fichas aparte para que lo armen juntos." },
 ];
 
 const clave = (g: GrupoSemana, id: string) => `${g}:${id}`;
@@ -40,8 +42,8 @@ const clave = (g: GrupoSemana, id: string) => `${g}:${id}`;
 // Lo que se está editando en el diálogo: días (extras, familia) o cantidad (fijas).
 interface Edicion { grupo: GrupoSemana; act: ActividadCatalogo; dias: number[]; cantidad: number; existe: boolean; creada: boolean }
 
-/** Texto corto de cuándo va una ficha: "Lun a Vie", "Mar · Jue" o "3 por semana". */
-const cuando = (f: FichaSemana) => (f.dias.length ? textoDias(f.dias) : `${f.cantidad} por semana`);
+/** Texto corto de cuándo va una ficha: siempre los días ("Lun a Vie", "Mar · Jue"). */
+const cuando = (f: FichaSemana) => textoDias(diasDe(f));
 
 export default function SemanaWizard() {
   const router = useRouter();
@@ -50,7 +52,7 @@ export default function SemanaWizard() {
   const [step, setStep] = useState(0);
   const [nombre, setNombre] = useState("");
   const [genero, setGenero] = useState<Genero | null>(null);
-  // Pelo, ropa y anteojos del personaje. Solo con el set nuevo de ilustraciones.
+  // Pelo, ropa y accesorios del personaje. Solo con el set nuevo de ilustraciones.
   const [personaje, setPersonaje] = useState<Personaje>(personajeInicial(null));
   const elegirGenero = (g: Genero) => {
     if (g !== genero) setPersonaje((p) => ({ ...p, ropa: personajeInicial(g).ropa }));
@@ -77,6 +79,25 @@ export default function SemanaWizard() {
   const [creando, setCreando] = useState<GrupoSemana | null>(null);
   const [verEjemplo, setVerEjemplo] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [verGrande, setVerGrande] = useState(false);
+  // Vista previa del paso 4: como llega (vacío) o un ejemplo armado con sus fichas.
+  const [armado, setArmado] = useState(true);
+  // Precio del tablero, para tenerlo a la vista en todos los pasos.
+  const [precio, setPrecio] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.from("precios").select("*").eq("producto", "semana").maybeSingle().then(({ data }) => {
+      const v = precioEn(data as PreciosProducto | null, "PYG", "fisico");
+      if (v !== null) setPrecio(formatPrecio(v, "PYG"));
+    });
+  }, []);
+  // Evita el doble toque: el botón de abajo cambia de "Ver mi tablero" a
+  // "Continuar al pago" en el mismo lugar, y un segundo toque rápido lo apretaba.
+  const bloqueo = useRef(0);
+  const unaVez = (fn: () => void) => () => {
+    if (Date.now() < bloqueo.current) return;
+    bloqueo.current = Date.now() + 600;
+    fn();
+  };
   useEffect(() => {
     if (!aviso) return;
     const t = setTimeout(() => setAviso(null), 4000);
@@ -116,8 +137,9 @@ export default function SemanaWizard() {
       dias: [...dias].sort(), cantidad: n, ...(creada ? { creada: true } : {}),
     };
     setFichas((fs) => {
-      const sin = fs.filter((f) => clave(f.grupo, f.id) !== clave(g, act.id));
-      return [...sin, nueva];
+      const i = fs.findIndex((f) => clave(f.grupo, f.id) === clave(g, act.id));
+      if (i < 0) return [...fs, nueva];
+      return fs.map((f, j) => (j === i ? nueva : f)); // al editar queda en su lugar
     });
   };
   const quitar = (g: GrupoSemana, id: string) =>
@@ -128,11 +150,13 @@ export default function SemanaWizard() {
     const actual = fichaDe(g, act.id);
     if (modo === "una") {
       if (actual) quitar(g, act.id); else guardar(g, act, [], creada);
-    } else if (modo === "lv" && !actual) {
+    } else if (modo === "lv" && !actual && !creada) {
       guardar(g, act, LUNES_A_VIERNES, creada);
     } else {
+      // Fijas: arranca de lunes a viernes. Las que agrega la familia preguntan los días como las extras.
+      const dias = actual ? diasDe(actual) : modo === "lv" ? LUNES_A_VIERNES : [];
       setEdicion({
-        grupo: g, act, dias: actual ? [...actual.dias] : [], cantidad: actual?.cantidad ?? 5,
+        grupo: g, act, dias: [...dias], cantidad: actual?.cantidad ?? dias.length,
         existe: !!actual, creada: creada || !!actual?.creada,
       });
     }
@@ -152,7 +176,10 @@ export default function SemanaWizard() {
   };
   const back = () => (step === 0 ? router.push("/productos/semana") : setStep((s) => s - 1));
 
+  const enviado = useRef(false);
   const continuar = () => {
+    if (enviado.current) return; // un solo ítem al carrito aunque toquen dos veces
+    enviado.current = true;
     const item = addItem({
       producto:        "semana",
       nombre_nino:     nombre.trim(),
@@ -183,7 +210,7 @@ export default function SemanaWizard() {
         <div className="bg-white border border-[#e5e7eb] rounded-2xl p-4 md:p-6 mb-6">
           <div className="mb-5">
             <h2 className="text-xl md:text-2xl font-bold text-[#22244e] mb-1">
-              {step === 3 && nombre.trim() ? `Así llega el tablero de ${nombre.trim()}` : META[step]!.titulo}
+              {step === 3 && nombre.trim() ? `El tablero de ${nombre.trim()}` : META[step]!.titulo}
             </h2>
             <p className="text-sm text-[#22244e]/60 leading-relaxed">{META[step]!.sub(nombre.trim())}</p>
           </div>
@@ -214,8 +241,8 @@ export default function SemanaWizard() {
           {step === 1 && (
             <div>
               <ColorPicker value={color} onChange={setColor} />
-              <div className="w-56 mx-auto mt-6">
-                <TableroSemanaPreview nombre={nombre} color={color} />
+              <div className="flex justify-center mt-6">
+                <TableroSemanaPreview nombre={nombre} color={color} ancho={288} />
               </div>
             </div>
           )}
@@ -231,7 +258,7 @@ export default function SemanaWizard() {
                 <button
                   type="button"
                   onClick={() => setVerEjemplo(true)}
-                  className="h-10 px-2 text-sm font-semibold text-[#336aea]"
+                  className="h-11 px-2 text-sm font-semibold text-[#336aea]"
                 >
                   Ver un ejemplo armado
                 </button>
@@ -257,20 +284,7 @@ export default function SemanaWizard() {
                 ))}
               </div>
 
-              {(() => {
-                const vacios = diasVacios(fichas);
-                const texto =
-                  aviso ? aviso :
-                  total > 0 && total < MIN_FICHAS ? `Elegí al menos ${MIN_FICHAS} fichas, una por día. Te faltan ${MIN_FICHAS - total}.` :
-                  total > 0 && vacios.length ? `Todavía no hay nada para ${textoDiasVacios(vacios)}. ¿Qué suele hacer esos días?` :
-                  null;
-                if (!texto) return null;
-                return (
-                  <p role="status" className="-mt-2 mb-4 rounded-lg px-3 py-2 text-[13px] leading-relaxed text-[#22244e]" style={{ backgroundColor: "#ecbc5d2e" }}>
-                    {texto}
-                  </p>
-                );
-              })()}
+
 
               <div className="flex flex-col gap-2">
                 {GRUPOS.map((g) => {
@@ -343,7 +357,7 @@ export default function SemanaWizard() {
                                   <span className={`absolute top-1.5 right-1.5 min-w-[22px] h-[22px] rounded-full text-xs font-semibold flex items-center justify-center ${
                                     f ? "bg-[#336aea] text-white px-1.5" : "border-[1.5px] border-[#e5e7eb] text-[#22244e]/50"
                                   }`}>
-                                    {f ? (g.modo === "una" ? "✓" : g.modo === "lv" ? `✎ ${f.cantidad}` : `×${f.cantidad}`) : "+"}
+                                    {f ? (g.modo === "una" ? "✓" : `×${f.cantidad}`) : "+"}
                                   </span>
                                   <span className="text-[32px] leading-none">{icono(act.id, act.emoji, "w-14 h-14")}</span>
                                   <span className="text-[11.5px] font-semibold text-center leading-tight mt-1.5 text-[#22244e]">{act.nombre}</span>
@@ -391,15 +405,33 @@ export default function SemanaWizard() {
           {/* Paso 3: tu pedido */}
           {step === 3 && (
             <div>
-              <div className="w-56 mx-auto">
-                <TableroSemanaPreview nombre={nombre} color={color} />
+              <div className="flex justify-center gap-2 mb-3" role="group" aria-label="Vista previa">
+                {[{ v: true, t: "Ejemplo armado" }, { v: false, t: "Así llega" }].map((o) => (
+                  <Button
+                    key={o.t}
+                    type="button"
+                    variant="outline"
+                    aria-pressed={armado === o.v}
+                    onClick={() => setArmado(o.v)}
+                    className="h-11 px-4 rounded-lg border-2 text-sm"
+                    style={{ borderColor: armado === o.v ? "#22244e" : "#e5e7eb", fontWeight: armado === o.v ? 700 : 400 }}
+                  >
+                    {o.t}
+                  </Button>
+                ))}
               </div>
-              <p className="text-center text-xs text-[#22244e]/50 mt-2 mb-6">Tablero A3 · 7 días × 8 lugares</p>
+              <button type="button" onClick={() => setVerGrande(true)} className="block mx-auto" aria-label="Ver el tablero en grande">
+                <TableroSemanaPreview nombre={nombre} color={color} ancho={288} filas={armado ? ejemploArmado(fichas) : undefined} />
+              </button>
+              <p className="text-center text-xs text-[#22244e]/60 mt-2 mb-6 leading-relaxed">
+                {armado ? "Es un ejemplo con tus fichas: después las pegan donde quieran." : "Tablero A3 · 7 días × 8 lugares, vacío con velcro."}
+                <br />Tocalo para verlo en grande.
+              </p>
 
               <div className="rounded-xl border border-[#e5e7eb] p-4 mb-4">
                 <div className="flex items-baseline justify-between mb-1">
                   <h3 className="font-bold text-base text-[#22244e]">Tus fichas</h3>
-                  <button type="button" onClick={() => setStep(2)} className="h-10 px-2 text-sm font-semibold text-[#336aea]">Editar</button>
+                  <button type="button" onClick={() => setStep(2)} className="h-11 px-2 text-sm font-semibold text-[#336aea]">Editar</button>
                 </div>
                 {GRUPOS.map((g) => {
                   const fs = fichas.filter((f) => f.grupo === g.id);
@@ -413,10 +445,10 @@ export default function SemanaWizard() {
                           <span className="flex-1 text-[#22244e]">
                             {f.nombre}
                             <span className="block text-xs text-[#22244e]/50">
-                              {f.grupo === "ocasionales" ? "Para cuando toque" : f.dias.length ? `Suele ser ${textoDias(f.dias).toLowerCase()}` : `${f.cantidad} ${f.cantidad === 1 ? "vez" : "veces"} por semana`}
+                              {f.grupo === "ocasionales" ? "Para cuando toque" : cuando(f)}
                             </span>
                             {f.creada && (
-                              <span className="block text-xs font-semibold text-[#9a6b00]">Te confirmamos la ilustración por WhatsApp</span>
+                              <span className="block text-xs font-semibold text-[#6b4a00]">Te confirmamos la ilustración por WhatsApp</span>
                             )}
                           </span>
                           <span className="font-semibold text-[#22244e]">×{f.cantidad}</span>
@@ -445,16 +477,37 @@ export default function SemanaWizard() {
           )}
         </div>
 
-        <BarraInferior>
+        <BarraInferior
+          info={(() => {
+            const vacios = diasVacios(fichas);
+            if (aviso) return { texto: aviso, tipo: "alerta" as const };
+            if (step === 0 && !nombre.trim()) return { texto: "Escribí el nombre para seguir.", tipo: "info" as const };
+            if (step === 0 && !genero) return { texto: "Elegí niño o niña para seguir.", tipo: "info" as const };
+            if (step === 2 && total < MIN_FICHAS) {
+              return { texto: `Elegí al menos ${MIN_FICHAS} fichas, una por día. ${total ? `Te faltan ${MIN_FICHAS - total}.` : ""}`, tipo: "info" as const };
+            }
+            if (step === 2 && vacios.length) {
+              return { texto: `Sugerencia: no hay nada para ${textoDiasVacios(vacios)}. ¿Qué suele hacer esos días?`, tipo: "sugerencia" as const };
+            }
+            return null;
+          })()}
+          resumen={
+            <>
+              {step >= 2 && <span>{total} {total === 1 ? "ficha" : "fichas"} · </span>}
+              <span className="font-bold">{precio ?? "…"}</span>
+              <span className="text-[#22244e]/60"> · tablero + fichas, impreso</span>
+            </>
+          }
+        >
           <Button variant="outline" onClick={back} className="border-[#22244e] text-[#22244e] rounded-lg h-12 px-5">
             Atrás
           </Button>
           {step < PASOS.length - 1 ? (
-            <Button onClick={next} disabled={!puedeSeguir} className={BTN_PRIMARIO}>
+            <Button onClick={unaVez(next)} disabled={!puedeSeguir} className={BTN_PRIMARIO}>
               {step === 2 ? "Ver mi tablero" : "Siguiente"}
             </Button>
           ) : (
-            <Button onClick={continuar} disabled={total < MIN_FICHAS} className={BTN_PRIMARIO}>
+            <Button onClick={unaVez(continuar)} disabled={total < MIN_FICHAS} className={BTN_PRIMARIO}>
               Continuar al pago
             </Button>
           )}
@@ -470,40 +523,11 @@ export default function SemanaWizard() {
                 <span className="w-14 h-14 rounded-xl border border-[#e5e7eb] flex items-center justify-center text-3xl shrink-0">{icono(edicion.act.id, edicion.act.emoji, "w-12 h-12")}</span>
                 <div>
                   <DialogTitle className="text-lg font-bold">{edicion.act.nombre}</DialogTitle>
-                  <DialogDescription className="text-sm text-[#22244e]/60">¿Cuántas veces por semana?</DialogDescription>
+                  <DialogDescription className="text-sm text-[#22244e]/60">¿Qué días?</DialogDescription>
                 </div>
               </div>
-              {grupo(edicion.grupo).modo === "lv" ? (
-                <>
-                  <p className="text-[13px] text-[#22244e]/60 leading-relaxed">
-                    Una ficha por cada vez. Si va 3 días, van 3 fichas: después las pegan donde quieran.
-                  </p>
-                  <div className="flex items-center justify-center gap-5">
-                    <Button
-                      variant="outline"
-                      aria-label="Una menos"
-                      disabled={edicion.cantidad <= 1}
-                      onClick={() => setEdicion((e) => e && { ...e, cantidad: e.cantidad - 1 })}
-                      className="w-12 h-12 rounded-full border-[#e5e7eb] text-xl text-[#22244e]"
-                    >
-                      −
-                    </Button>
-                    <span className="min-w-[72px] text-center text-[#22244e]">
-                      <b className="block text-3xl leading-none">{edicion.cantidad}</b>
-                      <span className="text-xs text-[#22244e]/60">{edicion.cantidad === 1 ? "ficha" : "fichas"}</span>
-                    </span>
-                    <Button
-                      variant="outline"
-                      aria-label="Una más"
-                      disabled={edicion.cantidad >= Math.min(MAX_POR_ACTIVIDAD, lugarPara(edicion.grupo, edicion.act.id))}
-                      onClick={() => setEdicion((e) => e && { ...e, cantidad: e.cantidad + 1 })}
-                      className="w-12 h-12 rounded-full border-[#e5e7eb] text-xl text-[#22244e]"
-                    >
-                      +
-                    </Button>
-                  </div>
-                </>
-              ) : (
+              {(
+
                 <>
                   <p className="text-[13px] text-[#22244e]/60 leading-relaxed">
                     Marcá los días en que suele pasar. Es para saber cuántas fichas mandarte: después las pegan donde quieran.
@@ -540,15 +564,9 @@ export default function SemanaWizard() {
                 </Button>
                 <Button
                   className={`flex-1 ${BTN_PRIMARIO}`}
-                  disabled={grupo(edicion.grupo).modo !== "lv" && (!edicion.dias.length || edicion.dias.length > lugarPara(edicion.grupo, edicion.act.id))}
+                  disabled={!edicion.dias.length || edicion.dias.length > lugarPara(edicion.grupo, edicion.act.id)}
                   onClick={() => {
-                    if (grupo(edicion.grupo).modo === "lv") {
-                      // 5 = lunes a viernes; otra cantidad no fija días.
-                      const dias = edicion.cantidad === 5 ? LUNES_A_VIERNES : [];
-                      guardar(edicion.grupo, edicion.act, dias, edicion.creada, edicion.cantidad);
-                    } else {
-                      guardar(edicion.grupo, edicion.act, edicion.dias, edicion.creada);
-                    }
+                    guardar(edicion.grupo, edicion.act, edicion.dias, edicion.creada);
                     setEdicion(null);
                   }}
                 >
@@ -571,6 +589,17 @@ export default function SemanaWizard() {
         }}
       />
 
+      {/* Diálogo: el tablero en grande (se puede deslizar) */}
+      <Dialog open={verGrande} onOpenChange={setVerGrande}>
+        <DialogContent className="max-w-[calc(100vw-1rem)] w-[calc(100vw-1rem)] sm:max-w-2xl p-3 sm:p-6">
+          <DialogTitle className="text-lg font-bold pr-12">{armado ? "Ejemplo armado" : "Así llega el tablero"}</DialogTitle>
+          <DialogDescription className="text-xs text-[#22244e]/60 sm:sr-only">Deslizá para ver todo el tablero.</DialogDescription>
+          <div className="overflow-auto max-h-[75vh] -mx-1 px-1">
+            <TableroSemanaPreview nombre={nombre} color={color} ancho={560} filas={armado ? ejemploArmado(fichas) : undefined} />
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Diálogo: ejemplo armado */}
       <Dialog open={verEjemplo} onOpenChange={setVerEjemplo}>
         <DialogContent>
@@ -578,8 +607,8 @@ export default function SemanaWizard() {
           <DialogDescription className="rounded-lg p-3 text-[13px] leading-relaxed text-[#22244e]" style={{ backgroundColor: "#ecbc5d2e" }}>
             🧲 Es solo un ejemplo. Cada ficha se pega y se despega con velcro: la acomodan como quieran y la cambian cada semana.
           </DialogDescription>
-          <div className="w-60 mx-auto">
-            <TableroSemanaPreview nombre={nombre} color={color} filas={ejemploArmado(fichas)} />
+          <div className="flex justify-center">
+            <TableroSemanaPreview nombre={nombre} color={color} filas={ejemploArmado(fichas)} ancho={280} />
           </div>
           <Button onClick={() => setVerEjemplo(false)} className={BTN_PRIMARIO}>Entendido</Button>
         </DialogContent>
@@ -592,15 +621,40 @@ export default function SemanaWizard() {
 
 const BTN_PRIMARIO = "bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 h-12 px-6";
 
-function BarraInferior({ children }: { children: React.ReactNode }) {
+const ESTILO_INFO = {
+  info:       { bg: "#336aea14", icono: "ℹ️" },
+  sugerencia: { bg: "#336aea14", icono: "💡" },
+  alerta:     { bg: "#ecbc5d40", icono: "⚠️" },
+};
+
+// Fija abajo en mobile. Los avisos van acá y no arriba de la grilla, para que
+// al aparecer no la corran y el próximo toque no caiga en otra ficha.
+function BarraInferior({
+  children,
+  resumen,
+  info,
+}: {
+  children: React.ReactNode;
+  resumen: React.ReactNode;
+  info: { texto: string; tipo: keyof typeof ESTILO_INFO } | null;
+}) {
   return (
     <div className="
-      fixed bottom-0 left-0 right-0 z-30 px-4 py-3
+      fixed bottom-0 left-0 right-0 z-30 px-4 pt-2 pb-3
       bg-[#faf6e7]/95 backdrop-blur-sm border-t border-[#e5e7eb]
       md:relative md:bottom-auto md:left-auto md:right-auto md:px-0 md:py-0
       md:bg-transparent md:backdrop-blur-none md:border-0
     ">
-      <div className="flex gap-3 justify-between max-w-lg mx-auto">{children}</div>
+      <div className="max-w-lg mx-auto">
+        {info && (
+          <p role="status" className="mb-2 rounded-lg px-3 py-2 text-[13px] leading-snug text-[#22244e] flex gap-2" style={{ backgroundColor: ESTILO_INFO[info.tipo].bg }}>
+            <span aria-hidden>{ESTILO_INFO[info.tipo].icono}</span>
+            <span>{info.texto}</span>
+          </p>
+        )}
+        <p className="text-sm text-[#22244e] mb-2 text-center md:text-left">{resumen}</p>
+        <div className="flex gap-3 justify-between">{children}</div>
+      </div>
     </div>
   );
 }
@@ -616,7 +670,9 @@ function CrearActividad({
 }) {
   const [nombre, setNombre] = useState("");
   const [emoji, setEmoji] = useState(EMOJIS_NUEVA[0]!);
-  useEffect(() => { if (grupoId) { setNombre(""); setEmoji(EMOJIS_NUEVA[0]!); } }, [grupoId]);
+  // Un solo envío por apertura: un doble toque en "Agregar" creaba dos fichas.
+  const creada = useRef(false);
+  useEffect(() => { if (grupoId) { setNombre(""); setEmoji(EMOJIS_NUEVA[0]!); creada.current = false; } }, [grupoId]);
 
   return (
     <Dialog open={!!grupoId} onOpenChange={(o) => !o && onCerrar()}>
@@ -636,7 +692,7 @@ function CrearActividad({
                 key={e}
                 type="button"
                 onClick={() => setEmoji(e)}
-                className={`h-11 rounded-lg border-[1.5px] text-[22px] ${e === emoji ? "border-[#336aea] bg-[#336aea]/10" : "border-[#e5e7eb]"}`}
+                className={`h-11 min-w-11 rounded-lg border-[1.5px] text-[22px] ${e === emoji ? "border-[#336aea] bg-[#336aea]/10" : "border-[#e5e7eb]"}`}
               >
                 {e}
               </button>
@@ -649,7 +705,11 @@ function CrearActividad({
           <Button
             className={`flex-1 ${BTN_PRIMARIO}`}
             disabled={!nombre.trim()}
-            onClick={() => grupoId && onCrear(grupoId, { id: `mia-${Date.now()}`, nombre: nombre.trim(), emoji })}
+            onClick={() => {
+              if (!grupoId || creada.current) return;
+              creada.current = true;
+              onCrear(grupoId, { id: `mia-${Date.now()}`, nombre: nombre.trim(), emoji });
+            }}
           >
             Agregar
           </Button>

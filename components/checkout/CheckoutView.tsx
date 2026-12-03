@@ -970,7 +970,7 @@ function CartItemRow({
     }
     return "";
   })();
-  // Pelo, ropa y anteojos del personaje, si se eligieron (set nuevo de ilustraciones).
+  // Pelo, ropa y accesorios del personaje, si se eligieron (set nuevo de ilustraciones).
   const pj = (item.personalizacion as { personaje?: unknown } | null)?.personaje;
   const summary = pj ? `${resumenBase} · ${textoPersonaje(leerPersonaje(pj), idioma).toLowerCase()}` : resumenBase;
 

@@ -29,7 +29,7 @@ export const MAX_POR_ACTIVIDAD = 7;
 
 /**
  * Cómo se eligen las actividades de cada grupo:
- * - "lv":   un toque y van 5 fichas (lunes a viernes); el lápiz deja cambiar la cantidad.
+ * - "lv":   un toque y van 5 fichas (lunes a viernes); tocando de nuevo se cambian los días.
  * - "dias": se marcan los días en que suele pasar (una ficha por día).
  * - "una":  una ficha para usar cuando toque.
  */
@@ -62,7 +62,7 @@ export const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u0
 export const GRUPOS: GrupoCatalogo[] = [
   {
     id: "fijas", icono: "🏫", titulo: "Colegio y actividades fijas", modo: "lv",
-    ayuda: "Lo que pasa casi todos los días de semana. Un toque y van 5 fichas, una por día. Si son menos (o más), tocá ✎ y cambiá la cantidad.",
+    ayuda: "Lo que pasa casi todos los días de semana. Un toque y van 5 fichas, de lunes a viernes. Si son otros días, tocala de nuevo y cambialos.",
     actividades: [
       a("cole", "Ir al cole", "🏫"), a("guarde", "Guardería", "🧸"), a("jardin", "Jardín", "🌼"),
       a("almuerzo-cole", "Almuerzo en el cole", "🥪"), a("almuerzo-casa", "Almuerzo en casa", "🍽️"), a("transporte", "Transporte escolar", "🚌"),
@@ -156,9 +156,12 @@ export function totalFichas(fichas: FichaSemana[]): number {
 
 /** "Lun a Vie", "Todos los días" o "Mar · Jue". */
 export function textoDias(dias: number[]): string {
-  const d = [...dias].sort();
+  const d = [...dias].sort((a, b) => a - b);
   if (d.length === 7) return "Todos los días";
-  if (d.length === 5 && LUNES_A_VIERNES.every((x) => d.includes(x))) return "Lun a Vie";
+  // 3 o más días seguidos se leen como rango: "Lun a Jue".
+  if (d.length >= 3 && d.every((x, i) => i === 0 || x === d[i - 1]! + 1)) {
+    return `${DIAS_CORTOS[d[0]!]} a ${DIAS_CORTOS[d[d.length - 1]!]}`;
+  }
   return d.map((x) => DIAS_CORTOS[x]).join(" · ");
 }
 

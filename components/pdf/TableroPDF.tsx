@@ -223,9 +223,9 @@ function IconCard({
               objectFit: "cover",
             }}
           />
-          {/* Capas del personaje (pelo, ropa, anteojos) del set nuevo: mismas
+          {/* Capas del personaje (pelo, ropa, accesorios) del set nuevo: mismas
               medidas que la base, apiladas encima. Ver lib/pdfImages.ts. */}
-          {[1, 2, 3].map((n) => {
+          {[1, 2, 3, 4, 5, 6].map((n) => {
             const capa = images[`${iconId}#${n}`];
             return capa ? (
               <Image

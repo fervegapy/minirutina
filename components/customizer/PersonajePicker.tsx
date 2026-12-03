@@ -3,16 +3,19 @@ import { Button } from "@/components/ui/button";
 import Ilustracion from "@/components/customizer/Ilustracion";
 import PersonajeBoceto from "@/components/customizer/PersonajeBoceto";
 import { muestraPersonajeV2, type Genero } from "@/lib/iconAssets";
-import { PELOS, ROPAS, nombreColor, type Personaje } from "@/lib/personaje";
+import { ACCESORIOS, PELOS, ROPAS, nombreColor, type Personaje } from "@/lib/personaje";
 
 type Idioma = "es" | "en" | "pt";
 const T = {
   es: { titulo: (g: Genero) => `¿Cómo es ${g === "nina" ? "ella" : "él"}?`, sub: "Así va a aparecer en los dibujos del tablero.",
-        pelo: "Pelo", ropa: "Ropa", anteojos: "Anteojos", sin: "Sin anteojos", con: "Con anteojos" },
+        pelo: "Pelo", ropa: "Ropa", acc: "Accesorios", accSub: "Opcional. Podés elegir más de uno.",
+        whatsapp: "Antes de imprimir te mandamos los dibujos por WhatsApp para que los confirmes." },
   en: { titulo: (g: Genero) => `What does ${g === "nina" ? "she" : "he"} look like?`, sub: "This is how they'll appear in the chart's drawings.",
-        pelo: "Hair", ropa: "Clothes", anteojos: "Glasses", sin: "No glasses", con: "With glasses" },
+        pelo: "Hair", ropa: "Clothes", acc: "Accessories", accSub: "Optional. You can pick more than one.",
+        whatsapp: "Before printing we'll send you the drawings on WhatsApp to confirm." },
   pt: { titulo: (g: Genero) => `Como ${g === "nina" ? "ela" : "ele"} é?`, sub: "É assim que vai aparecer nos desenhos do quadro.",
-        pelo: "Cabelo", ropa: "Roupa", anteojos: "Óculos", sin: "Sem óculos", con: "Com óculos" },
+        pelo: "Cabelo", ropa: "Roupa", acc: "Acessórios", accSub: "Opcional. Pode escolher mais de um.",
+        whatsapp: "Antes de imprimir enviamos os desenhos pelo WhatsApp para você confirmar." },
 };
 
 interface Props {
@@ -22,7 +25,7 @@ interface Props {
   idioma?: Idioma;
 }
 
-/** Pelo, ropa y anteojos del nene o la nena que aparece en las ilustraciones. */
+/** Pelo, ropa y accesorios del nene o la nena que aparece en las ilustraciones. */
 export default function PersonajePicker({ genero, value, onChange, idioma = "es" }: Props) {
   const t = T[idioma];
   // La ilustración real si ya hay una publicada; si no, un dibujo provisional.
@@ -62,37 +65,44 @@ export default function PersonajePicker({ genero, value, onChange, idioma = "es"
         ))}
       </Fila>
 
-      <Fila titulo={t.anteojos}>
-        {[
-          { v: false, label: t.sin },
-          { v: true, label: t.con },
-        ].map((o) => (
-          <Button
-            key={o.label}
-            type="button"
-            variant="outline"
-            aria-pressed={value.anteojos === o.v}
-            onClick={() => onChange({ ...value, anteojos: o.v })}
-            className={`h-10 px-3 rounded-lg text-sm border-2 ${
-              value.anteojos === o.v ? "font-semibold text-[#22244e]" : "text-[#22244e]/70"
-            }`}
-            style={{
-              borderColor: value.anteojos === o.v ? "#22244e" : "#e5e7eb",
-              backgroundColor: value.anteojos === o.v ? "#22244e0d" : "#ffffff",
-            }}
-          >
-            {o.label}
-          </Button>
-        ))}
+      <Fila titulo={t.acc} sub={t.accSub}>
+        {ACCESORIOS.map((acc) => {
+          const activo = value.accesorios.includes(acc.id);
+          return (
+            <Button
+              key={acc.id}
+              type="button"
+              variant="outline"
+              aria-pressed={activo}
+              onClick={() =>
+                onChange({
+                  ...value,
+                  accesorios: activo ? value.accesorios.filter((x) => x !== acc.id) : [...value.accesorios, acc.id],
+                })
+              }
+              className={`h-11 px-3 rounded-lg text-sm border-2 gap-1.5 ${activo ? "font-semibold text-[#22244e]" : "text-[#22244e]/70"}`}
+              style={{ borderColor: activo ? "#22244e" : "#e5e7eb", backgroundColor: activo ? "#22244e0d" : "#ffffff" }}
+            >
+              <span aria-hidden className="text-base leading-none">{acc.emoji}</span>
+              {nombreColor(acc, idioma)}
+            </Button>
+          );
+        })}
       </Fila>
+      {ACCESORIOS.some((a) => a.tipo === "variante" && value.accesorios.includes(a.id)) && (
+        <p className="mt-2 text-[13px] leading-relaxed text-[#22244e]/70">{t.whatsapp}</p>
+      )}
     </div>
   );
 }
 
-function Fila({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Fila({ titulo, sub, children }: { titulo: string; sub?: string; children: React.ReactNode }) {
   return (
     <div className="mt-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#22244e]/50 mb-1.5">{titulo}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-[#22244e]/50 mb-1.5">
+        {titulo}
+        {sub && <span className="ml-1.5 normal-case tracking-normal font-normal">{sub}</span>}
+      </p>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );

@@ -60,9 +60,9 @@ export function loadImages(
   for (const id of iconIds) {
     // Set nuevo (v2): en inglés y portugués usa la ficha traducida de
     // v2/{en,pt}/ (si no está, la ilustración actual de ese idioma). Las capas
-    // del personaje (pelo, ropa, anteojos) son las mismas en todos los idiomas
+    // del personaje (pelo, ropa, accesorios) son las mismas en todos los idiomas
     // y van como `${id}#1`, `${id}#2`…, para apilar encima.
-    const v2 = nombreV2(id, genero);
+    const v2 = nombreV2(id, genero, personaje);
     const baseV2 = v2 && tryRead(path.join(V2_DIR, dir, `${v2}.png`));
     if (v2 && baseV2) {
       images[id] = baseV2;

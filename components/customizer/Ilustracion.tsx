@@ -2,7 +2,7 @@ import type { IlustracionV2 } from "@/lib/iconAssets";
 
 /**
  * Ilustración del set nuevo: la imagen base y, encima, las capas del
- * personaje (pelo, ropa, anteojos). Todas tienen el mismo tamaño, así que
+ * personaje (pelo, ropa, accesorios). Todas tienen el mismo tamaño, así que
  * apilarlas alcanza: no se recolorea nada en el navegador.
  */
 export default function Ilustracion({

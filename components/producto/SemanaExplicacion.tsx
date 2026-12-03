@@ -19,7 +19,7 @@ export default function SemanaExplicacion() {
       <div className="max-w-5xl mx-auto">
         <div className="grid md:grid-cols-[220px_1fr] gap-10 md:gap-14 items-start">
           <div className="w-52 mx-auto md:w-full">
-            <TableroSemanaPreview nombre="Sofía" color="#a8c8e8" filas={EJEMPLO} />
+            <TableroSemanaPreview nombre="Sofía" color="#a8c8e8" filas={EJEMPLO} ancho={208} />
             <p className="text-center text-xs text-[#22244e]/50 mt-2">
               Las fichas se pegan y se despegan: cada semana se arma distinta.
             </p>

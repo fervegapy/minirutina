@@ -65,7 +65,7 @@ export interface PersonalizacionRutinas {
   manana: string[];
   siesta: string[];
   noche: string[];
-  /** Pelo, ropa y anteojos del personaje (set nuevo de ilustraciones). */
+  /** Pelo, ropa y accesorios del personaje (set nuevo de ilustraciones). */
   personaje?: Personaje;
 }
 

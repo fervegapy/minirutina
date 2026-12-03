@@ -137,7 +137,7 @@ export interface PdfData {
   sticker?: string;
   /** Idioma del pedido (personalizacion.idioma). Español si falta. */
   idioma?: string | null;
-  /** Pelo, ropa y anteojos del personaje (personalizacion.personaje). */
+  /** Pelo, ropa y accesorios del personaje (personalizacion.personaje). */
   personaje?: unknown;
 }
 

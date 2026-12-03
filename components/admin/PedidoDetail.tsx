@@ -43,7 +43,7 @@ import FacturaModal from "@/components/admin/FacturaModal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { leerPersonaje, textoPersonaje } from "@/lib/personaje";
+import { ACCESORIOS, leerPersonaje, textoPersonaje } from "@/lib/personaje";
 
 // react-pdf needs DOM APIs — client-only.
 const PdfPagesPreview = dynamic(
@@ -346,12 +346,22 @@ Pedido ID: ${pedido.id.slice(0, 8)}
                             {it.tipo_entrega === "digital" ? "📲 Digital" : "📦 Impreso"}
                           </span>
                         </p>
-                        {/* Pelo, ropa y anteojos elegidos (set nuevo de ilustraciones). */}
-                        {(it.personalizacion as { personaje?: unknown } | null)?.personaje ? (
-                          <p className="text-xs text-zinc-500 mt-0.5">
-                            Personaje: {textoPersonaje(leerPersonaje((it.personalizacion as { personaje?: unknown }).personaje)).toLowerCase()}
-                          </p>
-                        ) : null}
+                        {/* Pelo, ropa y accesorios elegidos (set nuevo de ilustraciones). */}
+                        {(it.personalizacion as { personaje?: unknown } | null)?.personaje ? (() => {
+                          const pj = leerPersonaje((it.personalizacion as { personaje?: unknown }).personaje);
+                          // Silla de ruedas y yeso cambian la pose: hasta tener esas ilustraciones, se confirman a mano.
+                          const aConfirmar = ACCESORIOS.filter((a) => a.tipo === "variante" && pj.accesorios.includes(a.id));
+                          return (
+                            <>
+                              <p className="text-xs text-zinc-500 mt-0.5">Personaje: {textoPersonaje(pj).toLowerCase()}</p>
+                              {aConfirmar.length > 0 && (
+                                <p className="text-xs font-semibold text-amber-700 mt-0.5">
+                                  ⚠️ Confirmar por WhatsApp los dibujos con {aConfirmar.map((a) => a.label.toLowerCase()).join(" y ")}
+                                </p>
+                              )}
+                            </>
+                          );
+                        })() : null}
                       </div>
                       <span className="shrink-0 text-sm font-bold text-zinc-900 tabular-nums">
                         Gs. {it.precio_pyg.toLocaleString("es-PY")}

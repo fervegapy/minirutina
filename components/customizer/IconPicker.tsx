@@ -72,7 +72,7 @@ interface IconPickerProps {
   accentColor?: string;
   genero?: Genero | null;
   idioma?: Locale;
-  /** Pelo, ropa y anteojos del personaje (set nuevo de ilustraciones). */
+  /** Pelo, ropa y accesorios del personaje (set nuevo de ilustraciones). */
   personaje?: Personaje | null;
 }
 
