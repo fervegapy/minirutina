@@ -14,6 +14,7 @@ import PrecioProducto from "@/components/producto/PrecioProducto";
 import SemanaExplicacion from "@/components/producto/SemanaExplicacion";
 import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
+import { compartirProducto } from "@/lib/compartir";
 import { getProducto, getProductoUI } from "@/lib/i18n/producto";
 import { formatPrecio, precioEn, type PreciosProducto } from "@/lib/mercado";
 import { leerTasas } from "@/lib/tasas";
@@ -40,6 +41,7 @@ export function generateMetadata({ params }: { params: { variante: string; slug:
   return {
     title: producto.nombre,
     description: producto.tagline,
+    ...compartirProducto(params.variante, params.slug, producto.nombre, producto.tagline),
     alternates: {
       canonical: `${prefijo(localeDeVariante(params.variante))}/productos/${params.slug}`,
       languages: {

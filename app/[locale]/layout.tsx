@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { HTML_LANG, isLocale } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
+import { compartirInicio } from "@/lib/compartir";
 
 // Flujo de compra en inglés y portugués: /en|/pt/personalizar/…, /checkout y
 // /confirmacion. Son las mismas páginas que en español (la raíz), con el
@@ -15,7 +16,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
   if (params.locale !== "en" && params.locale !== "pt") return {};
   const d = getHomeDict(params.locale);
-  return { title: { absolute: d.metaTitle }, description: d.metaDescription };
+  return { title: { absolute: d.metaTitle }, description: d.metaDescription, ...compartirInicio(params.locale) };
 }
 
 export default function LocaleLayout({

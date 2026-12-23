@@ -13,6 +13,11 @@ import { LOCALE_COOKIE, PAIS_COOKIE, PAIS_FORZADO_COOKIE, PAIS_IP_COOKIE, isLoca
 // por IP en cada visita.
 const COOKIE_OPTS = { maxAge: MONEDA_COOKIE_MAX_AGE, path: "/" };
 
+// Los robots que arman la vista previa de un link (Facebook, Instagram,
+// WhatsApp, Telegram…) suelen entrar desde Estados Unidos: sin esto verían la
+// versión de afuera, donde el Tablero Semanal no existe (404).
+const ROBOT_COMPARTIR = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|pinterest/i;
+
 // ─── Sitio público: idioma + moneda ──────────────────────────────────────────
 // No toca Supabase: en el embudo público solo resuelve idioma y moneda y
 // reescribe a la variante estática de la página (ver lib/i18n.ts).
@@ -28,7 +33,8 @@ function publico(req: NextRequest): NextResponse {
   const paisParam = searchParams.get("pais")?.toUpperCase() ?? null;
   const paisForzado = paisParam === "AUTO" ? null : paisParam ?? req.cookies.get(PAIS_FORZADO_COOKIE)?.value ?? null;
   const paisIp = req.headers.get("x-vercel-ip-country")?.toUpperCase() ?? null;
-  const pais = paisForzado ?? paisIp;
+  const esRobot = ROBOT_COMPARTIR.test(req.headers.get("user-agent") ?? "");
+  const pais = paisForzado ?? (esRobot ? "PY" : paisIp);
   const moneda: Moneda = monedaFromCountryCode(pais);
 
   // Idioma: el prefijo de la URL manda; si no hay, lo que la persona eligió

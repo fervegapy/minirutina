@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Rubik, Inter } from "next/font/google";
 import "./globals.css";
 import { getSiteConfig } from "@/lib/site-config";
+import { compartirInicio, SITIO } from "@/lib/compartir";
 import PostHogProvider from "@/components/PostHogProvider";
 import MetaPixel from "@/components/meta/MetaPixel";
 import AtribucionScript from "@/components/AtribucionScript";
@@ -30,30 +31,18 @@ const rubik = Rubik({
   display: "swap",
 });
 
-// Pulls site name / description / OG image / favicon from site_config so
+// Pulls site name / description / OG image from site_config so
 // admin edits surface in the browser tab + social previews without a redeploy.
 export async function generateMetadata(): Promise<Metadata> {
   const cfg = await getSiteConfig();
   const title = `${cfg.site_name} — Tableros personalizados para niños`;
   return {
+    metadataBase: new URL(SITIO),
     title:       { default: title, template: `%s · ${cfg.site_name}` },
     description: cfg.site_description,
-    icons: cfg.favicon_url
-      ? { icon: cfg.favicon_url, shortcut: cfg.favicon_url, apple: cfg.favicon_url }
-      : undefined,
-    openGraph: {
-      title,
-      description: cfg.site_description,
-      type:        "website",
-      siteName:    cfg.site_name,
-      images:      cfg.og_image_url ? [{ url: cfg.og_image_url, width: 1200, height: 630 }] : [],
-    },
-    twitter: {
-      card:        "summary_large_image",
-      title,
-      description: cfg.site_description,
-      images:      cfg.og_image_url ? [cfg.og_image_url] : [],
-    },
+    // Íconos: app/favicon.ico, icon.svg y apple-icon.png (elegidos el
+    // 2026-12-23). El favicon subido en /admin/branding ya no se usa.
+    ...compartirInicio("es-py", cfg.og_image_url),
   };
 }
 

@@ -26,6 +26,8 @@ import {
 import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
 import { SEMANA_VISIBLE } from "@/lib/productos";
 import { getHomeDict } from "@/lib/i18n/home";
+import { compartirInicio } from "@/lib/compartir";
+import { getSiteConfig } from "@/lib/site-config";
 import SiteHeader from "@/components/landing/SiteHeader";
 import Footer from "@/components/landing/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
@@ -44,12 +46,13 @@ export function generateStaticParams() {
   return VARIANTES.map((variante) => ({ variante }));
 }
 
-export function generateMetadata({ params }: { params: { variante: string } }): Metadata {
+export async function generateMetadata({ params }: { params: { variante: string } }): Promise<Metadata> {
   if (!isVariante(params.variante)) return {};
   const d = getHomeDict(params.variante);
   return {
-    title: d.metaTitle,
+    title: { absolute: d.metaTitle }, // ya termina en "| Minirutina"
     description: d.metaDescription,
+    ...compartirInicio(params.variante, (await getSiteConfig()).og_image_url),
     // La URL pública de cada idioma, no la interna /v/….
     alternates: {
       canonical: prefijo(localeDeVariante(params.variante)) || "/",
