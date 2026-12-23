@@ -73,7 +73,7 @@ export default function AvisoPais({ locale }: { locale: Locale }) {
           <Button
             type="button"
             onClick={() => { window.location.href = urlCambio({ pathname, locale: sugerido.locale }); }}
-            className="h-10 rounded-lg border-0 bg-[#336aea] px-4 text-sm font-bold text-white hover:bg-[#2856c7]"
+            className="h-10 rounded-full border-0 bg-[#336aea] px-4 text-sm font-bold text-white hover:bg-[#2856c7]"
           >
             {t.si}
           </Button>
@@ -81,7 +81,7 @@ export default function AvisoPais({ locale }: { locale: Locale }) {
             type="button"
             variant="outline"
             onClick={descartar}
-            className="h-10 rounded-lg border-[#e5e7eb] bg-white px-4 text-sm font-semibold text-[#22244e] dark:border-[#e5e7eb] dark:bg-white dark:hover:bg-[#22244e]/5"
+            className="h-10 rounded-full border-[#e5e7eb] bg-white px-4 text-sm font-semibold text-[#22244e] dark:border-[#e5e7eb] dark:bg-white dark:hover:bg-[#22244e]/5"
           >
             {t.no}
           </Button>

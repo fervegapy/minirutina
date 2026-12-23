@@ -5,7 +5,7 @@
 // "solo digital": no prometen papel 300g, plastificado, velcro, envío ni
 // 48 horas, porque fuera de Paraguay lo que se vende es el PDF.
 //
-// Al editar, mantener las reglas de copy de PorQueFunciona.tsx: nada de
+// Al editar, mantener estas reglas de copy: nada de
 // estadísticas sin fuente, cada objeción concede algo antes de responder,
 // detalles concretos en vez de adjetivos.
 import type { Variante } from "@/lib/i18n";
@@ -17,7 +17,8 @@ export interface HomeDict {
   metaTitle: string;
   metaDescription: string;
   badge: string;
-  h1: string;
+  // La mañana y la noche, en dos partes.
+  h1: [string, string];
   h1Destacado: string;
   bajada: string;
   cards: { rutinas: { titulo: string; bajada: string }; recompensas: { titulo: string; bajada: string }; semana: { titulo: string; bajada: string } };
@@ -51,9 +52,9 @@ const esPy: HomeDict = {
   metaDescription:
     "Tableros visuales personalizados con el nombre y las actividades de tu hijo. Los recibís en 48 horas hábiles en todo Paraguay.",
   badge: "100% personalizables · Te llega en 48hs",
-  h1: "Que la mañana y la hora de dormir",
+  h1: ["Que la mañana", "y la hora de dormir"],
   h1Destacado: "dejen de ser una pelea",
-  bajada: "Tableros visuales con el nombre de tu hijo y sus actividades. Elegí el tuyo:",
+  bajada: "Tableros visuales con el nombre de tu hijo y sus actividades.",
   cards: {
     rutinas: {
       titulo: "Rutina visual",
@@ -258,9 +259,9 @@ const en: HomeDict = {
   metaDescription:
     "Visual charts personalized with your child's name and daily activities. Delivered as a print-ready PDF to your inbox.",
   badge: "100% personalized · In your inbox in minutes",
-  h1: "Make mornings and bedtime",
+  h1: ["Make mornings", "and bedtime"],
   h1Destacado: "stop being a battle",
-  bajada: "Visual charts with your child's name and their own activities. Pick yours:",
+  bajada: "Visual charts with your child's name and their own activities.",
   cards: {
     rutinas: {
       titulo: "Visual routine",
@@ -398,9 +399,9 @@ const pt: HomeDict = {
   metaDescription:
     "Quadros visuais personalizados com o nome e as atividades do seu filho. Você recebe em PDF por e-mail, pronto para imprimir.",
   badge: "100% personalizados · No seu e-mail em minutos",
-  h1: "Que a manhã e a hora de dormir",
+  h1: ["Que a manhã", "e a hora de dormir"],
   h1Destacado: "deixem de ser uma briga",
-  bajada: "Quadros visuais com o nome do seu filho e as atividades dele. Escolha o seu:",
+  bajada: "Quadros visuais com o nome do seu filho e as atividades dele.",
   cards: {
     rutinas: {
       titulo: "Rotina visual",

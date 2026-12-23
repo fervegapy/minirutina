@@ -4,9 +4,13 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import StepIndicator from "@/components/customizer/StepIndicator";
+import WizardShell, { Armando } from "@/components/customizer/WizardShell";
+import { cn } from "@/lib/utils";
+import s from "./wizard.module.css";
 import ColorPicker from "@/components/customizer/ColorPicker";
 import IconPicker, {
+  BandejaActividades,
+  IconImage,
   ICONOS_MANANA,
   ICONOS_NOCHE,
 } from "@/components/customizer/IconPicker";
@@ -35,7 +39,7 @@ const PdfPagesPreview = dynamic(
 const PASOS = ["Nombre", "Color", "Mañana", "Noche", "Vista previa"];
 const REQUIRED_ICONS = 7;
 
-export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
+export default function RutinasWizard({ idioma = "es", logo }: { idioma?: Locale; logo: React.ReactNode }) {
   const t = getCustomizerDict(idioma);
   // Per-step action title + supporting subhead. These promote the call to
   // action above the product name + progress bar so the user always sees
@@ -86,12 +90,6 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
     if (step === 2 && manana.length === REQUIRED_ICONS) setValidationError(null);
     if (step === 3 && noche.length === REQUIRED_ICONS) setValidationError(null);
   }, [manana, noche, step]);
-
-  // Scroll to top whenever the step changes — long pickers leave the user
-  // halfway down the page when they advance.
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
 
   // Funnel: customizer entered (fires once on mount).
   useEffect(() => {
@@ -197,51 +195,56 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
     router.push(`${prefijo(idioma)}/checkout`);
   };
 
+  const ultimo = step === PASOS.length - 1;
+  // Un color por paso: de día, amarillo con sol; de noche, azul oscuro con luna.
+  const panel: { fondo: string; oscuro?: boolean; adorno?: React.ReactNode } = [
+    { fondo: "#a8c5a0" },
+    { fondo: color },
+    { fondo: "#f5d78e", adorno: <Cielo src="sol" /> },
+    { fondo: "#22244e", oscuro: true, adorno: <Cielo src="luna" /> },
+    { fondo: "#336aea", oscuro: true },
+  ][step]!;
+  const elegidas = step === 2 ? manana : step === 3 ? noche : null;
+
   return (
-    <main className="min-h-screen bg-[#faf6e7] px-4 py-10 pb-32 md:pb-10">
-      <div className="max-w-lg md:max-w-4xl mx-auto">
-        {/* Subtítulo de contexto — medium weight, sin uppercase. */}
-        <div className="text-center mb-5">
-          <p className="text-base font-medium text-[#22244e]/70 mb-3">
-            {t.rutinas.tituloTablero(nombre)}
-          </p>
-          <StepIndicator steps={t.rutinas.pasos} current={step} pasoDe={t.pasoDe} />
-        </div>
-
-        <div className="bg-white border border-[#e5e7eb] rounded-2xl p-4 md:p-6 mb-6">
-          {/* Título del paso — bold, dentro del card, la acción principal */}
-          <div className="mb-5">
-            <div className="flex items-start justify-between gap-3 mb-1">
-              <h2 className="text-xl md:text-2xl font-bold text-[#22244e] leading-tight">
-                {STEPS_META[step]!.title}
-              </h2>
-              {(step === 2 || step === 3) && (
-                <span className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-full bg-[#336aea] text-white text-sm font-bold tabular-nums shadow-sm">
-                  {(step === 2 ? manana : noche).length} / {REQUIRED_ICONS}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-[#22244e]/50">
-              {STEPS_META[step]!.sub(nombre)}
-            </p>
-          </div>
-
+    <WizardShell
+      idioma={idioma}
+      logo={logo}
+      tablero={t.rutinas.tituloTablero(nombre)}
+      paso={step}
+      total={PASOS.length}
+      pasoDe={t.pasoDe}
+      titulo={STEPS_META[step]!.title}
+      bajada={STEPS_META[step]!.sub(nombre)}
+      fondo={panel.fondo}
+      oscuro={panel.oscuro}
+      adorno={panel.adorno}
+      aviso={validationError}
+      bandeja={elegidas && (
+        <BandejaActividades selected={elegidas} total={REQUIRED_ICONS} genero={genero} idioma={idioma} personaje={personajeElegido} />
+      )}
+      atras={t.atras}
+      onAtras={back}
+      siguiente={ultimo ? t.continuarPago : t.siguiente}
+      onSiguiente={ultimo ? continuar : next}
+      siguienteDisabled={ultimo ? pdfLoading : step === 0 && (!nombre.trim() || !genero)}
+    >
           {step === 0 && (
             <div>
               <Input
                 placeholder={t.placeholderNombre}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="text-base mb-6"
+                className="h-14 px-5 rounded-2xl border-0 bg-white dark:bg-white text-lg md:text-lg mb-6 focus-visible:ring-[#22244e]"
+                aria-label={t.placeholderNombre}
                 autoFocus
               />
-              <h3 className="font-bold text-sm mb-3 text-[#22244e]">
+              <h2 className="px-2 mb-3 text-xl font-medium tracking-tight">
                 {t.esNinoONina}
-              </h3>
+              </h2>
               <GenderPicker
                 value={genero}
                 onChange={elegirGenero}
-                accentColor={color}
                 idioma={idioma}
                 etiquetas={{ nino: t.nino, nina: t.nina }}
               />
@@ -254,7 +257,8 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
           )}
 
           {step === 1 && (
-            <div>
+            <div className="rounded-3xl bg-white p-4 md:p-6">
+              <TableroMini nombre={nombre} color={color} />
               <ColorPicker value={color} onChange={setColor} nombres={t.colores} />
             </div>
           )}
@@ -266,7 +270,6 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
                 selected={manana}
                 onChange={setManana}
                 max={REQUIRED_ICONS}
-                accentColor={color}
                 genero={genero}
                 idioma={idioma}
                 personaje={personajeElegido}
@@ -278,10 +281,10 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
             <div>
               <IconPicker
                 iconos={ICONOS_NOCHE}
+                oscuro
                 selected={noche}
                 onChange={setNoche}
                 max={REQUIRED_ICONS}
-                accentColor={color}
                 genero={genero}
                 idioma={idioma}
                 personaje={personajeElegido}
@@ -292,19 +295,21 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
           {step === 4 && (
             <div>
               {pdfLoading && (
-                <div className="flex flex-col items-center justify-center py-12 gap-3">
-                  <div className="w-8 h-8 border-[3px] border-[#336aea] border-t-transparent rounded-full animate-spin" />
-                  <p className="text-sm text-[#22244e]/50">{t.generando}</p>
-                </div>
+                <Armando texto={t.generando}>
+                  {manana.map((id) => (
+                    <span key={id} className="absolute inset-0 rounded-xl overflow-hidden bg-white">
+                      <IconImage id={id} label="" genero={genero} idioma={idioma} personaje={personajeElegido ?? null} />
+                    </span>
+                  ))}
+                </Armando>
               )}
 
               {pdfError && (
-                <div className="text-center py-8">
-                  <p className="text-sm text-red-500 mb-4">{pdfError}</p>
+                <div className="text-center py-8" role="alert">
+                  <p className="text-base mb-4">{pdfError}</p>
                   <Button
-                    variant="outline"
                     onClick={() => { generatedRef.current = false; generarPDF(); }}
-                    className="border-[#22244e] text-[#22244e] rounded-lg h-12 px-5"
+                    className="bg-[#faf6e7] text-[#22244e] hover:bg-white rounded-full h-14 px-7 text-base font-semibold"
                   >
                     {t.reintentar}
                   </Button>
@@ -317,62 +322,42 @@ export default function RutinasWizard({ idioma = "es" }: { idioma?: Locale }) {
                       and scales to the container width on mobile. The PDF
                       itself carries the watermark (real protection). */}
                   <PdfPagesPreview url={pdfUrl} cargando={t.cargandoPreview} />
-                  <p className="text-center text-xs text-[#22244e]/50">
+                  <p className="text-center text-sm">
                     {t.marcaDeAgua}
                   </p>
                 </div>
               )}
             </div>
           )}
-        </div>
+    </WizardShell>
+  );
+}
 
-        {validationError && (
-          <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 text-center">
-            {validationError}
-          </div>
-        )}
+/** Sol o luna en su pastilla de cielo, como en la landing. */
+function Cielo({ src }: { src: "sol" | "luna" }) {
+  return (
+    <span key={src} className={cn(s.salta, "shrink-0 grid place-items-center w-20 h-12 md:w-28 md:h-16 rounded-full bg-[#336aea]")} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/home/${src}.webp`} alt="" className="h-9 md:h-12 w-auto" />
+    </span>
+  );
+}
 
-        {/* Botones de navegación — sticky en mobile (siempre visibles para
-            facilitar avanzar), inline en desktop. */}
-        <div className="
-          fixed bottom-0 left-0 right-0 z-30 px-4 py-3
-          bg-[#faf6e7]/95 backdrop-blur-sm border-t border-[#e5e7eb]
-          md:relative md:bottom-auto md:left-auto md:right-auto md:px-0 md:py-0
-          md:bg-transparent md:backdrop-blur-none md:border-0
-        ">
-          <div className="flex gap-3 justify-between max-w-lg md:max-w-none mx-auto">
-            {step > 0 ? (
-              <Button
-                variant="outline"
-                onClick={back}
-                className="border-[#22244e] text-[#22244e] rounded-lg h-12 px-5"
-              >
-                {t.atras}
-              </Button>
-            ) : (
-              <div />
-            )}
-
-            {step < PASOS.length - 1 ? (
-              <Button
-                onClick={next}
-                disabled={step === 0 && (!nombre.trim() || !genero)}
-                className="bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 h-12 px-6"
-              >
-                {t.siguiente}
-              </Button>
-            ) : (
-              <Button
-                onClick={continuar}
-                disabled={pdfLoading}
-                className="bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 h-12 px-6"
-              >
-                {t.continuarPago}
-              </Button>
-            )}
-          </div>
+/** Muestra dónde va el color elegido: la banda del tablero. Es un esquema; el real sale en la vista previa. */
+function TableroMini({ nombre, color }: { nombre: string; color: string }) {
+  return (
+    <div className="mb-5 mx-auto max-w-md rounded-2xl border-2 border-[#22244e]/15 overflow-hidden text-[#22244e]" aria-hidden>
+      <p className="px-4 py-5 text-center font-display text-3xl font-medium truncate">{nombre}</p>
+      <div className="px-3 pt-3 pb-4 transition-colors duration-500" style={{ backgroundColor: color }}>
+        <div className="flex gap-1.5">
+          {Array.from({ length: REQUIRED_ICONS }, (_, i) => (
+            <span key={i} className="flex-1 grid justify-items-center gap-2">
+              <span className="size-3 rounded-full bg-white" />
+              <span className="w-full aspect-[4/5] rounded-md bg-white" />
+            </span>
+          ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

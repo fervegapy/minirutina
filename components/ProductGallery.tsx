@@ -2,6 +2,8 @@
 
 import { useState, useCallback, useEffect } from "react";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ProductGalleryProps {
@@ -9,8 +11,6 @@ interface ProductGalleryProps {
   images: string[];
   /** Alt text base — index appended automatically. */
   alt: string;
-  /** Accent color hex used for the active thumbnail outline + active dot. */
-  accentColor?: string;
 }
 
 /**
@@ -21,7 +21,6 @@ interface ProductGalleryProps {
 export default function ProductGallery({
   images,
   alt,
-  accentColor = "#336aea",
 }: ProductGalleryProps) {
   const [current, setCurrent] = useState(0);
   const count = images.length;
@@ -48,7 +47,7 @@ export default function ProductGallery({
   return (
     <div className="w-full">
       {/* Main image */}
-      <div className="relative rounded-3xl overflow-hidden aspect-square border border-[#e5e7eb] bg-white">
+      <div className="relative rounded-[2.25rem] overflow-hidden aspect-square bg-white">
         {images.map((src, i) => (
           <Image
             key={src}
@@ -64,41 +63,11 @@ export default function ProductGallery({
         ))}
 
         {count > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label="Imagen anterior"
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-[#e5e7eb] text-[#22244e] flex items-center justify-center transition-all duration-200 hover:-translate-y-1/2 hover:scale-105 active:scale-95 backdrop-blur"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label="Imagen siguiente"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white border border-[#e5e7eb] text-[#22244e] flex items-center justify-center transition-all duration-200 hover:-translate-y-1/2 hover:scale-105 active:scale-95 backdrop-blur"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </>
-        )}
-
-        {/* Dot indicators — bottom center */}
-        {count > 1 && (
-          <div className="absolute bottom-4 left-0 right-0 flex items-center justify-center gap-1.5">
-            {images.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setCurrent(i)}
-                aria-label={`Ir a imagen ${i + 1}`}
-                className="w-2 h-2 rounded-full transition-all duration-200"
-                style={{
-                  backgroundColor: i === current ? accentColor : "#22244e22",
-                  width:           i === current ? 22 : 8,
-                }}
-              />
+          <div className="absolute bottom-3 right-3 flex gap-2">
+            {([[-1, "Imagen anterior", ChevronLeft], [1, "Imagen siguiente", ChevronRight]] as const).map(([delta, rotulo, Icono]) => (
+              <Button key={delta} type="button" variant="ghost" size="icon" onClick={() => go(delta)} aria-label={rotulo} className="size-11 rounded-full bg-white hover:bg-[#faf6e7] dark:hover:bg-[#faf6e7] text-[#22244e]">
+                <Icono className="size-5" />
+              </Button>
             ))}
           </div>
         )}
@@ -106,18 +75,16 @@ export default function ProductGallery({
 
       {/* Thumbnail strip */}
       {count > 1 && (
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-3 grid grid-cols-3 gap-3">
           {images.map((src, i) => (
-            <button
+            <Button
               key={src}
               type="button"
+              variant="ghost"
               onClick={() => setCurrent(i)}
               aria-label={`Ver imagen ${i + 1}`}
-              className="relative aspect-square rounded-xl overflow-hidden border-2 transition-all duration-200 hover:opacity-100"
-              style={{
-                borderColor: i === current ? accentColor : "#e5e7eb",
-                opacity:     i === current ? 1 : 0.6,
-              }}
+              aria-pressed={i === current}
+              className={cn("relative w-full h-auto p-0 aspect-square rounded-2xl overflow-hidden border-4", i === current ? "border-[#22244e]" : "border-transparent")}
             >
               <Image
                 src={src}
@@ -126,7 +93,7 @@ export default function ProductGallery({
                 sizes="(min-width: 768px) 15vw, 30vw"
                 className="object-cover"
               />
-            </button>
+            </Button>
           ))}
         </div>
       )}

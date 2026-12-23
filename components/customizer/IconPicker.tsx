@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import s from "./wizard.module.css";
 import { iconUrl, ilustracionV2, type Genero } from "@/lib/iconAssets";
 import type { Personaje } from "@/lib/personaje";
 import Ilustracion from "@/components/customizer/Ilustracion";
@@ -69,7 +72,8 @@ interface IconPickerProps {
   selected: string[];
   onChange: (selected: string[]) => void;
   max?: number;
-  accentColor?: string;
+  /** Sobre un panel oscuro el borde y el número van en amarillo. */
+  oscuro?: boolean;
   genero?: Genero | null;
   idioma?: Locale;
   /** Pelo, ropa y accesorios del personaje (set nuevo de ilustraciones). */
@@ -81,7 +85,7 @@ export default function IconPicker({
   selected,
   onChange,
   max = 6,
-  accentColor = "#336aea",
+  oscuro = false,
   genero = null,
   idioma = "es",
   personaje = null,
@@ -94,29 +98,36 @@ export default function IconPicker({
     }
   };
 
+  const completo = selected.length >= max;
+
   return (
     <div>
-      {/* 2 cols en mobile (mín 150px por card, más legibles), 4 en desktop */}
-      <div className="grid grid-cols-[repeat(2,minmax(150px,1fr))] md:grid-cols-4 gap-2.5 md:gap-3 pt-3">
+      {/* 2 cols en mobile (cards más legibles), 4 en desktop */}
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] md:grid-cols-4 gap-2.5 md:gap-3">
         {iconos.map((icono) => {
           const isSelected = selected.includes(icono.id);
           const order = isSelected ? selected.indexOf(icono.id) + 1 : null;
           return (
-            <button
+            <Button
               key={icono.id}
               type="button"
+              variant="ghost"
+              aria-pressed={isSelected}
+              aria-disabled={completo && !isSelected}
               onClick={() => toggle(icono.id)}
-              className={`relative w-full aspect-square rounded-2xl overflow-hidden transition-all duration-200 ease-out ${
-                isSelected
-                  ? "-translate-y-2 shadow-lg shadow-[#22244e]/20 ring-2 ring-[#22244e]"
-                  : "hover:-translate-y-0.5 hover:shadow-md hover:shadow-[#22244e]/10"
-              }`}
-              style={isSelected ? { backgroundColor: accentColor + "33" } : {}}
+              className={cn(
+                s.tocable,
+                "relative w-full h-auto aspect-square p-0 rounded-3xl overflow-hidden bg-white hover:bg-white dark:hover:bg-white",
+                completo && !isSelected && "opacity-45",
+              )}
             >
               {order !== null && (
-                <span className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#22244e] text-white text-[11px] font-bold flex items-center justify-center leading-none z-10 shadow-sm ring-2 ring-white">
-                  {order}
-                </span>
+                <>
+                  <span className={cn("absolute inset-0 z-10 rounded-3xl border-4", oscuro ? "border-[#f5d78e]" : "border-[#22244e]")} />
+                  <span className={cn(s.salta, "absolute top-2 right-2 z-10 w-10 h-8 rounded-[50%] grid place-items-center font-display text-lg font-medium leading-none", oscuro ? "bg-[#f5d78e] text-[#22244e]" : "bg-[#22244e] text-white")}>
+                    {order}
+                  </span>
+                </>
               )}
               <IconImage
                 id={icono.id}
@@ -125,7 +136,7 @@ export default function IconPicker({
                 idioma={idioma}
                 personaje={personaje}
               />
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -133,9 +144,32 @@ export default function IconPicker({
   );
 }
 
+/** Los lugares del tablero: cada actividad elegida cae en el siguiente. */
+export function BandejaActividades({
+  selected, total, genero = null, idioma = "es", personaje = null,
+}: Pick<IconPickerProps, "selected" | "genero" | "idioma" | "personaje"> & { total: number }) {
+  return (
+    <div className="mb-2.5 flex items-center gap-1.5 md:gap-2">
+      {Array.from({ length: total }, (_, i) => {
+        const id = selected[i];
+        return (
+          <span key={i} aria-hidden className="relative flex-1 max-w-16 aspect-square rounded-xl bg-[#22244e]/10">
+            {id && (
+              <span key={id} className={cn(s.salta, "absolute inset-0 rounded-xl overflow-hidden bg-white border-2 border-[#22244e]")}>
+                <IconImage id={id} label="" genero={genero} idioma={idioma} personaje={personaje} />
+              </span>
+            )}
+          </span>
+        );
+      })}
+      <span role="status" className="shrink-0 pl-1 text-sm font-semibold tabular-nums">{selected.length}/{total}</span>
+    </div>
+  );
+}
+
 // Renders the PNG illustration at /public/icons/{id}.png; falls back to emoji
 // if the file doesn't exist yet (so the picker keeps working while you upload).
-function IconImage({
+export function IconImage({
   id,
   label,
   genero,

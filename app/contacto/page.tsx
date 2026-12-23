@@ -14,9 +14,9 @@ export default function ContactoPage() {
       title="Contacto"
       subtitle="Escribinos por consultas sobre pedidos, devoluciones, o cualquier duda comercial."
     >
-      <div className="not-prose flex items-center gap-2 text-sm bg-white border border-[#e5e7eb] rounded-xl px-4 py-3 mb-6">
-        <Mail className="w-4 h-4 text-[#22244e]/50 shrink-0" />
-        <span className="text-[#22244e]/70">
+      <div className="not-prose flex flex-wrap items-center gap-x-2 text-base bg-white rounded-3xl px-5 py-4 mb-6">
+        <Mail className="size-5 shrink-0" />
+        <span>
           También podés escribirnos directo a
         </span>
         <a

@@ -1,3 +1,7 @@
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import s from "./wizard.module.css";
+
 export const COLORES = [
   { label: "Verde salvia", value: "#a8c5a0", bg: "#a8c5a0" },
   { label: "Rosa polvoso", value: "#e8b4b8", bg: "#e8b4b8" },
@@ -8,28 +12,29 @@ export const COLORES = [
 interface ColorPickerProps {
   value: string;
   onChange: (color: string) => void;
-  /** Nombres de color por hex (aria-label); si falta, el de COLORES. */
+  /** Nombres de color por hex; si falta, el de COLORES. */
   nombres?: Record<string, string>;
 }
 
 export default function ColorPicker({ value, onChange, nombres }: ColorPickerProps) {
   return (
-    <div className="flex flex-wrap gap-4 justify-center">
-      {COLORES.map((c) => (
-        <button
-          key={c.value}
-          type="button"
-          onClick={() => onChange(c.value)}
-          className={`w-14 h-14 rounded-xl border-4 transition-all focus:outline-none ${
-            value === c.value
-              ? "border-[#22244e] scale-110 shadow-sm"
-              : "border-transparent hover:border-[#e5e7eb]"
-          }`}
-          style={{ backgroundColor: c.bg }}
-          aria-label={nombres?.[c.value] ?? c.label}
-          title={nombres?.[c.value] ?? c.label}
-        />
-      ))}
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+      {COLORES.map((c) => {
+        const activo = value === c.value;
+        return (
+          <Button
+            key={c.value}
+            type="button"
+            variant="ghost"
+            aria-pressed={activo}
+            onClick={() => onChange(c.value)}
+            className={cn(s.tocable, "h-24 rounded-3xl p-3 items-end justify-start whitespace-normal text-left text-sm font-semibold leading-tight text-[#22244e] border-4", activo ? "border-[#22244e]" : "border-transparent")}
+            style={{ backgroundColor: c.bg }}
+          >
+            {nombres?.[c.value] ?? c.label}
+          </Button>
+        );
+      })}
     </div>
   );
 }

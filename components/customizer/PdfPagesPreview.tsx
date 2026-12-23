@@ -41,14 +41,14 @@ export default function PdfPagesPreview({ url, cargando = "Cargando vista previa
       onContextMenu={(e) => e.preventDefault()}
     >
       {error ? (
-        <p className="text-sm text-red-500 text-center py-6">{error}</p>
+        <p className="text-base text-center py-6">{error}</p>
       ) : (
         <Document
           file={url}
           loading={
             <div className="flex flex-col items-center justify-center py-10 gap-2">
-              <div className="w-6 h-6 border-[3px] border-[#336aea] border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-[#22244e]/50">{cargando}</p>
+              <div className="w-6 h-6 border-[3px] border-current border-t-transparent rounded-full animate-spin" />
+              <p className="text-sm">{cargando}</p>
             </div>
           }
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
@@ -57,7 +57,7 @@ export default function PdfPagesPreview({ url, cargando = "Cargando vista previa
           {Array.from({ length: numPages }, (_, i) => (
             <div
               key={i}
-              className="border border-[#e5e7eb] rounded-lg overflow-hidden bg-white"
+              className="mb-3 rounded-2xl overflow-hidden bg-white"
             >
               <Page
                 pageNumber={i + 1}

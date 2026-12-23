@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import StepIndicator from "@/components/customizer/StepIndicator";
+import WizardShell, { Armando } from "@/components/customizer/WizardShell";
+import { cn } from "@/lib/utils";
+import s from "./wizard.module.css";
 import GenderPicker, { type Genero } from "@/components/customizer/GenderPicker";
 import { track } from "@/lib/tracking";
 import { metaTrack } from "@/lib/meta-pixel";
@@ -32,7 +34,9 @@ const STICKERS: { id: StickerId; emoji: string }[] = [
   { id: "brillante", emoji: "🌟" },
 ];
 
-export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }) {
+const OPCION = cn(s.tocable, "h-auto flex-col rounded-3xl bg-white hover:bg-white dark:hover:bg-white whitespace-normal border-4");
+
+export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Locale; logo: React.ReactNode }) {
   const t = getCustomizerDict(idioma);
   // Per-step action title + subhead. Same pattern as the Rutinas wizard.
   const STEPS_META = t.recompensas.meta;
@@ -61,11 +65,6 @@ export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }
       if (typeof s.step === "number") setStep(Math.min(Math.max(s.step, 0), PASOS.length - 1));
     },
   );
-
-  // Scroll to top when step changes
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
 
   // Funnel: customizer entered (fires once on mount).
   useEffect(() => {
@@ -152,41 +151,47 @@ export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }
     router.push(`${prefijo(idioma)}/checkout`);
   };
 
+  const emojiSticker = STICKERS.find((x) => x.id === sticker)!.emoji;
+  const ultimo = step === PASOS.length - 1;
+  const panel: { fondo: string; oscuro?: boolean; adorno?: React.ReactNode } = [
+    { fondo: "#f5d78e" },
+    { fondo: "#a8c5a0" },
+    { fondo: "#9cc3f5" },
+    { fondo: "#336aea", oscuro: true },
+  ][step]!;
+
   return (
-    <main className="min-h-screen bg-[#faf6e7] px-4 py-10 pb-32 md:pb-10">
-      <div className="max-w-lg md:max-w-4xl mx-auto">
-        {/* Subtítulo de contexto — medium weight, sin uppercase. */}
-        <div className="text-center mb-5">
-          <p className="text-base font-medium text-[#22244e]/70 mb-3">
-            {t.recompensas.tituloTablero(nombre)}
-          </p>
-          <StepIndicator steps={t.recompensas.pasos} current={step} pasoDe={t.pasoDe} />
-        </div>
-
-        <div className="bg-white border border-[#e5e7eb] rounded-2xl p-4 md:p-6 mb-6">
-          {/* Título del paso — bold, dentro del card */}
-          <div className="mb-5">
-            <h2 className="text-xl md:text-2xl font-bold text-[#22244e] mb-1">
-              {STEPS_META[step]!.title}
-            </h2>
-            <p className="text-xs text-[#22244e]/50">
-              {STEPS_META[step]!.sub(nombre)}
-            </p>
-          </div>
-
-          {/* Paso 0: Nombre + género */}
+    <WizardShell
+      idioma={idioma}
+      logo={logo}
+      tablero={t.recompensas.tituloTablero(nombre)}
+      paso={step}
+      total={PASOS.length}
+      pasoDe={t.pasoDe}
+      titulo={STEPS_META[step]!.title}
+      bajada={STEPS_META[step]!.sub(nombre)}
+      fondo={panel.fondo}
+      oscuro={panel.oscuro}
+      adorno={panel.adorno}
+      atras={t.atras}
+      onAtras={back}
+      siguiente={ultimo ? t.continuarPago : t.siguiente}
+      onSiguiente={ultimo ? continuar : next}
+      siguienteDisabled={ultimo ? pdfLoading : step === 0 && (!nombre.trim() || !genero)}
+    >
           {step === 0 && (
             <div>
               <Input
                 placeholder={t.placeholderNombre}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="text-base mb-6"
+                className="h-14 px-5 rounded-2xl border-0 bg-white dark:bg-white text-lg md:text-lg mb-6 focus-visible:ring-[#22244e]"
+                aria-label={t.placeholderNombre}
                 autoFocus
               />
-              <h3 className="font-bold text-sm mb-3 text-[#22244e]">
+              <h2 className="px-2 mb-3 text-xl font-medium tracking-tight">
                 {t.esNinoONina}
-              </h3>
+              </h2>
               <GenderPicker
                 value={genero}
                 onChange={setGenero}
@@ -201,19 +206,23 @@ export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }
             <div>
               <div className="grid grid-cols-2 gap-3">
                 {OPCIONES.map((n) => (
-                  <button
+                  <Button
                     key={n}
                     type="button"
+                    variant="ghost"
+                    aria-pressed={cantidad === n}
                     onClick={() => setCantidad(n)}
-                    className={`rounded-2xl border-2 py-6 flex flex-col items-center gap-1 transition-all font-bold text-[#22244e] ${
-                      cantidad === n
-                        ? "border-[#22244e] bg-[#336aea]/20"
-                        : "border-[#e5e7eb] hover:border-[#22244e]/40"
-                    }`}
+                    className={cn(OPCION, "p-4 md:p-6 gap-4", cantidad === n ? "border-[#22244e]" : "border-transparent")}
                   >
-                    <span className="text-3xl">{n}</span>
-                    <span className="text-xs font-semibold text-[#22244e]/60">{t.recompensas.pasosUnidad}</span>
-                  </button>
+                    <span className="grid grid-cols-5 gap-1.5 w-full max-w-44 content-start aspect-[5/4]" aria-hidden>
+                      {Array.from({ length: n }, (_, i) => (
+                        <span key={i} className="aspect-square rounded-full bg-[#ecbc5d]" />
+                      ))}
+                    </span>
+                    <span className="font-display text-4xl font-medium leading-none">
+                      {n} <span className="text-base font-sans">{t.recompensas.pasosUnidad}</span>
+                    </span>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -222,23 +231,31 @@ export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }
           {/* Paso 2: Sticker */}
           {step === 2 && (
             <div>
+              {/* El camino con el sticker elegido ya pegado. */}
+              <div className="mb-5 flex justify-center gap-2.5" aria-hidden>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <span key={i} className="grid place-items-center size-13 md:size-20 rounded-full bg-white/60">
+                    {i < 3 && (
+                      <span key={sticker} className={cn(s.salta, "block size-10 md:size-15")} style={{ animationDelay: `${i * 70}ms` }}>
+                        <StickerImage id={sticker} emoji={emojiSticker} />
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {STICKERS.map((s) => (
-                  <button
-                    key={s.id}
+                {STICKERS.map((op) => (
+                  <Button
+                    key={op.id}
                     type="button"
-                    onClick={() => setSticker(s.id)}
-                    className={`relative rounded-2xl border-2 py-5 flex flex-col items-center gap-2 transition-all ${
-                      sticker === s.id
-                        ? "border-[#22244e] bg-[#336aea]/20"
-                        : "border-[#e5e7eb] hover:border-[#22244e]/40"
-                    }`}
+                    variant="ghost"
+                    aria-pressed={sticker === op.id}
+                    onClick={() => setSticker(op.id)}
+                    className={cn(OPCION, "py-5 gap-3", sticker === op.id ? "border-[#22244e]" : "border-transparent")}
                   >
-                    <StickerImage id={s.id} emoji={s.emoji} />
-                    <span className="text-sm font-semibold text-[#22244e]">
-                      {t.recompensas.stickers[s.id]}
-                    </span>
-                  </button>
+                    <span className="block size-20"><StickerImage id={op.id} emoji={op.emoji} /></span>
+                    <span className="text-base font-semibold">{t.recompensas.stickers[op.id]}</span>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -249,19 +266,19 @@ export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }
             <div>
 
               {pdfLoading && (
-                <div className="flex flex-col items-center justify-center py-12 gap-3">
-                  <div className="w-8 h-8 border-[3px] border-[#336aea] border-t-transparent rounded-full animate-spin" />
-                  <p className="text-sm text-[#22244e]/50">{t.generando}</p>
-                </div>
+                <Armando texto={t.generando}>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <StickerImage key={i} id={sticker} emoji={emojiSticker} />
+                  ))}
+                </Armando>
               )}
 
               {pdfError && (
-                <div className="text-center py-8">
-                  <p className="text-sm text-red-500 mb-4">{pdfError}</p>
+                <div className="text-center py-8" role="alert">
+                  <p className="text-base mb-4">{pdfError}</p>
                   <Button
-                    variant="outline"
                     onClick={() => { generatedRef.current = false; generarPDF(); }}
-                    className="border-[#22244e] text-[#22244e] rounded-lg h-12 px-5"
+                    className="bg-[#faf6e7] text-[#22244e] hover:bg-white rounded-full h-14 px-7 text-base font-semibold"
                   >
                     {t.reintentar}
                   </Button>
@@ -271,56 +288,14 @@ export default function RecompensasWizard({ idioma = "es" }: { idioma?: Locale }
               {pdfUrl && (
                 <div className="space-y-3">
                   <PdfPagesPreview url={pdfUrl} cargando={t.cargandoPreview} />
-                  <p className="text-center text-xs text-[#22244e]/50">
+                  <p className="text-center text-sm">
                     {t.marcaDeAgua}
                   </p>
                 </div>
               )}
             </div>
           )}
-        </div>
-
-        {/* Botones de navegación — sticky en mobile */}
-        <div className="
-          fixed bottom-0 left-0 right-0 z-30 px-4 py-3
-          bg-[#faf6e7]/95 backdrop-blur-sm border-t border-[#e5e7eb]
-          md:relative md:bottom-auto md:left-auto md:right-auto md:px-0 md:py-0
-          md:bg-transparent md:backdrop-blur-none md:border-0
-        ">
-          <div className="flex gap-3 justify-between max-w-lg md:max-w-none mx-auto">
-            {step > 0 ? (
-              <Button
-                variant="outline"
-                onClick={back}
-                className="border-[#22244e] text-[#22244e] rounded-lg h-12 px-5"
-              >
-                {t.atras}
-              </Button>
-            ) : (
-              <div />
-            )}
-
-            {step < PASOS.length - 1 ? (
-              <Button
-                onClick={next}
-                disabled={step === 0 && (!nombre.trim() || !genero)}
-                className="bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 h-12 px-6"
-              >
-                {t.siguiente}
-              </Button>
-            ) : (
-              <Button
-                onClick={continuar}
-                disabled={pdfLoading}
-                className="bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 h-12 px-6"
-              >
-                {t.continuarPago}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-    </main>
+    </WizardShell>
   );
 }
 
@@ -337,7 +312,7 @@ function StickerImage({ id, emoji }: { id: string; emoji: string }) {
     <img
       src={`/recompensas/stickers/${id}.png`}
       alt=""
-      className="w-16 h-16 object-contain"
+      className="w-full h-full object-contain"
       onError={() => setFailed(true)}
     />
   );

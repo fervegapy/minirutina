@@ -31,9 +31,9 @@ export default function PersonajePicker({ genero, value, onChange, idioma = "es"
   // La ilustración real si ya hay una publicada; si no, un dibujo provisional.
   const muestra = muestraPersonajeV2(genero, value);
   return (
-    <div className="rounded-xl border border-[#e5e7eb] bg-white p-4">
-      <h3 className="font-bold text-sm text-[#22244e]">{t.titulo(genero)}</h3>
-      <p className="text-[13px] text-[#22244e]/60 leading-relaxed mt-0.5 mb-3">{t.sub}</p>
+    <div className="rounded-3xl bg-white p-5 text-[#22244e]">
+      <h3 className="text-xl font-medium tracking-tight">{t.titulo(genero)}</h3>
+      <p className="text-sm text-[#22244e]/80 mt-1 mb-3">{t.sub}</p>
 
       {muestra ? (
         <Ilustracion il={muestra} alt={t.titulo(genero)} className="w-40 h-40 mx-auto mb-3" />
@@ -80,17 +80,16 @@ export default function PersonajePicker({ genero, value, onChange, idioma = "es"
                   accesorios: activo ? value.accesorios.filter((x) => x !== acc.id) : [...value.accesorios, acc.id],
                 })
               }
-              className={`h-11 px-3 rounded-lg text-sm border-2 gap-1.5 ${activo ? "font-semibold text-[#22244e]" : "text-[#22244e]/70"}`}
-              style={{ borderColor: activo ? "#22244e" : "#e5e7eb", backgroundColor: activo ? "#22244e0d" : "#ffffff" }}
+              className={`h-11 px-4 rounded-full text-sm font-medium border-2 text-[#22244e]`}
+              style={{ borderColor: activo ? "#22244e" : "#22244e26", backgroundColor: activo ? "#f5d78e" : "#ffffff" }}
             >
-              <span aria-hidden className="text-base leading-none">{acc.emoji}</span>
               {nombreColor(acc, idioma)}
             </Button>
           );
         })}
       </Fila>
       {ACCESORIOS.some((a) => a.tipo === "variante" && value.accesorios.includes(a.id)) && (
-        <p className="mt-2 text-[13px] leading-relaxed text-[#22244e]/70">{t.whatsapp}</p>
+        <p className="mt-2 text-sm text-[#22244e]/80">{t.whatsapp}</p>
       )}
     </div>
   );
@@ -99,9 +98,9 @@ export default function PersonajePicker({ genero, value, onChange, idioma = "es"
 function Fila({ titulo, sub, children }: { titulo: string; sub?: string; children: React.ReactNode }) {
   return (
     <div className="mt-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[#22244e]/50 mb-1.5">
+      <p className="text-sm font-semibold mb-1.5">
         {titulo}
-        {sub && <span className="ml-1.5 normal-case tracking-normal font-normal">{sub}</span>}
+        {sub && <span className="ml-1.5 font-normal text-[#22244e]/75">{sub}</span>}
       </p>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>

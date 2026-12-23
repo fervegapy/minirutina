@@ -1,35 +1,35 @@
-// Home. Versión simplificada y orientada a conversión: el tráfico de Meta
-// entra acá y tiene que llegar al producto sin leer un sitio institucional.
-// La home anterior quedó archivada en app/home-anterior/page.tsx (noindex).
+// Home. El tráfico de Meta entra acá y tiene que llegar al producto rápido:
+// una promesa, los dos productos y, para quien necesita leer antes de decidir,
+// por qué funciona, consejos de uso y preguntas.
 //
 // Decisiones de esta página, para que no se deshagan sin querer:
-//   - Hero de texto, sin video. El video era lo más pesado de la home vieja y
-//     empujaba las fotos de producto abajo del fold en 375px.
-//   - Los dos productos van arriba, con foto grande y sin precio. El precio
-//     aparece en el detalle del producto.
-//   - Un solo CTA por pantalla y siempre el mismo texto: "Personalizar
-//     tablero". No hay nav de secciones que compita con eso.
-//   - "Cómo funciona" es una tira de tres pasos, no una sección.
-//   - Debajo de los productos va el bloque de convicción (PorQueFunciona:
-//     mecanismo, recomendaciones de uso y objeciones) para quien necesita
-//     leer antes de decidir. El que ya venía decidido nunca llega ahí.
-//   - El FAQ compartido queda al final para lo logístico (pago, envío,
-//     versión digital), que es lo que no cubre el bloque de objeciones.
+//   - Sin precio en las tarjetas: aparece en el detalle del producto.
+//   - Un solo CTA, siempre con el mismo texto, y sin nav de secciones.
+//   - Formas planas y las ilustraciones de los tableros como stickers, sin
+//     sombras ni gradientes. Las imágenes están en public/home/.
+//   - El Tablero Semanal no aparece: todavía no está a la venta.
 //
 // Se sirve en "/", "/en" y "/pt": el middleware reescribe a /v/<variante>
 // según idioma y mercado (ver lib/i18n). Los textos están en
 // lib/i18n/home.ts — cada variante es una página estática aparte.
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
 import SiteHeader from "@/components/landing/SiteHeader";
-import ProductosDestacados from "@/components/landing/simple/ProductosDestacados";
-import PorQueFunciona from "@/components/landing/simple/PorQueFunciona";
-import FAQ from "@/components/landing/FAQ";
 import Footer from "@/components/landing/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import { cn } from "@/lib/utils";
+import Casa from "./Casa";
+import s from "./home.module.css";
 
 // La landing se sirve desde el CDN en vez de armarse en cada visita. Las
 // acciones de /admin/cms ya llaman revalidatePath("/") al tocar precios o
@@ -56,14 +56,47 @@ export function generateMetadata({ params }: { params: { variante: string } }): 
   };
 }
 
+const giro = (deg: number, espera = 0) =>
+  ({ "--giro": `${deg}deg`, "--desde": `${deg - 14}deg`, "--espera": `${espera}ms` }) as React.CSSProperties;
+
+const BOTON =
+  "inline-flex items-center justify-center h-14 px-7 rounded-full text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#22244e]";
+
+function Sticker({ src, w, h, deg = 0, className, sizes = "240px" }: {
+  src: string; w: number; h: number; deg?: number; className?: string; sizes?: string;
+}) {
+  // Decorativos: el texto de al lado ya dice lo mismo.
+  return (
+    <Image src={`/home/${src}.webp`} alt="" width={w} height={h} sizes={sizes} style={giro(deg)} className={cn(s.sticker, "h-auto", className)} />
+  );
+}
+
+// La fila de actividades: es el producto contado en dibujos.
+const ACTIVIDADES = [
+  { src: "levantarse", w: 550, h: 510, deg: -5 },
+  { src: "desayunar", w: 426, h: 386, deg: 4 },
+  { src: "cepillarse", w: 426, h: 359, deg: -3 },
+  { src: "mochila", w: 398, h: 426, deg: 6 },
+  { src: "cuento", w: 426, h: 400, deg: -4 },
+  { src: "dormir", w: 388, h: 415, deg: 3 },
+];
+
+const FORMAS_PASOS = [
+  "bg-[#f5d78e] rounded-[50%] -rotate-12",
+  "bg-[#a8c5a0] rounded-[42%_58%_60%_40%/55%_45%_55%_45%] rotate-6",
+  "bg-[#336aea] text-white rounded-[50%] rotate-12",
+];
+
 export default function Home({ params }: { params: { variante: string } }) {
   if (!isVariante(params.variante)) notFound();
   const variante: Variante = params.variante;
   const locale = localeDeVariante(variante);
+  const pre = prefijo(locale);
   const d = getHomeDict(variante);
-  const PASOS = d.pasos;
+  const preguntas = [...d.obj.items, ...d.faq.items];
+
   return (
-    <div className="min-h-screen bg-[#faf6e7]">
+    <div className="min-h-screen bg-[#faf6e7] text-[#22244e] overflow-x-clip">
       {/* El <html lang> lo fija el layout raíz (es); cambiarlo ahí obligaría a
           renderizar todo el sitio por request. Lo corregimos en el cliente. */}
       {locale !== "es" && (
@@ -71,70 +104,136 @@ export default function Home({ params }: { params: { variante: string } }) {
           dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(HTML_LANG[locale])}` }}
         />
       )}
-      <SiteHeader d={d} homeHref={prefijo(locale) || "/"} locale={locale} />
+      <SiteHeader ancho="6xl" d={d} homeHref={pre || "/"} locale={locale} />
       <main>
-        {/* Hero compacto: una promesa, una bajada y nada más. El CTA real son
-            las tarjetas de producto, que arrancan apenas abajo. */}
-        <section className="px-6 pt-6 pb-6 md:pt-12 md:pb-10">
-          <div className="max-w-3xl mx-auto text-center">
-            <span className="inline-block bg-[#336aea]/20 text-[#22244e] text-xs md:text-sm font-bold px-3.5 py-1.5 rounded-full mb-4">
-              {d.badge}
-            </span>
-            {/* Títular corto a propósito: en 375px cada línea extra empuja las
-                fotos de los productos abajo del fold. */}
-            <h1 className="text-2xl md:text-4xl font-bold text-[#22244e] leading-[1.15] mb-3">
-              {d.h1}{" "}
-              <span className="text-[#336aea]">{d.h1Destacado}</span>
+        {/* ── Hero: la promesa y la familia ── */}
+        <section className="max-w-6xl mx-auto px-5 md:px-8 pt-4 md:pt-6 md:grid md:grid-cols-[1.1fr_1fr] md:items-center md:gap-10">
+          <div>
+            <h1 className={cn(s.titular, "text-[2.6rem] sm:text-6xl lg:text-[4.25rem]")}>
+              {d.h1[0]} {d.h1[1]} {d.h1Destacado}
             </h1>
-            <p className="text-[#22244e]/70 text-sm md:text-lg leading-relaxed max-w-xl mx-auto">
-              {d.bajada}
-            </p>
+            <p className="mt-4 md:mt-6 text-base md:text-xl text-[#22244e]/80 max-w-sm md:max-w-md text-pretty">{d.bajada}</p>
+            <Link href="#productos" className={cn(BOTON, "mt-5 md:mt-8 bg-[#336aea] text-white hover:bg-[#2856c7]")}>
+              {d.cta}
+            </Link>
           </div>
+          <Casa className="mt-6 md:mt-0 max-w-md md:max-w-none mx-auto" />
         </section>
 
-        <ProductosDestacados d={d} locale={locale} />
+        {/* ── Productos ── */}
+        <section id="productos" className="scroll-mt-16 max-w-6xl mx-auto px-3 md:px-8 pt-14 md:pt-20 grid gap-3 md:gap-5">
+          <Link href={`${pre}/productos/rutinas`} className={cn(s.producto, "overflow-hidden rounded-[2.25rem] bg-[#c6dbc0] md:grid md:grid-cols-[1fr_1.2fr] md:items-center")}>
+            <div className="p-7 pb-0 md:p-12 md:pr-0">
+              <h2 className={cn(s.titular, "text-[2.5rem] md:text-6xl")}>{d.cards.rutinas.titulo}</h2>
+              <p className="mt-3 text-base md:text-lg max-w-sm">{d.cards.rutinas.bajada}</p>
+              <span className={cn(BOTON, "mt-6 bg-[#22244e] text-white")}>{d.cta}</span>
+            </div>
+            {/* Tres solapas ya cerradas; el personaje ocupa el hueco que dejan. */}
+            <div className="relative px-4 py-8 md:p-12">
+              <Image src={`/home/progreso-${locale}.webp`} alt="" width={1800} height={1273} sizes="(min-width: 1152px) 500px, (min-width: 768px) 48vw, 90vw" quality={90} className="w-full h-auto" />
+              <Sticker src="cepillarse" w={426} h={359} deg={-5} sizes="170px" className="absolute left-[10%] bottom-[9%] w-[28%]" />
+            </div>
+          </Link>
 
-        {/* Cómo funciona, en una tira. Sin título de sección ni numeración:
-            es prueba de que el proceso es simple, no contenido para leer. */}
-        <section className="px-6 pb-16">
-          <div className="max-w-3xl mx-auto grid gap-3 sm:grid-cols-3">
-            {PASOS.map((paso) => (
-              <div
-                key={paso.texto}
-                className="flex items-center gap-3 bg-white border border-[#e5e7eb] rounded-xl px-4 py-3"
-              >
-                <span className="text-xl shrink-0">{paso.icon}</span>
-                <p className="text-sm text-[#22244e]/70 leading-snug">
-                  {paso.texto}
-                </p>
+          <Link href={`${pre}/productos/recompensas`} className={cn(s.producto, "overflow-hidden rounded-[2.25rem] bg-[#f5d78e] md:grid md:grid-cols-[1.2fr_1fr] md:items-center")}>
+            <div className="p-7 pb-0 md:p-12 md:pl-0 md:order-2">
+              <h2 className={cn(s.titular, "text-[2.5rem] md:text-6xl")}>{d.cards.recompensas.titulo}</h2>
+              <p className="mt-3 text-base md:text-lg max-w-sm">{d.cards.recompensas.bajada}</p>
+              <span className={cn(BOTON, "mt-6 bg-[#22244e] text-white")}>{d.cta}</span>
+            </div>
+            <div className="relative px-7 py-8 md:p-12">
+              <Image src={`/home/recompensas-${locale}.webp`} alt="" width={1000} height={1414} sizes="(min-width: 768px) 340px, 72vw" quality={90} className="w-[84%] max-w-[21rem] h-auto -rotate-3 md:mx-auto" />
+              <Sticker src="familia-vestirse-nina" w={420} h={693} deg={4} sizes="150px" className="absolute right-[5%] bottom-[5%] w-[29%] max-w-36" />
+            </div>
+          </Link>
+        </section>
+
+        {/* ── Tres pasos: acá el número sí informa, es una secuencia ── */}
+        <section className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28">
+          <ol className="grid gap-9 md:grid-cols-3 md:gap-10">
+            {d.pasos.map((p, i) => (
+              <li key={p.texto} className="flex items-center gap-5 md:flex-col md:items-start">
+                <span className={cn("shrink-0 grid place-items-center w-20 h-16 md:w-28 md:h-22 font-display text-3xl md:text-5xl font-medium", FORMAS_PASOS[i])}>
+                  {i + 1}
+                </span>
+                <p className="font-display text-[1.4rem] md:text-3xl leading-tight tracking-tight text-balance">{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ── Por qué funciona ── */}
+        <section className="bg-[#22244e] text-white rounded-[2.25rem] md:rounded-[4rem] mx-3 md:mx-5 py-16 md:py-24 overflow-hidden">
+          <div className="max-w-6xl mx-auto px-5 md:px-8">
+            <h2 className={cn(s.titular, "text-[2.6rem] md:text-7xl max-w-3xl")}>
+              {d.porQue.titulo} {d.porQue.destacado}
+            </h2>
+            <p className="mt-5 text-base md:text-xl leading-relaxed text-white/85 max-w-2xl">{d.porQue.bajada}</p>
+          </div>
+          <div className={cn(s.fila, "mt-10 md:mt-14 overflow-x-auto py-5")} tabIndex={0} role="group" aria-label={`${d.porQue.titulo} ${d.porQue.destacado}`}>
+            <div className="flex items-center gap-6 md:gap-8 w-max mx-auto px-5 md:px-8">
+              {ACTIVIDADES.map((a) => (
+                <Sticker key={a.src} {...a} sizes="180px" className="w-36 md:w-40 shrink-0" />
+              ))}
+            </div>
+          </div>
+          <div className="max-w-6xl mx-auto px-5 md:px-8 mt-10 md:mt-14 grid gap-10 md:grid-cols-3">
+            {d.porQue.motivos.map((m) => (
+              <div key={m.titulo}>
+                <h3 className="text-2xl md:text-[1.75rem] font-medium leading-tight tracking-tight text-[#f5d78e] text-balance">{m.titulo}</h3>
+                <p className="mt-3 text-base leading-relaxed text-white/85">{m.texto}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <PorQueFunciona d={d} />
+        {/* ── Consejos ── */}
+        <section className="max-w-6xl mx-auto px-5 md:px-8 py-20 md:py-28 md:grid md:grid-cols-[1fr_1.15fr] md:gap-16">
+          <div>
+            <h2 className={cn(s.titular, "text-[2.6rem] md:text-6xl")}>{d.reco.titulo} {d.reco.destacado}</h2>
+            <p className="mt-4 text-base md:text-lg leading-relaxed text-[#22244e]/80 max-w-md">{d.reco.bajada}</p>
+            <div className="relative w-64 md:w-80 mt-8 mx-auto md:mx-0">
+              <svg viewBox="0 0 320 300" className="absolute inset-0 w-full h-full" aria-hidden>
+                <ellipse cx="160" cy="165" rx="165" ry="112" transform="rotate(-34 160 165)" fill="#a8c5a0" />
+              </svg>
+              <Sticker src="agua" w={525} h={550} deg={-3} sizes="300px" className="relative w-[82%] mx-auto" />
+            </div>
+          </div>
+          <ul className="mt-10 md:mt-2 divide-y-2 divide-[#22244e]/10">
+            {d.reco.items.map((r) => (
+              <li key={r} className="py-6 first:pt-0 text-lg md:text-xl leading-relaxed text-pretty">{r}</li>
+            ))}
+          </ul>
+        </section>
 
-        <FAQ d={d} />
-
-        {/* Último empujón para quien bajó leyendo las preguntas: el único
-            destino es volver a los productos. */}
-        <section className="px-6 py-14 bg-white border-t border-[#e5e7eb]">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-2xl md:text-3xl font-bold text-[#22244e] mb-6">
-              {d.cierre}
-            </h2>
-            <Link
-              href="#productos"
-              className="inline-flex items-center justify-center h-12 px-8 rounded-lg bg-[#336aea] text-white font-bold hover:bg-[#2856c7] transition-colors"
-            >
-              {d.cta}
-            </Link>
+        {/* ── Preguntas: objeciones y logística en una sola lista ── */}
+        <section id="faq" className="bg-[#f5d78e] rounded-[2.25rem] md:rounded-[4rem] mx-3 md:mx-5 px-5 py-16 md:py-24">
+          <div className="max-w-3xl mx-auto">
+            <h2 className={cn(s.titular, "text-[2.6rem] md:text-6xl mb-8 md:mb-12")}>{d.obj.titulo} {d.obj.destacado}</h2>
+            <Accordion multiple={false} defaultValue={["p-0"]}>
+              {preguntas.map((p, i) => (
+                <AccordionItem key={p.q} value={`p-${i}`} className="border-[#22244e]/20">
+                  <AccordionTrigger className="py-5 text-lg md:text-xl font-semibold leading-snug hover:no-underline **:data-[slot=accordion-trigger-icon]:size-6 **:data-[slot=accordion-trigger-icon]:text-[#22244e]">
+                    {p.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-6 pr-8 text-base leading-relaxed">{p.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
         </section>
       </main>
-      <Footer d={d} locale={locale} />
-      {/* FAB solo en la home: en el resto del flujo (customizers, checkout)
-          molesta la conversión, ahí WhatsApp queda accesible desde el footer. */}
+
+      {/* El footer envuelve el cierre: un solo bloque azul con el panel claro adentro. */}
+      <Footer d={d} locale={locale}>
+        <div className="max-w-3xl mx-auto text-center text-white pt-14 md:pt-20">
+          <h2 className={cn(s.titular, "text-[2.6rem] md:text-7xl px-3")}>{d.cierre}</h2>
+          <Link href="#productos" className={cn(BOTON, "mt-7 bg-[#faf6e7] text-[#22244e] hover:bg-white")}>{d.cta}</Link>
+          <Sticker src="familia-vestirse-nina" w={420} h={693} sizes="200px" className="w-32 md:w-40 mx-auto mt-8 -mb-1 relative" />
+        </div>
+      </Footer>
+      {/* FAB solo en la home: en el resto del flujo molesta la conversión, ahí
+          WhatsApp queda accesible desde el footer. */}
       <WhatsAppFloat mensaje={d.waFab.mensaje} aria={d.waFab.aria} />
     </div>
   );

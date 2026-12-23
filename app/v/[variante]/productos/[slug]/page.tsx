@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/button";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import s from "@/components/customizer/wizard.module.css";
+import { SEMANA_VISIBLE } from "@/lib/productos";
 import { supabase } from "@/lib/supabase";
 import SiteHeader from "@/components/landing/SiteHeader";
 import Footer from "@/components/landing/Footer";
@@ -26,7 +29,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return VARIANTES.flatMap((variante) =>
-    ["rutinas", "recompensas", "semana"].map((slug) => ({ variante, slug })),
+    ["rutinas", "recompensas", ...(SEMANA_VISIBLE ? ["semana"] : [])].map((slug) => ({ variante, slug })),
   );
 }
 
@@ -99,8 +102,10 @@ export default async function ProductoPage({
     : null;
   const precio = precioFijo ?? <PrecioProducto precios={precios} tasas={tasas} />;
 
+  const hrefPersonalizar = `${prefijo(locale)}${producto.customizerHref}`;
+
   return (
-    <div className="min-h-screen bg-[#faf6e7] pb-24 md:pb-0">
+    <div className="min-h-screen bg-[#faf6e7] text-[#22244e]">
       {locale !== "es" && (
         <script
           dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(HTML_LANG[locale])}` }}
@@ -112,151 +117,72 @@ export default async function ProductoPage({
         precio={usaCms && precioPy !== null ? precioPy : undefined}
       />
       <main>
-        {/* Hero del producto */}
-        <section className="px-6 py-16 md:py-20">
-          <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-            {/* Carrusel de imágenes — 3 fotos por producto, naming
-                convention: /public/productos/{slug}-{1,2,3}.png */}
+        {/* Hero: en el celular va título, fotos y nota; el precio y el botón
+            están siempre a la vista en la barra de abajo. */}
+        <section className="max-w-5xl mx-auto px-5 md:px-6 pt-4 pb-10 md:py-14 grid gap-x-14 gap-y-6 md:grid-cols-2 md:grid-rows-[1fr_auto_1fr]">
+          <div className="md:col-start-2 md:row-start-1 md:self-end">
+            <Link href={`${prefijo(locale)}/#productos`} className="inline-flex items-center h-10 text-base font-semibold hover:underline underline-offset-4">
+              {ui.volver}
+            </Link>
+            <h1 className={cn(s.titular, "mt-1 text-[2.5rem] md:text-6xl")}>{nombre}</h1>
+            <p className="mt-3 text-base md:text-lg leading-relaxed text-pretty">{tagline}</p>
+          </div>
+
+          {/* 3 fotos por producto: /public/productos/{slug}-{1,2,3}.png */}
+          <div className="min-w-0 md:col-start-1 md:row-start-1 md:row-span-3 md:self-center">
             <ProductGallery
-              images={[
-                `/productos/${params.slug}-1.png`,
-                `/productos/${params.slug}-2.png`,
-                `/productos/${params.slug}-3.png`,
-              ]}
+              images={[1, 2, 3].map((n) => `/productos/${params.slug}-${n}.png`)}
               alt={nombre}
-              accentColor={producto.accentColor}
             />
+          </div>
 
-            {/* Info */}
-            <div>
-              <Link
-                href={`${prefijo(locale)}/#productos`}
-                className="text-xs font-semibold text-[#22244e]/40 hover:text-[#22244e] uppercase tracking-widest mb-4 inline-flex items-center gap-1"
-              >
-                {ui.volver}
-              </Link>
-
-              <h1 className="text-3xl md:text-4xl font-bold text-[#22244e] mt-2 mb-3">
-                {nombre}
-              </h1>
-              <p className="text-[#22244e]/60 text-lg mb-6 leading-relaxed">
-                {tagline}
-              </p>
-
-              {/* Precio — un solo número, sin 'desde' ni tachado */}
-              <div className="mb-6">
-                <span className="text-4xl font-bold text-[#22244e]">
-                  {precio}
-                </span>
-              </div>
-
-              {/* Lo que incluye (resumen) */}
-              <div className="bg-white border border-[#e5e7eb] rounded-2xl p-5 mb-6 space-y-2">
-                {producto.incluye.slice(0, 4).map((item) => (
-                  <div key={item} className="flex items-start gap-2 text-sm text-[#22244e]/70">
-                    <span
-                      className="mt-0.5 shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold text-[#22244e]"
-                      style={{ backgroundColor: producto.accentColor + "66" }}
-                    >
-                      ✓
-                    </span>
-                    {item}
-                  </div>
-                ))}
-                <p className="text-xs text-[#22244e]/40 pt-1">
-                  {ui.incluidosMas(producto.incluye.length - 4)}
-                </p>
-              </div>
-
-              {/* CTA */}
-              <Link href={`${prefijo(locale)}${producto.customizerHref}`}>
-                <Button className="w-full bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-xl shadow-none border-0 text-base h-12">
-                  {ui.cta}
-                </Button>
-              </Link>
-              <p className="text-center text-xs text-[#22244e]/40 mt-3">
-                {ui.bajoCta}
-              </p>
-            </div>
+          <div className="md:col-start-2 md:row-start-2">
+            <p className="hidden md:block font-display text-4xl font-medium tracking-tight tabular-nums">{precio}</p>
+            <Link href={hrefPersonalizar} className={cn(BOTON, "hidden md:inline-flex mt-5 px-10")}>{ui.cta}</Link>
+            <p className="md:mt-3 text-base max-md:text-center">{ui.bajoCta}</p>
           </div>
         </section>
 
         {/* Tablero Semanal: qué es / qué no es / cómo se usa (solo en español por ahora) */}
         {params.slug === "semana" && locale === "es" && <SemanaExplicacion />}
 
-        {/* Descripción */}
-        <section className={`${params.slug === "semana" && locale === "es" ? "" : "bg-white "}px-6 py-16`}>
-          <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-start">
-            <div>
-              <h2 className="text-2xl font-bold text-[#22244e] mb-4">
-                {ui.queEs}
-              </h2>
-              <p className="text-[#22244e]/70 leading-relaxed mb-6">
-                {producto.descripcion}
-              </p>
-              <div
-                className="rounded-2xl px-5 py-4 border"
-                style={{
-                  backgroundColor: producto.accentColor + "22",
-                  borderColor: producto.accentColor + "55",
-                }}
-              >
-                <p className="text-xs font-bold uppercase tracking-widest text-[#22244e]/50 mb-1">
-                  {ui.paraQuien}
-                </p>
-                <p className="text-sm text-[#22244e]/80 leading-relaxed">
-                  {producto.paraQuien}
-                </p>
-              </div>
-            </div>
-
-            {/* Incluye completo */}
-            <div>
-              <h2 className="text-2xl font-bold text-[#22244e] mb-4">
-                {ui.queIncluye}
-              </h2>
-              <div className="space-y-3">
-                {producto.incluye.map((item) => (
-                  <div
-                    key={item}
-                    className="flex items-start gap-3 text-sm text-[#22244e]/70"
-                  >
-                    <span
-                      className="mt-0.5 shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-[#22244e]"
-                      style={{ backgroundColor: producto.accentColor + "66" }}
-                    >
-                      ✓
-                    </span>
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
+        {/* Qué es y qué incluye */}
+        <section className="max-w-5xl mx-auto px-3 md:px-6 pt-3 pb-16 md:pb-24 grid gap-3 md:gap-5 md:grid-cols-2">
+          <div className="rounded-[2.25rem] bg-white px-6 py-8 md:p-10">
+            <h2 className={TITULO}>{ui.queEs}</h2>
+            <p className="mt-4 text-base leading-relaxed text-pretty">{producto.descripcion}</p>
+            <h3 className="mt-8 text-xl font-medium tracking-tight">{ui.paraQuien}</h3>
+            <p className="mt-2 text-base leading-relaxed text-pretty">{producto.paraQuien}</p>
+          </div>
+          <div className="rounded-[2.25rem] px-6 py-8 md:p-10" style={{ backgroundColor: producto.accentColor }}>
+            <h2 className={TITULO}>{ui.queIncluye}</h2>
+            <ul className="mt-5 space-y-3.5">
+              {producto.incluye.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-base leading-snug">
+                  <Check className="mt-px size-5 shrink-0" strokeWidth={2.5} aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
-
       </main>
 
-      {/* Sticky mobile CTA — siempre visible al fondo en mobile para no
-          obligar al usuario a scrollear al hero. Oculta en desktop (la CTA
-          ya está en el hero). */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#e5e7eb] px-4 py-3 flex items-center gap-3 shadow-[0_-4px_24px_rgba(0,0,0,0.07)]">
-        <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-widest text-[#22244e]/40 font-bold">
-            {ui.etiquetaPrecio}
-          </p>
-          <p className="text-base font-bold text-[#22244e] leading-tight truncate">
-            {precio}
-          </p>
-        </div>
-        <Link href={`${prefijo(locale)}${producto.customizerHref}`} className="shrink-0">
-          <Button className="bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 h-12 px-6 transition-all duration-200 ease-out active:scale-[0.98]">
-            {ui.ctaCorto}
-          </Button>
-        </Link>
-      </div>
-
       <Footer d={d} locale={locale} />
+
+      {/* Precio y botón siempre a la vista en el celular. Es sticky y va al
+          final para no tapar el footer. */}
+      <div className="md:hidden sticky bottom-0 z-40 bg-[#faf6e7] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-4">
+        <p className="shrink-0 leading-tight">
+          <span className="block text-sm">{ui.etiquetaPrecio}</span>
+          <span className="block font-display text-xl font-medium tabular-nums whitespace-nowrap">{precio}</span>
+        </p>
+        <Link href={hrefPersonalizar} className={cn(BOTON, "flex-1 inline-flex px-5")}>{ui.ctaCorto}</Link>
+      </div>
     </div>
   );
 }
+
+const BOTON =
+  "items-center justify-center h-14 rounded-full bg-[#336aea] hover:bg-[#2856c7] text-white text-base font-semibold transition-colors";
+const TITULO = "text-3xl md:text-4xl font-medium leading-tight tracking-tight";

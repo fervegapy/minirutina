@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import MetaPurchase from "@/components/meta/MetaPurchase";
+import Logo from "@/components/landing/Logo";
 import ConfirmacionView from "./ConfirmacionView";
 import { getMoneda, vendeImpreso } from "@/lib/mercado";
 import type { Locale } from "@/lib/i18n";
@@ -46,7 +47,7 @@ export default async function ConfirmacionPage({
     <>
       {purchase && <MetaPurchase {...purchase} />}
       {/* Fuera de Paraguay es todo digital: llega por email, no "se envía". */}
-      <ConfirmacionView idioma={idioma} soloDigital={!vendeImpreso(await getMoneda())} />
+      <ConfirmacionView logo={<Logo priority />} idioma={idioma} soloDigital={!vendeImpreso(await getMoneda())} />
     </>
   );
 }

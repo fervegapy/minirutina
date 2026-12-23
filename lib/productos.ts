@@ -13,6 +13,12 @@ export interface Producto {
   customizerHref: string;
 }
 
+// El Tablero Semanal todavía no se vende: en producción sus páginas dan 404.
+// Se ve en desarrollo y en el sitio de prueba (pagos bloqueados). Para
+// lanzarlo, poner esto en true y sumarlo a la home.
+export const SEMANA_VISIBLE =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_PAGOS_BLOQUEADOS === "1";
+
 export const productos: Record<string, Producto> = {
   rutinas: {
     slug: "rutinas",

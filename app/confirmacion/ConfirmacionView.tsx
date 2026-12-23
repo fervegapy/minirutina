@@ -2,53 +2,50 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import s from "@/components/customizer/wizard.module.css";
 import { getConfirmacionDict } from "@/lib/i18n/compra";
 import { prefijo, type Locale } from "@/lib/i18n";
 
-interface Props { idioma: Locale; soloDigital: boolean }
+interface Props { idioma: Locale; soloDigital: boolean; logo: React.ReactNode }
 
-function ConfirmacionInner({ idioma, soloDigital }: Props) {
+function ConfirmacionInner({ idioma, soloDigital, logo }: Props) {
   const t = getConfirmacionDict(idioma);
+  const inicio = prefijo(idioma) || "/";
   const params = useSearchParams();
   const nombreNino = params.get("nombre_nino") || null;
   const pagado     = params.get("pagado")    === "1";
   const fallback   = params.get("fallback")  === "1";
 
   return (
-    <main className="min-h-screen bg-[#faf6e7] flex items-center justify-center px-4 py-10">
-      <div className="max-w-md mx-auto text-center">
-        <div className="text-6xl mb-6">🎉</div>
-        <h1 className="text-3xl font-bold text-[#22244e] mb-3">
-          {t.titulo(nombreNino)}
-        </h1>
-
-        {pagado && (
-          <div className="inline-flex items-center gap-2 mb-5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold uppercase tracking-widest px-3 py-1.5 rounded-full">
-            <span>✓</span>
-            <span>{t.pagoOk}</span>
-          </div>
-        )}
-        {fallback && (
-          <div className="mb-5 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
-            {t.fallback}
-          </div>
-        )}
-
-        <p className="text-[#22244e]/70 mb-10 text-base leading-relaxed">
-          {soloDigital ? t.cuerpoDigital : t.cuerpo}
-        </p>
-
-        <Link href={prefijo(idioma) || "/"}>
-          <Button
-            variant="outline"
-            className="border-[#22244e] text-[#22244e] rounded-xl font-semibold h-12 px-6"
-          >
+    <div className="min-h-dvh flex flex-col bg-[#faf6e7] text-[#22244e]">
+      <header className="w-full max-w-3xl mx-auto px-5 h-16 flex items-center">
+        <Link href={inicio} className="flex items-center h-10">{logo}</Link>
+      </header>
+      <main className="flex-1 flex flex-col w-full max-w-3xl mx-auto px-3 pb-3 md:px-5 md:pb-5">
+        <div className="flex-1 rounded-[2.25rem] bg-[#c6dbc0] px-6 py-10 md:p-16 text-center flex flex-col items-center justify-center">
+          <Image src="/home/levantarse.webp" alt="" width={550} height={510} sizes="240px" priority decoding="sync" className="w-48 md:w-60 h-auto -rotate-4" />
+          {pagado && (
+            <p className="mt-7 inline-flex items-center gap-2 h-10 pl-3 pr-4 rounded-full bg-white text-base font-semibold">
+              <Check className="size-5" strokeWidth={2.5} aria-hidden />
+              {t.pagoOk}
+            </p>
+          )}
+          <h1 className={cn(s.titular, "mt-5 text-[2.25rem] md:text-6xl max-w-full break-words")}>{t.titulo(nombreNino)}</h1>
+          {fallback && (
+            <p role="status" className="mt-6 max-w-md px-5 py-4 rounded-3xl bg-white text-base text-pretty">{t.fallback}</p>
+          )}
+          <p className="mt-5 max-w-md text-base md:text-lg leading-relaxed text-pretty">
+            {soloDigital ? t.cuerpoDigital : t.cuerpo}
+          </p>
+          <Link href={inicio} className="mt-8 inline-flex items-center justify-center h-14 px-7 rounded-full bg-[#22244e] text-white text-base font-semibold hover:bg-[#22244e]/90">
             {t.volver}
-          </Button>
-        </Link>
-      </div>
-    </main>
+          </Link>
+        </div>
+      </main>
+    </div>
   );
 }
 

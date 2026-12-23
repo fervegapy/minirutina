@@ -1,3 +1,4 @@
+import Watermark from "./Watermark";
 import React from "react";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import { getPdfTextos, type PdfTextos } from "@/lib/i18n/compra";
@@ -335,53 +336,6 @@ function LowerZone() {
             />
           </View>
         ))}
-      </View>
-    </>
-  );
-}
-
-// ─── Watermark overlay (preview only — protects pre-paid downloads) ──────────
-
-function Watermark({ texto }: { texto: string }) {
-  return (
-    <>
-      {/* Full-page semi-transparent black overlay (35% opacity) */}
-      <View
-        style={{
-          position:        "absolute",
-          top:             0,
-          left:            0,
-          right:           0,
-          bottom:          0,
-          backgroundColor: "#000000",
-          opacity:         0.35,
-        }}
-      />
-      {/* Diagonal "VISTA PREVIA" text, large, centered */}
-      <View
-        style={{
-          position:       "absolute",
-          top:            0,
-          left:           0,
-          right:          0,
-          bottom:         0,
-          alignItems:     "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text
-          style={{
-            fontFamily:    "Figtree",
-            fontWeight:    700,
-            fontSize:      120,
-            color:         "#FFFFFF",
-            opacity:       0.55,
-            letterSpacing: 8,
-            transform:     "rotate(-22deg)",
-          }}
-        >
-          {texto}
-        </Text>
       </View>
     </>
   );

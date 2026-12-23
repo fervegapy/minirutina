@@ -1,3 +1,4 @@
+import Watermark from "./Watermark";
 import React from "react";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import { getPdfTextos, type PdfTextos } from "@/lib/i18n/compra";
@@ -120,44 +121,6 @@ function buildPath(cantidad: 10 | 20): { x: number; y: number; d: number }[] {
     { x: 115, y: 245, d: D },
     { x: 148, y: 240, d: D },
   ];
-}
-
-// ─── Watermark ────────────────────────────────────────────────────────────────
-function Watermark({ texto }: { texto: string }) {
-  return (
-    <>
-      <View
-        style={{
-          position:        "absolute",
-          top:             0, left: 0, right: 0, bottom: 0,
-          backgroundColor: "#000000",
-          opacity:         0.35,
-        }}
-      />
-      <View
-        style={{
-          position:       "absolute",
-          top:            0, left: 0, right: 0, bottom: 0,
-          alignItems:     "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text
-          style={{
-            fontFamily:    "Figtree",
-            fontWeight:    700,
-            fontSize:      120,
-            color:         "#FFFFFF",
-            opacity:       0.55,
-            letterSpacing: 8,
-            transform:     "rotate(-22deg)",
-          }}
-        >
-          {texto}
-        </Text>
-      </View>
-    </>
-  );
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────

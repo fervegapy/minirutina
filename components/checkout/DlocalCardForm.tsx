@@ -111,19 +111,19 @@ const DlocalCardForm = forwardRef<DlocalCardFormHandle, object>(function DlocalC
 
   return (
     <div className="space-y-2">
-      <label className="text-[11px] uppercase tracking-widest text-[#22244e]/60 font-bold block">
+      <label className="block px-1 text-sm font-semibold">
         Datos de la tarjeta
       </label>
       <div
         ref={cardElRef}
-        className="w-full min-h-[48px] px-3 py-3 rounded-md border border-[#e5e7eb] bg-white"
+        className="w-full min-h-13 px-4 py-3.5 rounded-2xl border-2 border-[#22244e]/15 bg-[#faf6e7]"
       />
       {!ready && !error && (
-        <p className="text-xs text-[#22244e]/40">Cargando formulario seguro…</p>
+        <p className="text-sm">Cargando formulario seguro…</p>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      <p className="text-[11px] text-[#22244e]/40">
-        🔒 Tus datos viajan cifrados directo a dLocal. Minirutina nunca ve el número de tu tarjeta.
+      {error && <p className="text-sm font-medium text-[#8f1f17]">{error}</p>}
+      <p className="px-1 text-sm">
+        Tus datos viajan cifrados directo a dLocal. Minirutina nunca ve el número de tu tarjeta.
       </p>
     </div>
   );

@@ -1,5 +1,8 @@
 "use client";
 
+import { LocateFixed } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Campo from "@/components/checkout/Campo";
 import { useEffect, useRef, useState, useCallback } from "react";
 import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -49,9 +52,6 @@ function featureToPartial(f: MapboxFeature): Partial<MapLocationValue> & { lat: 
     lng: f.center[0],
   };
 }
-
-const inputClass =
-  "w-full h-10 px-3 rounded-lg border border-[#e5e7eb] bg-white text-sm text-[#22244e] focus:outline-none focus:border-[#22244e] transition-colors";
 
 export default function MapLocationPicker({ onChange }: Props) {
   const mapElRef  = useRef<HTMLDivElement>(null);
@@ -166,22 +166,23 @@ export default function MapLocationPicker({ onChange }: Props) {
   return (
     <div className="space-y-3">
       {/* Mi ubicación */}
-      <button
+      <Button
         type="button"
         onClick={useMyLocation}
         disabled={geoStatus === "locating"}
-        className="w-full h-10 rounded-lg border border-[#22244e] text-[#22244e] text-sm font-bold hover:bg-[#22244e]/5 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full h-13 rounded-full text-base font-semibold bg-[#22244e]/6 hover:bg-[#22244e]/12 dark:hover:bg-[#22244e]/12 text-[#22244e]"
       >
-        📍 {geoStatus === "locating" ? "Ubicando…" : "Usar mi ubicación"}
-      </button>
+        <LocateFixed className="size-5" />
+        {geoStatus === "locating" ? "Ubicando…" : "Usar mi ubicación"}
+      </Button>
 
       {geoStatus === "denied" && (
-        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <p className="text-sm bg-[#faf6e7] rounded-2xl px-4 py-3">
           No nos diste permiso de ubicación. Mové el pin en el mapa para marcar tu casa.
         </p>
       )}
       {geoStatus === "error" && (
-        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <p className="text-sm bg-[#faf6e7] rounded-2xl px-4 py-3">
           No pudimos obtener tu ubicación. Mové el pin en el mapa para marcar tu casa.
         </p>
       )}
@@ -190,53 +191,32 @@ export default function MapLocationPicker({ onChange }: Props) {
       <div className="relative">
         <div
           ref={mapElRef}
-          className="w-full h-56 md:h-64 rounded-xl overflow-hidden border border-[#e5e7eb] bg-[#eef0f2] z-0"
+          className="w-full h-56 md:h-64 rounded-3xl overflow-hidden bg-[#eef0f2] z-0"
         />
         {!mapReady && (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-[#22244e]/40">
+          <div className="absolute inset-0 flex items-center justify-center text-sm">
             Cargando mapa…
           </div>
         )}
       </div>
       {value.lat != null ? (
-        <div className="flex items-center gap-1.5 text-[11px] text-[#a8c5a0] font-semibold">
-          <span>📍</span>
+        <div className="px-1 text-sm font-semibold">
           <span>Ubicación marcada — completá calle y número abajo.</span>
         </div>
       ) : (
-        <p className="text-[11px] text-[#22244e]/50 text-center">
+        <p className="px-1 text-sm">
           Tocá el mapa o arrastrá el pin para marcar tu casa exacta.
         </p>
       )}
 
       {/* Editable fields */}
-      <div className="grid grid-cols-2 gap-2">
-        <input
-          className={inputClass}
-          placeholder="Ciudad"
-          value={value.ciudad}
-          onChange={(e) => patch({ ciudad: e.target.value })}
-        />
-        <input
-          className={inputClass}
-          placeholder="Departamento"
-          value={value.departamento}
-          onChange={(e) => patch({ departamento: e.target.value })}
-        />
+      <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 pt-1">
+        <Campo etiqueta="Ciudad" value={value.ciudad} onChange={(e) => patch({ ciudad: e.target.value })} />
+        <Campo etiqueta="Departamento" value={value.departamento} onChange={(e) => patch({ departamento: e.target.value })} />
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        <input
-          className={`${inputClass} col-span-2`}
-          placeholder="Calle"
-          value={value.calle}
-          onChange={(e) => patch({ calle: e.target.value })}
-        />
-        <input
-          className={inputClass}
-          placeholder="Número"
-          value={value.numero}
-          onChange={(e) => patch({ numero: e.target.value })}
-        />
+      <div className="grid grid-cols-3 gap-2.5 pt-1">
+        <Campo etiqueta="Calle" className="col-span-2" value={value.calle} onChange={(e) => patch({ calle: e.target.value })} />
+        <Campo etiqueta="Número" value={value.numero} onChange={(e) => patch({ numero: e.target.value })} />
       </div>
     </div>
   );

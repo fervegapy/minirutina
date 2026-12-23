@@ -60,11 +60,11 @@ export default function ResumePayButton(props: Props) {
       <Button
         onClick={pagar}
         disabled={loading}
-        className="w-full bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-xl shadow-none border-0 text-base h-12"
+        className="w-full bg-[#336aea] hover:bg-[#2856c7] text-white font-semibold rounded-full border-0 text-base h-14"
       >
         {loading ? "Redirigiendo…" : `Pagar ${fmt(props.total)}`}
       </Button>
-      {error && <p className="text-sm text-red-600 text-center mt-3">{error}</p>}
+      {error && <p className="text-base font-medium text-[#a3281f] text-center mt-3">{error}</p>}
     </div>
   );
 }

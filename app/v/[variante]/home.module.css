@@ -1,0 +1,42 @@
+/* Home: formas orgánicas planas y stickers. Sin sombras ni
+   gradientes (ver CLAUDE.md): el volumen sale del color y de encimar formas. */
+.titular {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+/* Un solo momento animado: la familia se asoma en su cuarto al cargar.
+   Parte visible, así que sin animación la página se ve completa. */
+@keyframes asomar {
+  from { transform: translateY(6%) scaleY(0.94); }
+  to { transform: none; }
+}
+.persona {
+  transform-origin: bottom;
+  animation: asomar 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.sticker {
+  transform: rotate(var(--giro, 0deg));
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .sticker:hover,
+  .producto:hover .sticker {
+    transform: rotate(calc(var(--giro, 0deg) * -0.6)) scale(1.04);
+  }
+}
+
+.fila {
+  scrollbar-width: none;
+}
+.fila::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persona { animation: none; }
+  .sticker { transition: none; }
+}

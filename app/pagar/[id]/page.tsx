@@ -6,6 +6,9 @@ import Image from "next/image";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { productoLabel } from "@/lib/emails/pedido-emails";
 import { extraerEmail, extraerNombre } from "@/lib/contacto";
+import Logo from "@/components/landing/Logo";
+import { cn } from "@/lib/utils";
+import s from "@/components/customizer/wizard.module.css";
 import ResumePayButton from "./ResumePayButton";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +57,7 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
     return (
       <Shell>
         <Estado
-          titulo={yaPago ? "Este pedido ya está pagado ✅" : "Este pedido ya fue procesado"}
+          titulo={yaPago ? "Este pedido ya está pagado" : "Este pedido ya fue procesado"}
           texto={yaPago ? "¡Gracias! No hace falta que vuelvas a pagar." : "Si tenés dudas, escribinos y lo revisamos."}
         />
       </Shell>
@@ -77,48 +80,40 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
 
   return (
     <Shell>
-      <h1 className="text-2xl font-bold text-[#22244e] mb-1 text-center">Completá tu pedido</h1>
-      <p className="text-sm text-[#22244e]/60 text-center mb-6">
-        Pedido #{pedido.id.slice(0, 8).toUpperCase()}
-      </p>
+      <div className="px-2 pt-3 pb-6">
+        <h1 className={cn(s.titular, "text-[2.5rem] md:text-6xl")}>Completá tu pedido</h1>
+        <p className="mt-2 text-base md:text-lg">Pedido #{pedido.id.slice(0, 8).toUpperCase()}</p>
+      </div>
 
-      <div className="bg-[#faf6e7] border border-[#e5e7eb] rounded-2xl p-5 mb-5 space-y-3">
-        {items.map((it, i) => (
-          <div key={i} className={`flex gap-3 ${i > 0 ? "pt-3 border-t border-[#e5e7eb]" : ""}`}>
-            <div
-              className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#e5e7eb] relative"
-              style={{ backgroundColor: (it.color_acento ?? "#a8c5a0") + "22" }}
-            >
-              <Image
-                src={`/productos/${it.producto}.png`}
-                alt={productoLabel(it.producto)}
-                fill
-                sizes="56px"
-                className="object-cover"
-              />
-            </div>
-            <div className="flex-1 min-w-0 flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-semibold text-[#22244e] text-sm">{productoLabel(it.producto)}</p>
-                <p className="text-xs text-[#22244e]/55">
-                  Para {it.nombre_nino} · {resumenPersonalizacion(it.producto, it.personalizacion)}
+      <div className="rounded-[2.25rem] bg-white px-5 py-6 md:p-9 mb-5">
+        <ul className="divide-y-2 divide-[#22244e]/10">
+          {items.map((it, i) => (
+            <li key={i} className="flex gap-3 py-4 first:pt-0">
+              <div className="relative size-20 shrink-0 rounded-2xl bg-[#c6dbc0]">
+                <Image src={DIBUJO[it.producto] ?? `/productos/${it.producto}.png`} alt="" fill sizes="80px" className="object-contain p-1.5 -rotate-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-xl font-medium leading-tight tracking-tight">{productoLabel(it.producto)}</h2>
+                <p className="text-base font-semibold break-words">Para {it.nombre_nino}</p>
+                <p className="text-sm">
+                  {resumenPersonalizacion(it.producto, it.personalizacion)}
                   {" · "}{it.tipo_entrega === "digital" ? "Digital" : "Impreso"}
                 </p>
+                <p className="mt-1 font-display text-lg font-medium tabular-nums">{fmt(Number(it.precio_pyg) || 0)}</p>
               </div>
-              <span className="shrink-0 text-sm font-bold text-[#22244e] tabular-nums">{fmt(Number(it.precio_pyg) || 0)}</span>
-            </div>
-          </div>
-        ))}
+            </li>
+          ))}
+        </ul>
 
-        <div className="pt-3 border-t border-[#e5e7eb] space-y-1.5">
+        <dl className="pt-5 border-t-2 border-[#22244e]/10 space-y-2 text-base tabular-nums">
           <Linea label="Subtotal" value={fmt(subtotal)} />
           {descuento > 0 && <Linea label="Descuento" value={`- ${fmt(descuento)}`} />}
           {esFisico && <Linea label={envio > 0 ? "Envío" : "Retiro"} value={envio > 0 ? fmt(envio) : "Gratis"} />}
-          <div className="flex items-center justify-between pt-1.5 border-t border-[#e5e7eb]">
-            <span className="font-bold text-[#22244e]">Total</span>
-            <span className="font-extrabold text-[#22244e] text-lg">{fmt(total)}</span>
+          <div className="flex items-baseline justify-between gap-4 pt-2">
+            <dt className="font-semibold">Total</dt>
+            <dd className="font-display text-2xl font-medium">{fmt(total)}</dd>
           </div>
-        </div>
+        </dl>
       </div>
 
       <ResumePayButton
@@ -135,38 +130,44 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
         total={total}
       />
 
-      <p className="text-center text-xs text-[#22244e]/40 mt-4">
+      <p className="text-center text-sm mt-4">
         Pago seguro procesado por dLocal.
       </p>
     </Shell>
   );
 }
 
+const DIBUJO: Record<string, string> = {
+  rutinas: "/home/dia-es.webp",
+  recompensas: "/home/recompensas-es.webp",
+};
+
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-[#faf6e7] px-4 py-16 flex items-center">
-      <div className="max-w-md w-full mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-6 md:p-8">
-        {children}
-      </div>
-    </main>
+    <div className="min-h-dvh flex flex-col bg-[#faf6e7] text-[#22244e]">
+      <header className="w-full max-w-2xl mx-auto px-5 h-16 flex items-center">
+        <Link href="/" className="flex items-center h-10"><Logo priority /></Link>
+      </header>
+      <main className="flex-1 flex flex-col w-full max-w-2xl mx-auto px-3 pb-6">{children}</main>
+    </div>
   );
 }
 
 function Linea({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between text-sm">
-      <span className="text-[#22244e]/60">{label}</span>
-      <span className="text-[#22244e] font-medium tabular-nums">{value}</span>
+    <div className="flex justify-between gap-4">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
 
 function Estado({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <div className="text-center py-6">
-      <h1 className="text-xl font-bold text-[#22244e] mb-2">{titulo}</h1>
-      <p className="text-sm text-[#22244e]/60 mb-6">{texto}</p>
-      <Link href="/" className="inline-block bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg h-11 px-6 leading-[44px] transition-colors">
+    <div className="flex-1 rounded-[2.25rem] bg-[#c6dbc0] px-6 py-12 text-center flex flex-col items-center justify-center">
+      <h1 className={cn(s.titular, "text-[2.25rem] md:text-5xl")}>{titulo}</h1>
+      <p className="mt-4 text-base md:text-lg max-w-sm text-pretty">{texto}</p>
+      <Link href="/" className="mt-8 inline-flex items-center justify-center h-14 px-7 rounded-full bg-[#22244e] text-white text-base font-semibold hover:bg-[#22244e]/90">
         Volver al inicio
       </Link>
     </div>

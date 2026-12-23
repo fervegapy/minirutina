@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
+import Campo from "@/components/checkout/Campo";
 import { Button } from "@/components/ui/button";
 
 export default function ContactForm() {
@@ -43,18 +43,15 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="not-prose bg-emerald-50 border border-emerald-200 rounded-xl p-6 text-center">
-        <div className="text-3xl mb-3">✅</div>
-        <p className="font-semibold text-emerald-900 mb-1">¡Recibimos tu mensaje!</p>
-        <p className="text-sm text-emerald-800">
-          Te respondemos a la brevedad al email que dejaste.
-        </p>
+      <div role="status" className="not-prose bg-[#c6dbc0] rounded-[2.25rem] px-6 py-10 text-center">
+        <p className="font-display text-2xl font-medium tracking-tight">¡Recibimos tu mensaje!</p>
+        <p className="mt-2">Te respondemos a la brevedad al email que dejaste.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="not-prose space-y-4">
+    <form onSubmit={submit} className="not-prose space-y-4 rounded-[2.25rem] bg-white px-4 py-6 md:p-9">
       {/* Honeypot — visually hidden, ignored by humans, often filled by bots */}
       <div
         aria-hidden="true"
@@ -72,58 +69,29 @@ export default function ContactForm() {
         </label>
       </div>
 
-      <div>
-        <label className="text-[11px] uppercase tracking-widest text-[#22244e]/60 font-bold block mb-1.5">
-          Nombre
-        </label>
-        <Input
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder="Tu nombre"
-          required
-          maxLength={120}
-          className="text-base"
-        />
-      </div>
-
-      <div>
-        <label className="text-[11px] uppercase tracking-widest text-[#22244e]/60 font-bold block mb-1.5">
-          Email
-        </label>
-        <Input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="tu@email.com"
-          required
-          maxLength={200}
-          className="text-base"
-        />
-      </div>
-
-      <div>
-        <label className="text-[11px] uppercase tracking-widest text-[#22244e]/60 font-bold block mb-1.5">
-          Mensaje
-        </label>
+      <Campo etiqueta="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" required maxLength={120} />
+      <Campo etiqueta="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required maxLength={200} />
+      <label className="block">
+        <span className="block mb-1 px-1 text-sm font-semibold">Mensaje</span>
         <textarea
           value={mensaje}
           onChange={(e) => setMensaje(e.target.value)}
-          placeholder="Contanos en qué podemos ayudarte..."
+          placeholder="Contanos en qué podemos ayudarte"
           required
           rows={6}
           maxLength={3000}
-          className="w-full text-base px-3 py-2.5 rounded-md border border-[#e5e7eb] bg-white text-[#22244e] focus:outline-none focus:ring-2 focus:ring-[#336aea]/50 focus:border-[#336aea] resize-y"
+          className="w-full text-base px-4 py-3 rounded-2xl border-2 border-[#22244e]/15 bg-[#faf6e7] text-[#22244e] placeholder:text-[#22244e]/70 outline-none focus-visible:ring-3 focus-visible:ring-[#22244e] resize-y"
         />
-      </div>
+      </label>
 
       {err && (
-        <p className="text-sm text-red-600">{err}</p>
+        <p role="alert" className="text-base font-medium text-[#a3281f]">{err}</p>
       )}
 
       <Button
         type="submit"
         disabled={status === "sending"}
-        className="bg-[#336aea] hover:bg-[#2856c7] text-white font-bold rounded-lg shadow-none border-0 text-base h-12 px-8 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#336aea]/30 active:translate-y-0 active:scale-[0.98]"
+        className="w-full md:w-auto bg-[#336aea] hover:bg-[#2856c7] text-white font-semibold rounded-full border-0 text-base h-14 px-8"
       >
         {status === "sending" ? "Enviando..." : "Enviar mensaje"}
       </Button>

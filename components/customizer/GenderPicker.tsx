@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import s from "./wizard.module.css";
 import { iconDir, type Genero } from "@/lib/iconAssets";
 
 export type { Genero };
@@ -13,7 +16,6 @@ const OPCIONES: { id: Genero; label: string; emoji: string }[] = [
 interface GenderPickerProps {
   value: Genero | null;
   onChange: (g: Genero) => void;
-  accentColor?: string;
   /** Idioma de la imagen (la etiqueta NIÑO/NIÑA está dibujada) y del texto. */
   idioma?: string;
   etiquetas?: { nino: string; nina: string };
@@ -22,7 +24,6 @@ interface GenderPickerProps {
 export default function GenderPicker({
   value,
   onChange,
-  accentColor = "#336aea",
   idioma,
   etiquetas,
 }: GenderPickerProps) {
@@ -31,16 +32,17 @@ export default function GenderPicker({
       {OPCIONES.map((op) => {
         const isSelected = value === op.id;
         return (
-          <button
+          <Button
             key={op.id}
             type="button"
+            variant="ghost"
+            aria-pressed={isSelected}
             onClick={() => onChange(op.id)}
-            className="relative w-full max-w-[200px] aspect-square mx-auto transition-all"
-            style={
-              isSelected
-                ? { outline: "3px solid #22244e", backgroundColor: accentColor + "33" }
-                : {}
-            }
+            className={cn(
+              s.tocable,
+              "relative w-full max-w-60 h-auto aspect-square mx-auto p-0 rounded-3xl overflow-hidden bg-white hover:bg-white dark:hover:bg-white border-4",
+              isSelected ? "border-[#22244e]" : "border-transparent",
+            )}
           >
             <GenderImage
               id={op.id}
@@ -48,7 +50,7 @@ export default function GenderPicker({
               emoji={op.emoji}
               dir={iconDir(idioma)}
             />
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -81,7 +83,7 @@ function GenderImage({
     <img
       src={`/icons/${dir}${id}.png`}
       alt={label}
-      className="absolute inset-0 w-full h-full object-cover"
+      className="absolute inset-0 w-full h-full object-contain p-2"
       onError={() => setFailed(true)}
     />
   );

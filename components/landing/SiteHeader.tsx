@@ -21,14 +21,14 @@ import AvisoPais from "@/components/mercado/AvisoPais";
 export default function SiteHeader({
   // El contenedor acompaña el ancho del contenido de cada página, si no en
   // desktop el logo queda corrido respecto de lo que hay abajo: la home es
-  // max-w-3xl y el detalle de producto max-w-5xl. Las clases van literales
+  // max-w-6xl y el detalle de producto max-w-5xl. Las clases van literales
   // porque Tailwind no ve las que se arman concatenando.
   ancho = "3xl",
   d = getHomeDict("es-py"),
   homeHref = "/",
   locale = "es",
 }: {
-  ancho?: "3xl" | "5xl";
+  ancho?: "3xl" | "5xl" | "6xl";
   d?: HomeDict;
   homeHref?: string;
   // Idioma de la página: lo muestra el selector de país/idioma.
@@ -41,11 +41,11 @@ export default function SiteHeader({
     {/* Arriba de todo y solo si el país de la IP sugiere otro idioma. Fuera
         del header fijo para que no ocupe pantalla al scrollear. */}
     <AvisoPais locale={locale} />
-    <header className="sticky top-0 z-50 bg-[#faf6e7]/95 backdrop-blur-sm border-b border-[#e5e7eb]">
+    <header className="sticky top-0 z-50 bg-[#faf6e7]">
       <div
         className={`${
-          ancho === "5xl" ? "max-w-5xl" : "max-w-3xl"
-        } mx-auto px-6 h-16 flex items-center justify-between`}
+          { "3xl": "max-w-3xl px-5 md:px-6", "5xl": "max-w-5xl px-5 md:px-6", "6xl": "max-w-6xl px-5 md:px-8" }[ancho]
+        } mx-auto h-16 flex items-center justify-between`}
       >
         <Link href={homeHref} className="flex items-center gap-2">
           <Logo priority />
@@ -61,7 +61,7 @@ export default function SiteHeader({
               rel="noopener noreferrer"
               // En mobile no entra junto al selector: WhatsApp sigue en el
               // botón flotante y en el footer.
-              className="hidden sm:inline-flex items-center h-10 px-4 rounded-lg border border-[#e5e7eb] text-sm font-semibold text-[#22244e] hover:bg-[#22244e]/5 transition-colors"
+              className="hidden sm:inline-flex items-center h-10 px-4 rounded-full border-2 border-[#22244e]/12 text-sm font-semibold text-[#22244e] hover:bg-[#22244e]/5 transition-colors"
             >
               {d.header.consultar}
             </a>

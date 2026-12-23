@@ -120,14 +120,14 @@ export default function SelectorMercado({ locale }: { locale: Locale }) {
           <Button
             variant="outline"
             aria-label={t.aria}
-            className="h-10 gap-1.5 rounded-lg border-[#e5e7eb] bg-transparent px-3 text-sm font-semibold text-[#22244e] hover:bg-[#22244e]/5 dark:border-[#e5e7eb] dark:bg-transparent dark:hover:bg-[#22244e]/5"
+            className="h-10 gap-1.5 rounded-full border-2 border-[#22244e]/12 bg-transparent px-3 text-sm font-semibold text-[#22244e] hover:bg-[#22244e]/5 dark:border-[#22244e]/12 dark:bg-transparent dark:hover:bg-[#22244e]/5"
           />
         }
       >
         {paisUso && <span aria-hidden>{actual.bandera}</span>}
         <span>{locale.toUpperCase()}</span>
         {paisUso && (
-          <span className="text-[#22244e]/50">· {simboloMoneda(monedaDeMercado(mercadoActual))}</span>
+          <span className="text-[#22244e]/75">· {simboloMoneda(monedaDeMercado(mercadoActual))}</span>
         )}
       </DialogTrigger>
 
@@ -138,13 +138,13 @@ export default function SelectorMercado({ locale }: { locale: Locale }) {
         </DialogHeader>
 
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-[11px] font-bold uppercase tracking-widest text-[#22244e]/40">{t.pais}</legend>
+          <legend className="mb-2 text-base font-semibold text-[#22244e]">{t.pais}</legend>
           {MERCADOS.map((m) => (
             <Opcion key={m.codigo} activa={mercado === m.codigo} onClick={() => setMercado(m.codigo)}>
               <span className="text-xl" aria-hidden>{m.bandera}</span>
               <span className="flex flex-col">
                 <span className="font-semibold">{m.nombre[locale]}</span>
-                <span className="text-xs font-normal text-[#22244e]/60">
+                <span className="text-sm font-normal text-[#22244e]/75">
                   {simboloMoneda(monedaDeMercado(m.codigo))} · {m.codigo === "PY" ? t.impreso : t.digital}
                 </span>
               </span>
@@ -153,7 +153,7 @@ export default function SelectorMercado({ locale }: { locale: Locale }) {
         </fieldset>
 
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-[11px] font-bold uppercase tracking-widest text-[#22244e]/40">{t.idioma}</legend>
+          <legend className="mb-2 text-base font-semibold text-[#22244e]">{t.idioma}</legend>
           <div className="grid grid-cols-3 gap-2">
             {LOCALES.map((l) => (
               <Opcion key={l} activa={idioma === l} onClick={() => setIdioma(l)}>
@@ -166,7 +166,7 @@ export default function SelectorMercado({ locale }: { locale: Locale }) {
         <Button
           type="button"
           onClick={guardar}
-          className="h-12 w-full rounded-xl border-0 bg-[#336aea] text-base font-bold text-white hover:bg-[#2856c7]"
+          className="h-14 w-full rounded-full border-0 bg-[#336aea] text-base font-semibold text-white hover:bg-[#2856c7]"
         >
           {t.guardar}
         </Button>

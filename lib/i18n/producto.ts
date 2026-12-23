@@ -10,7 +10,6 @@ type CopyProducto = Pick<Producto, "nombre" | "tagline" | "descripcion" | "paraQ
 
 export interface ProductoUI {
   volver: string;
-  incluidosMas: (n: number) => string;
   cta: string;
   ctaCorto: string;
   bajoCta: string;
@@ -23,7 +22,6 @@ export interface ProductoUI {
 const UI: Record<Variante, ProductoUI> = {
   "es-py": {
     volver: "← Todos los productos",
-    incluidosMas: (n) => `+ ${n} incluidos más`,
     cta: "Personalizar tablero",
     ctaCorto: "Personalizar",
     bajoCta: "Listo en 5 minutos · Te llega en 48 horas",
@@ -34,7 +32,6 @@ const UI: Record<Variante, ProductoUI> = {
   },
   "es-intl": {
     volver: "← Todos los productos",
-    incluidosMas: (n) => `+ ${n} incluidos más`,
     cta: "Personalizar tablero",
     ctaCorto: "Personalizar",
     bajoCta: "Listo en 5 minutos · Lo recibís por email al pagar",
@@ -45,7 +42,6 @@ const UI: Record<Variante, ProductoUI> = {
   },
   en: {
     volver: "← All products",
-    incluidosMas: (n) => `+ ${n} more included`,
     cta: "Personalize chart",
     ctaCorto: "Personalize",
     bajoCta: "Ready in 5 minutes · Delivered by email when you pay",
@@ -56,7 +52,6 @@ const UI: Record<Variante, ProductoUI> = {
   },
   pt: {
     volver: "← Todos os produtos",
-    incluidosMas: (n) => `+ ${n} itens inclusos`,
     cta: "Personalizar quadro",
     ctaCorto: "Personalizar",
     bajoCta: "Pronto em 5 minutos · Chega no seu e-mail ao pagar",
