@@ -424,22 +424,21 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
       ...leerAtribucion(),
       posthog_session_id: getPostHog()?.get_session_id() ?? null,
     };
-    let { data: pedidoData, error: dbError } = await supabase
+    // El id se genera acá y no se vuelve a leer: el sitio público puede crear
+    // pedidos, pero no consultarlos (ahí están los datos de los clientes).
+    const pedidoData = { id: crypto.randomUUID() as string };
+    let { error: dbError } = await supabase
       .from("pedidos")
-      .insert({ ...pedidoRow, atribucion })
-      .select("id")
-      .single();
+      .insert({ id: pedidoData.id, ...pedidoRow, atribucion });
     // PGRST204 = la columna no existe (migración pedidos_atribucion.sql sin
     // correr). Perder el origen es preferible a perder la venta.
     if (dbError?.code === "PGRST204") {
-      ({ data: pedidoData, error: dbError } = await supabase
+      ({ error: dbError } = await supabase
         .from("pedidos")
-        .insert(pedidoRow)
-        .select("id")
-        .single());
+        .insert({ id: pedidoData.id, ...pedidoRow }));
     }
 
-    if (dbError || !pedidoData) {
+    if (dbError) {
       setLoading(false);
       setError(t.errGuardar);
       return;
