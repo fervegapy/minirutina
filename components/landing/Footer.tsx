@@ -19,11 +19,17 @@ const IDIOMAS: { locale: Locale; label: string; href: string }[] = [
 export default async function Footer({
   d = getHomeDict("es-py"),
   locale,
+  pre = locale ? prefijo(locale) : "",
+  idiomas,
   children,
 }: {
   d?: HomeDict;
   // Solo las páginas traducidas lo pasan; sin él no se muestra el selector.
   locale?: Locale;
+  /** Prefijo de los links a productos ("/es", "/en"…). */
+  pre?: string;
+  /** A dónde lleva cada idioma. Sin esto, a la home. */
+  idiomas?: Record<Locale, string>;
   // Cierre de la página (la home): si viene, el footer es un bloque azul que lo
   // contiene arriba del panel claro.
   children?: React.ReactNode;
@@ -32,7 +38,6 @@ export default async function Footer({
   // WhatsApp lives here in the footer for the rest of the flow — the floating
   // button is only on the home so it doesn't block conversion CTAs.
   const waUrl = waMeUrl(process.env.NEXT_PUBLIC_WHATSAPP ?? null, d.waFab.mensaje);
-  const pre = locale ? prefijo(locale) : "";
   const LINK = "inline-flex items-center min-h-10 hover:underline underline-offset-4";
   return (
     <footer
@@ -61,6 +66,7 @@ export default async function Footer({
               <p className="font-semibold mb-1">{d.footer.ayuda}</p>
               <ul>
                 {waUrl && <li><a href={waUrl} target="_blank" rel="noopener noreferrer" className={LINK}>WhatsApp</a></li>}
+                <li><Link href={`${locale ? prefijo(locale) : ""}/blog`} className={LINK}>Blog</Link></li>
                 <li><Link href="/contacto" className={LINK}>{d.footer.contacto}</Link></li>
                 <li><Link href="/envios-y-devoluciones" className={LINK}>{d.footer.envios}</Link></li>
                 <li><Link href="/terminos" className={LINK}>{d.footer.terminos}</Link></li>
@@ -71,10 +77,12 @@ export default async function Footer({
 
           {locale && (
             <nav aria-label={d.footer.idioma} className="mt-8 flex flex-wrap gap-2">
+              {/* <a> y no <Link>: Link precarga la dirección y eso ya guardaba el idioma
+                  sin que nadie lo tocara; además, así la página nueva carga con su lang. */}
               {IDIOMAS.map((i) => (
-                <Link
+                <a
                   key={i.locale}
-                  href={i.href}
+                  href={idiomas ? `${idiomas[i.locale]}?idioma=${i.locale}` : i.href}
                   hrefLang={i.locale}
                   aria-current={i.locale === locale ? "true" : undefined}
                   className={cn(
@@ -83,7 +91,7 @@ export default async function Footer({
                   )}
                 >
                   {i.label}
-                </Link>
+                </a>
               ))}
             </nav>
           )}

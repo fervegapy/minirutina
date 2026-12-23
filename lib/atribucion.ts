@@ -57,8 +57,9 @@ export function canalDe(t: Toque | null | undefined): string {
   if (META_SOURCES.includes(src) || t.fbclid || /instagram|facebook|threads/.test(ref)) {
     return "Instagram/Facebook orgánico";
   }
+  // Antes que Google: Gemini llega como gemini.google.com.
+  if (/chatgpt|openai|perplexity|gemini|claude|copilot/.test(`${ref} ${src}`)) return "IA (ChatGPT, etc.)";
   if (/(^|\.)google\./.test(ref) || src === "google") return "Google orgánico";
-  if (/chatgpt|openai|perplexity|gemini|claude/.test(`${ref} ${src}`)) return "IA (ChatGPT, etc.)";
   if (/whatsapp|wa\.me/.test(`${ref} ${src}`)) return "WhatsApp";
   if (src) return src;
   if (ref) return ref;

@@ -3,7 +3,7 @@
 // muestra las pesadas). Next no combina openGraph entre layout y página, así
 // que cada página arma el bloque entero con estas funciones.
 import type { Metadata } from "next";
-import { localeDeVariante, type Variante } from "@/lib/i18n";
+import { localeDeVariante, type Locale, type Variante } from "@/lib/i18n";
 
 /** Dominio público: las imágenes tienen que ir con la dirección completa. */
 export const SITIO = "https://www.minirutina.com";
@@ -52,4 +52,10 @@ export function compartirInicio(v: Variante, imagen?: string | null) {
 
 export function compartirProducto(v: Variante, slug: string, nombre: string, tagline: string) {
   return armar(v, `${nombre} | Minirutina`, tagline, `/compartir/${slug}-${localeDeVariante(v)}.jpg`);
+}
+
+/** Sin `id`, la portada del blog. */
+export function compartirBlog(locale: Locale, titulo: string, texto: string, id?: string) {
+  const v = locale === "es" ? "es-py" : locale;
+  return armar(v, titulo, texto, id ? `/blog/${id}.jpg` : INICIO[v].imagen);
 }

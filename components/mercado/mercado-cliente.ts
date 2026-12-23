@@ -1,6 +1,7 @@
 // Piezas compartidas por el selector de país/idioma y el aviso de país: lo
 // que se lee de las cookies que pone el middleware y cómo se arma la URL para
 // cambiar de mercado. Solo cliente.
+import { rutaBlogEn } from "@/lib/blog/slugs";
 import { prefijo, type Locale } from "@/lib/i18n";
 import { formatPrecio, monedaFromCountryCode, type Moneda } from "@/lib/mercado";
 
@@ -35,9 +36,10 @@ export function simboloMoneda(m: Moneda): string {
   return formatPrecio(0, m).split(" ")[0]!;
 }
 
-/** Ruta actual sin el prefijo de idioma (/pt/checkout → /checkout). */
+/** Ruta actual sin el prefijo (/pt/checkout → /checkout, /es → /). A /es lleva
+ *  el middleware según el país. */
 export function rutaSinIdioma(pathname: string): string {
-  const m = pathname.match(/^\/(en|pt)(\/.*)?$/);
+  const m = pathname.match(/^\/(es|en|pt)(\/.*)?$/);
   return m ? m[2] || "/" : pathname;
 }
 
@@ -50,7 +52,8 @@ export function urlCambio(opts: {
   locale: Locale;
   mercado?: CodigoMercado;
 }): string {
-  const ruta = rutaSinIdioma(opts.pathname);
+  // Los artículos del blog tienen otra dirección en cada idioma.
+  const ruta = rutaBlogEn(opts.locale, rutaSinIdioma(opts.pathname));
   const base = `${prefijo(opts.locale)}${ruta === "/" ? "" : ruta}` || "/";
   const q = new URLSearchParams({ idioma: opts.locale });
   if (opts.mercado) q.set("pais", opts.mercado === "OTRO" ? "US" : opts.mercado);

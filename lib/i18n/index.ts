@@ -1,6 +1,8 @@
 // Idiomas del sitio público. El español vive en la raíz (/, /productos/…) y
 // los otros dos con prefijo (/en, /pt). Así el tráfico actual de Meta, que
-// entra a "/", no cambia de URL.
+// entra a "/", no cambia de URL. El español de afuera de Paraguay (solo
+// digital) tiene su propia dirección, /es: así cada URL muestra siempre lo
+// mismo y Google puede mostrar la que corresponde en cada país.
 //
 // Cómo se elige (middleware.ts):
 //   - /en/… o /pt/… → ese idioma, y queda guardado en la cookie.
@@ -70,6 +72,22 @@ export function varianteDe(locale: Locale, moneda: Moneda): Variante {
 
 export function localeDeVariante(v: Variante): Locale {
   return v === "en" ? "en" : v === "pt" ? "pt" : "es";
+}
+
+/** Dirección pública de la variante: "" para Paraguay, "/es", "/en", "/pt". */
+export function prefijoVariante(v: Variante): string {
+  return v === "es-py" ? "" : v === "es-intl" ? "/es" : `/${v}`;
+}
+
+/** Las versiones de una página para Google (hreflang). `ruta`: "" o "/productos/…". */
+export function hreflang(ruta: string): Record<string, string> {
+  return {
+    "es-PY": ruta || "/",
+    es: `/es${ruta}`,
+    en: `/en${ruta}`,
+    "pt-BR": `/pt${ruta}`,
+    "x-default": `/en${ruta}`,
+  };
 }
 
 /** La variante muestra el tablero impreso (papel, envío, 48 hs). */

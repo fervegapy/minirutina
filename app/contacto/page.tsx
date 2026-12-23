@@ -6,6 +6,7 @@ import { Mail } from "lucide-react";
 export const metadata: Metadata = {
   title:       "Contacto",
   description: "Contactanos por dudas sobre pedidos, productos o consultas comerciales.",
+  alternates:  { canonical: "/contacto" },
 };
 
 export default function ContactoPage() {

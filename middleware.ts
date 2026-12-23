@@ -6,7 +6,8 @@ import { createServerClient } from "@supabase/ssr";
 import { isAdminEmail } from "@/lib/admin-emails";
 import { CLAVE_COOKIE, huella } from "@/lib/clave";
 import { MONEDA_COOKIE, MONEDA_COOKIE_MAX_AGE, monedaFromCountryCode, type Moneda } from "@/lib/mercado";
-import { LOCALE_COOKIE, PAIS_COOKIE, PAIS_FORZADO_COOKIE, PAIS_IP_COOKIE, isLocale, varianteDe, type Locale } from "@/lib/i18n";
+import { rutaBlogEn } from "@/lib/blog/slugs";
+import { LOCALE_COOKIE, PAIS_COOKIE, PAIS_FORZADO_COOKIE, PAIS_IP_COOKIE, isLocale, prefijo, varianteDe, type Locale } from "@/lib/i18n";
 
 // País elegido a mano (selector del header, o ?pais=AR para probar): va en
 // PAIS_FORZADO_COOKIE, aparte, para que sin elección la moneda se recalcule
@@ -17,6 +18,12 @@ const COOKIE_OPTS = { maxAge: MONEDA_COOKIE_MAX_AGE, path: "/" };
 // WhatsApp, Telegram…) suelen entrar desde Estados Unidos: sin esto verían la
 // versión de afuera (solo digital) en links compartidos en Paraguay.
 const ROBOT_COMPARTIR = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|pinterest/i;
+
+// Los buscadores y asistentes de IA también entran desde Estados Unidos. En las
+// URLs de Paraguay ven lo mismo que una persona en Paraguay, sin que los
+// mandemos a /es; en /es, /en y /pt ven la versión de afuera, como cualquiera.
+const ROBOT_BUSCADOR =
+  /googlebot|google-inspectiontool|storebot-google|bingbot|duckduckbot|duckassistbot|applebot|yandexbot|gptbot|oai-searchbot|chatgpt-user|perplexity|claudebot|claude-user|claude-searchbot|mistralai-user|amazonbot|meta-external/i;
 
 // ─── Sitio público: idioma + moneda ──────────────────────────────────────────
 // No toca Supabase: en el embudo público solo resuelve idioma y moneda y
@@ -33,7 +40,8 @@ function publico(req: NextRequest): NextResponse {
   const paisParam = searchParams.get("pais")?.toUpperCase() ?? null;
   const paisForzado = paisParam === "AUTO" ? null : paisParam ?? req.cookies.get(PAIS_FORZADO_COOKIE)?.value ?? null;
   const paisIp = req.headers.get("x-vercel-ip-country")?.toUpperCase() ?? null;
-  const esRobot = ROBOT_COMPARTIR.test(req.headers.get("user-agent") ?? "");
+  const ua = req.headers.get("user-agent") ?? "";
+  const esRobot = ROBOT_COMPARTIR.test(ua) || (ROBOT_BUSCADOR.test(ua) && !/^\/(es|en|pt)(\/|$)/.test(pathname));
   const pais = paisForzado ?? (esRobot ? "PY" : paisIp);
   const moneda: Moneda = monedaFromCountryCode(pais);
 
@@ -46,7 +54,7 @@ function publico(req: NextRequest): NextResponse {
   const idiomaCookie = req.cookies.get(LOCALE_COOKIE)?.value;
   let locale: Locale;
   let resto = pathname; // ruta sin el prefijo de idioma
-  if (seg === "en" || seg === "pt") {
+  if (seg === "es" || seg === "en" || seg === "pt") {
     locale = seg;
     resto = pathname.slice(3) || "/";
   } else {
@@ -79,6 +87,17 @@ function publico(req: NextRequest): NextResponse {
     return r;
   };
 
+  // Blog: una sola dirección por idioma, sin versión por país. Si la persona
+  // eligió otro idioma, o el artículo se llama distinto en ese idioma, a la suya.
+  if (resto === "/blog" || resto.startsWith("/blog/")) {
+    const destino = `${prefijo(locale)}${rutaBlogEn(locale, resto)}`;
+    if (destino === pathname) return conCookies(NextResponse.next());
+    const url = req.nextUrl.clone();
+    url.pathname = destino;
+    url.searchParams.delete("idioma");
+    return conCookies(NextResponse.redirect(url));
+  }
+
   // Una URL en español con otro idioma elegido → a su prefijo. Solo en las
   // páginas traducidas: home, detalle de producto y el flujo de compra.
   const esTraducible = resto === "/" || resto.startsWith("/productos/");
@@ -93,16 +112,37 @@ function publico(req: NextRequest): NextResponse {
     return conCookies(NextResponse.redirect(url));
   }
 
+  // Español: la raíz es Paraguay (impreso) y /es, el resto (digital). Cada
+  // dirección muestra siempre lo mismo; a quien entra por la otra lo llevamos a
+  // la suya. A los buscadores en /es no: ahí tienen que poder leerla.
+  if (esTraducible && locale === "es") {
+    const enParaguay = moneda === "PYG";
+    const url = req.nextUrl.clone();
+    if (seg === "es" && enParaguay && !ROBOT_BUSCADOR.test(ua) && !ROBOT_COMPARTIR.test(ua)) {
+      url.pathname = resto;
+      return conCookies(NextResponse.redirect(url));
+    }
+    if (seg !== "es" && !enParaguay) {
+      url.pathname = resto === "/" ? "/es" : `/es${resto}`;
+      return conCookies(NextResponse.redirect(url));
+    }
+    if (seg === "es") {
+      url.pathname = `/v/es-intl${resto === "/" ? "" : resto}`;
+      return conCookies(NextResponse.rewrite(url));
+    }
+  }
+
   if (esTraducible) {
     const url = req.nextUrl.clone();
     url.pathname = `/v/${varianteDe(locale, moneda)}${resto === "/" ? "" : resto}`;
     return conCookies(NextResponse.rewrite(url));
   }
 
-  if (esFlujo) return conCookies(NextResponse.next());
+  // El flujo de compra en español no tiene /es.
+  if (esFlujo && seg !== "es") return conCookies(NextResponse.next());
 
   // Lo que no está traducido (/en/pagar/…, etc.) va a la versión en español.
-  if (seg === "en" || seg === "pt") {
+  if (seg === "es" || seg === "en" || seg === "pt") {
     const url = req.nextUrl.clone();
     url.pathname = resto;
     return conCookies(NextResponse.redirect(url));
@@ -131,8 +171,8 @@ async function candado(req: NextRequest): Promise<NextResponse | null> {
   return NextResponse.redirect(url);
 }
 
-// Las rutas que este middleware atendía antes de agregar la contraseña.
-const RUTAS = /^\/(admin|auth|en|pt|productos|personalizar|pagar)(\/|$)|^\/(checkout|confirmacion)?$/;
+// Las rutas del sitio público y del admin; el resto pasa de largo.
+const RUTAS = /^\/(admin|auth|es|en|pt|productos|personalizar|pagar|blog)(\/|$)|^\/(checkout|confirmacion)?$/;
 
 export async function middleware(req: NextRequest) {
   const bloqueo = await candado(req);

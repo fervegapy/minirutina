@@ -8,9 +8,8 @@
 //     El header lo repite recién cuando pasaron las tarjetas (AccionesHeader).
 //   - Formas planas y las ilustraciones de los tableros como stickers, sin
 //     sombras ni gradientes. Las imágenes están en public/home/.
-//   - El Tablero Semanal aparece solo en Paraguay (es-py): es impreso y en español.
 //
-// Se sirve en "/", "/en" y "/pt": el middleware reescribe a /v/<variante>
+// Se sirve en "/", "/es", "/en" y "/pt": el middleware reescribe a /v/<variante>
 // según idioma y mercado (ver lib/i18n). Los textos están en
 // lib/i18n/home.ts — cada variante es una página estática aparte.
 import Image from "next/image";
@@ -23,11 +22,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
+import { isVariante, localeDeVariante, prefijoVariante, hreflang, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
 import { SEMANA_VISIBLE } from "@/lib/productos";
 import { getHomeDict } from "@/lib/i18n/home";
 import { compartirInicio } from "@/lib/compartir";
 import { getSiteConfig } from "@/lib/site-config";
+import { datosInicio } from "@/lib/seo";
+import DatosEstructurados from "@/components/DatosEstructurados";
 import SiteHeader from "@/components/landing/SiteHeader";
 import Footer from "@/components/landing/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
@@ -56,8 +57,8 @@ export async function generateMetadata({ params: p }: { params: Promise<{ varian
     ...compartirInicio(params.variante, (await getSiteConfig()).og_image_url),
     // La URL pública de cada idioma, no la interna /v/….
     alternates: {
-      canonical: prefijo(localeDeVariante(params.variante)) || "/",
-      languages: { es: "/", en: "/en", "pt-BR": "/pt", "x-default": "/" },
+      canonical: prefijoVariante(params.variante) || "/",
+      languages: hreflang(""),
     },
   };
 }
@@ -98,7 +99,7 @@ export default async function Home({ params: p }: { params: Promise<{ variante: 
   if (!isVariante(params.variante)) notFound();
   const variante: Variante = params.variante;
   const locale = localeDeVariante(variante);
-  const pre = prefijo(locale);
+  const pre = prefijoVariante(variante);
   const d = getHomeDict(variante);
   const preguntas = [...d.obj.items, ...d.faq.items];
 
@@ -111,6 +112,7 @@ export default async function Home({ params: p }: { params: Promise<{ variante: 
           dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(HTML_LANG[locale])}` }}
         />
       )}
+      <DatosEstructurados datos={datosInicio(variante, d.metaDescription, preguntas)} />
       <SiteHeader ancho="6xl" d={d} homeHref={pre || "/"} locale={locale} conCta />
       <main>
         {/* ── Hero: la promesa y la familia ── */}
@@ -227,13 +229,15 @@ export default async function Home({ params: p }: { params: Promise<{ variante: 
         <section id="faq" className="bg-[#f5d78e] rounded-[2.25rem] md:rounded-[4rem] mx-3 md:mx-5 px-5 py-16 md:py-24">
           <div className="max-w-3xl mx-auto">
             <h2 className={cn(s.titular, "text-[2.6rem] md:text-6xl mb-8 md:mb-12")}>{d.obj.titulo} {d.obj.destacado}</h2>
+            {/* keepMounted: sin esto las respuestas cerradas no están en el HTML
+                y Google y los asistentes de IA leen solo las preguntas. */}
             <Accordion multiple={false} defaultValue={["p-0"]}>
               {preguntas.map((p, i) => (
                 <AccordionItem key={p.q} value={`p-${i}`} className="border-[#22244e]/20">
                   <AccordionTrigger className="py-5 text-lg md:text-xl font-semibold leading-snug hover:no-underline **:data-[slot=accordion-trigger-icon]:size-6 **:data-[slot=accordion-trigger-icon]:text-[#22244e]">
                     {p.q}
                   </AccordionTrigger>
-                  <AccordionContent className="pb-6 pr-8 text-base leading-relaxed">{p.a}</AccordionContent>
+                  <AccordionContent keepMounted className="pb-6 pr-8 text-base leading-relaxed">{p.a}</AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
@@ -242,7 +246,7 @@ export default async function Home({ params: p }: { params: Promise<{ variante: 
       </main>
 
       {/* El footer envuelve el cierre: un solo bloque azul con el panel claro adentro. */}
-      <Footer d={d} locale={locale}>
+      <Footer d={d} locale={locale} pre={pre}>
         <div className="max-w-3xl mx-auto text-center text-white pt-14 md:pt-20">
           <h2 className={cn(s.titular, "text-[2.6rem] md:text-7xl px-3")}>{d.cierre}</h2>
           <Link href="#productos" className={cn(BOTON, "mt-7 bg-[#faf6e7] text-[#22244e] hover:bg-white")}>{d.cta}</Link>

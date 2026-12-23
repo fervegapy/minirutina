@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import LegalLayout from "@/components/landing/LegalLayout";
 
 export const metadata: Metadata = {
   title:       "Envíos y Devoluciones",
   description: "Tiempos, costos, zonas de cobertura y política de devoluciones de Minirutina.",
+  alternates:  { canonical: "/envios-y-devoluciones" },
 };
 
 export default function EnviosPage() {
@@ -111,7 +113,7 @@ export default function EnviosPage() {
       <p>
         ¿Dudas sobre tu envío o un pedido en curso?
         Escribinos a <a href="mailto:soporte@minirutina.com"> soporte@minirutina.com </a>
-        o usá el <a href="/contacto">formulario de contacto</a>.
+        o usá el <Link href="/contacto">formulario de contacto</Link>.
       </p>
     </LegalLayout>
   );

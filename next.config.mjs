@@ -33,7 +33,11 @@ const nextConfig = {
   // navegador revalida cada archivo en cada visita y no guarda nada entre
   // sesiones. Estas reglas lo arreglan para los assets pesados.
   async headers() {
+    // El flujo de compra no va a Google: son formularios sin contenido propio.
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
     return [
+      { source: "/:flujo(personalizar|pagar|checkout|confirmacion|clave)/:path*", headers: noindex },
+      { source: "/:idioma(en|pt)/:flujo(personalizar|pagar|checkout|confirmacion)/:path*", headers: noindex },
       {
         // Que nadie meta el sitio (ni el admin) dentro de otra página, y que el
         // id de un pedido no viaje a otros sitios en el Referer.

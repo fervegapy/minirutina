@@ -12,12 +12,16 @@ import ProductGallery from "@/components/ProductGallery";
 import MetaViewContent from "@/components/meta/MetaViewContent";
 import PrecioProducto from "@/components/producto/PrecioProducto";
 import SemanaExplicacion from "@/components/producto/SemanaExplicacion";
-import { isVariante, localeDeVariante, prefijo, varianteImpresa, HTML_LANG, VARIANTES, type Locale, type Variante } from "@/lib/i18n";
+import { isVariante, localeDeVariante, prefijo, prefijoVariante, hreflang, varianteImpresa, HTML_LANG, VARIANTES, type Locale, type Variante } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
 import { compartirProducto } from "@/lib/compartir";
 import { getProducto, getProductoUI } from "@/lib/i18n/producto";
 import { formatPrecio, precioEn, type PreciosProducto } from "@/lib/mercado";
 import { leerTasas } from "@/lib/tasas";
+import { datosProducto, metaProducto } from "@/lib/seo";
+import DatosEstructurados from "@/components/DatosEstructurados";
+import Entrada from "@/components/blog/Entrada";
+import { articulosDe, UI as UI_BLOG } from "@/lib/blog";
 
 // Se sirve en /productos/<slug>, /en/productos/<slug> y /pt/productos/<slug>:
 // el middleware reescribe a /v/<variante>/productos/<slug> (ver lib/i18n).
@@ -39,17 +43,14 @@ export async function generateMetadata({ params: p }: { params: Promise<{ varian
   if (!isVariante(params.variante)) return {};
   const producto = getProducto(params.slug, params.variante);
   if (!producto) return {};
+  const seo = metaProducto(params.variante, params.slug);
   return {
-    title: producto.nombre,
-    description: producto.tagline,
+    title: seo?.titulo ?? producto.nombre,
+    description: seo?.descripcion ?? producto.tagline,
     ...compartirProducto(params.variante, params.slug, producto.nombre, producto.tagline),
     alternates: {
-      canonical: `${prefijo(localeDeVariante(params.variante))}/productos/${params.slug}`,
-      languages: {
-        es: `/productos/${params.slug}`,
-        en: `/en/productos/${params.slug}`,
-        "pt-BR": `/pt/productos/${params.slug}`,
-      },
+      canonical: `${prefijoVariante(params.variante)}/productos/${params.slug}`,
+      languages: hreflang(`/productos/${params.slug}`),
     },
   };
 }
@@ -107,6 +108,8 @@ export default async function ProductoPage({
     : null;
   const precio = precioFijo ?? <PrecioProducto precios={precios} tasas={tasas} />;
 
+  const articulos = articulosDe(locale, params.slug).slice(0, 2);
+  // El flujo de compra en español es uno solo, sin /es: la moneda la da la cookie.
   const hrefPersonalizar = `${prefijo(locale)}${producto.customizerHref}`;
 
   return (
@@ -116,7 +119,8 @@ export default async function ProductoPage({
           dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(HTML_LANG[locale])}` }}
         />
       )}
-      <SiteHeader ancho="5xl" d={d} homeHref={prefijo(locale) || "/"} locale={locale} />
+      <DatosEstructurados datos={datosProducto(variante, { slug: params.slug, nombre, descripcion: producto.descripcion }, precios, tasas)} />
+      <SiteHeader ancho="5xl" d={d} homeHref={prefijoVariante(variante) || "/"} locale={locale} />
       <MetaViewContent
         producto={params.slug}
         precio={usaCms && precioPy !== null ? precioPy : undefined}
@@ -126,7 +130,7 @@ export default async function ProductoPage({
             están siempre a la vista en la barra de abajo. */}
         <section className="max-w-5xl mx-auto px-5 md:px-6 pt-4 pb-10 md:py-14 grid gap-x-14 gap-y-6 md:grid-cols-2 md:grid-rows-[1fr_auto_1fr]">
           <div className="md:col-start-2 md:row-start-1 md:self-end">
-            <Link href={`${prefijo(locale)}/#productos`} className="inline-flex items-center h-10 text-base font-semibold hover:underline underline-offset-4">
+            <Link href={`${prefijoVariante(variante)}/#productos`} className="inline-flex items-center h-10 text-base font-semibold hover:underline underline-offset-4">
               {ui.volver}
             </Link>
             <h1 className={cn(s.titular, "mt-1 text-[2.5rem] md:text-6xl")}>{nombre}</h1>
@@ -168,9 +172,18 @@ export default async function ProductoPage({
             </ul>
           </div>
         </section>}
+
+        {articulos.length > 0 && (
+          <section className="max-w-5xl mx-auto px-3 md:px-6 pb-16 md:pb-24">
+            <h2 className={cn(TITULO, "px-3 md:px-0")}>{UI_BLOG[locale].delBlog}</h2>
+            <ul className={cn("mt-6 px-3 md:px-0 grid gap-10 sm:gap-8", articulos.length > 1 && "sm:grid-cols-2")}>
+              {articulos.map((a) => <li key={a.slug}><Entrada a={a} nivel="h3" destacada={articulos.length === 1} /></li>)}
+            </ul>
+          </section>
+        )}
       </main>
 
-      <Footer d={d} locale={locale} />
+      <Footer d={d} locale={locale} pre={prefijoVariante(variante)} />
 
       {/* Precio y botón siempre a la vista en el celular. Es sticky y va al
           final para no tapar el footer. */}

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import LegalLayout from "@/components/landing/LegalLayout";
 
 export const metadata: Metadata = {
   title:       "Términos y Condiciones",
   description: "Términos y condiciones de uso del servicio de Minirutina.",
+  alternates:  { canonical: "/terminos" },
 };
 
 export default function TerminosPage() {
@@ -75,7 +77,7 @@ export default function TerminosPage() {
         contadas a partir de la confirmación del pago. Los detalles
         completos de modalidades de entrega (pickup y delivery), zonas y
         costos están en nuestra
-        <a href="/envios-y-devoluciones"> Política de Envíos y Devoluciones</a>.
+        <Link href="/envios-y-devoluciones"> Política de Envíos y Devoluciones</Link>.
       </p>
 
       <h2>6. Devoluciones y reimpresiones</h2>
@@ -87,7 +89,7 @@ export default function TerminosPage() {
         respecto a lo confirmado, daño durante el envío), reimprimimos el
         producto sin costo dentro de los <strong>7 días</strong> siguientes
         a la entrega. Ver detalles en la
-        <a href="/envios-y-devoluciones"> Política de Envíos y Devoluciones</a>.
+        <Link href="/envios-y-devoluciones"> Política de Envíos y Devoluciones</Link>.
       </p>
 
       <h2>7. Propiedad intelectual</h2>
@@ -143,7 +145,7 @@ export default function TerminosPage() {
       <p>
         Para cualquier consulta sobre estos Términos, escribinos a
         <a href="mailto:soporte@minirutina.com"> soporte@minirutina.com </a>
-        o usá el <a href="/contacto">formulario de contacto</a>.
+        o usá el <Link href="/contacto">formulario de contacto</Link>.
       </p>
     </LegalLayout>
   );

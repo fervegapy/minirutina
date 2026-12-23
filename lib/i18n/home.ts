@@ -158,7 +158,7 @@ const esPy: HomeDict = {
       },
       {
         q: "¿Puedo elegir imprimir yo mismo?",
-        a: "Sí. Si preferís la versión digital, te enviamos un archivo PNG de alta resolución para que lo imprimás en cualquier imprenta o en casa. Es una opción más económica pero la impresión depende de vos.",
+        a: "Sí. Si preferís la versión digital, te enviamos un archivo PDF de alta resolución para que lo imprimas en cualquier imprenta o en casa. Es una opción más económica pero la impresión depende de vos.",
       },
       {
         q: "¿Cómo pago?",
@@ -191,6 +191,7 @@ const esPy: HomeDict = {
 // ─── Español · fuera de Paraguay (solo digital) ──────────────────────────────
 const esIntl: HomeDict = {
   ...esPy,
+  metaTitle: "Tableros de rutina para niños, para imprimir | Minirutina",
   metaDescription:
     "Tableros visuales personalizados con el nombre y las actividades de tu hijo. Los recibís en PDF por email, listos para imprimir.",
   badge: "100% personalizables · Lo recibís en minutos",

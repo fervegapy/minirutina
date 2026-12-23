@@ -16,7 +16,7 @@ const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
 // Meta. Se carga al entrar al embudo (customizer, checkout, producto), que es
 // donde interesa ver dónde abandona la gente.
 // Contrapartida: los visitantes que solo ven la home no aparecen en PostHog.
-const SIN_POSTHOG = ["/"];
+const SIN_POSTHOG = ["/", "/es"];
 
 /**
  * Initializes PostHog once on the client and tracks pageviews on every
