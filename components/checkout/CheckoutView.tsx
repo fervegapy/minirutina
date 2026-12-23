@@ -960,7 +960,8 @@ function CartItemRow({
           </span>
         ) : (
           <div className="inline-flex rounded-full bg-[#22244e]/8 p-1">
-            {([["fisico", t.impreso], ["digital", t.digital]] as const).map(([id, rotulo]) => (
+            {/* El Tablero Semanal se vende solo impreso. */}
+            {([["fisico", t.impreso], ["digital", t.digital]] as const).filter(([id]) => id === "fisico" || item.producto !== "semana").map(([id, rotulo]) => (
               <Button
                 key={id}
                 type="button"
