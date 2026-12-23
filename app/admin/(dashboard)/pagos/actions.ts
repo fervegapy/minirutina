@@ -6,7 +6,7 @@ import { isAdminEmail } from "@/lib/admin-emails";
 import type { Ambiente, CheckoutMode } from "@/lib/dlocal-config";
 
 async function asegurarAdmin() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !isAdminEmail(user.email)) throw new Error("No autorizado.");
   return { supabase, email: user.email ?? null };

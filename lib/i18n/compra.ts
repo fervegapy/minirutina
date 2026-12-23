@@ -244,7 +244,7 @@ export interface CheckoutDict {
   errDepto:          string;
   errCalle:          string;
   errGuardar:        string;
-  errItems:          string;
+  errPrecio:         string;
   errPago:           string;
   errIniciarPago:    string;
   errPagoReintentar: string;
@@ -307,8 +307,6 @@ export interface CheckoutDict {
   digitalPdf:        string;
   impreso:           string;
   digital:           string;
-  descripcionPago:   (producto: string, nino: string) => string;
-  descripcionVarios: (n: number, ninos: string) => string;
 }
 
 const CHECKOUT: Record<Locale, CheckoutDict> = {
@@ -323,8 +321,8 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     errFactura: "Completá RUC y Razón Social para la factura.",
     errDepto: "Seleccioná departamento y ciudad.",
     errCalle: "Completá calle y número.",
+    errPrecio: "Los precios se actualizaron. Revisá el total y confirmá de nuevo.",
     errGuardar: "Hubo un error al guardar tu pedido. Intentá de nuevo.",
-    errItems: "Hubo un error al guardar los items del pedido.",
     errPago: "No se pudo procesar el pago.",
     errIniciarPago: "No se pudo iniciar el pago.",
     errPagoReintentar: "No se pudo procesar el pago. Intentá de nuevo.",
@@ -387,8 +385,6 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     digitalPdf: "Digital (PDF)",
     impreso: "Impreso",
     digital: "Digital",
-    descripcionPago: (p, n) => `${p} — ${n}`,
-    descripcionVarios: (n, ninos) => `${n} tableros (${ninos})`,
   },
   en: {
     cargandoMapa: "Loading map…",
@@ -401,8 +397,8 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     errFactura: "Fill in RUC and company name for the invoice.",
     errDepto: "Select department and city.",
     errCalle: "Fill in street and number.",
+    errPrecio: "Prices were updated. Please check the total and confirm again.",
     errGuardar: "Something went wrong saving your order. Please try again.",
-    errItems: "Something went wrong saving the items of your order.",
     errPago: "We couldn't process the payment.",
     errIniciarPago: "We couldn't start the payment.",
     errPagoReintentar: "We couldn't process the payment. Please try again.",
@@ -465,8 +461,6 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     digitalPdf: "Digital (PDF)",
     impreso: "Printed",
     digital: "Digital",
-    descripcionPago: (p, n) => `${p} — ${n}`,
-    descripcionVarios: (n, ninos) => `${n} charts (${ninos})`,
   },
   pt: {
     cargandoMapa: "Carregando o mapa…",
@@ -479,8 +473,8 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     errFactura: "Preencha RUC e razão social para a nota fiscal.",
     errDepto: "Selecione departamento e cidade.",
     errCalle: "Preencha rua e número.",
+    errPrecio: "Os preços foram atualizados. Confira o total e confirme de novo.",
     errGuardar: "Houve um erro ao salvar seu pedido. Tente de novo.",
-    errItems: "Houve um erro ao salvar os itens do pedido.",
     errPago: "Não foi possível processar o pagamento.",
     errIniciarPago: "Não foi possível iniciar o pagamento.",
     errPagoReintentar: "Não foi possível processar o pagamento. Tente de novo.",
@@ -543,8 +537,6 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     digitalPdf: "Digital (PDF)",
     impreso: "Impresso",
     digital: "Digital",
-    descripcionPago: (p, n) => `${p} — ${n}`,
-    descripcionVarios: (n, ninos) => `${n} quadros (${ninos})`,
   },
 };
 

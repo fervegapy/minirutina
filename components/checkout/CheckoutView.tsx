@@ -181,16 +181,13 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
     leerTasas(supabase).then((t) => { setTasas(t); setTasasListas(true); });
   }, [soloDigital]);
 
+  const guardarPrecios = (filas: PrecioRow[]) => setPricesMap(Object.fromEntries(filas.map((r) => [r.producto, r])));
   useEffect(() => {
     supabase
       .from("precios")
       .select("*") // incluye ARS/BRL/USD si ya se corrió supabase/i18n_monedas.sql
       .then(({ data }) => {
-        if (data) {
-          const map: Record<string, PrecioRow> = {};
-          for (const row of data as PrecioRow[]) map[row.producto] = row;
-          setPricesMap(map);
-        }
+        if (data) guardarPrecios(data as PrecioRow[]);
         setLoadingPrecios(false);
       });
   }, []);
@@ -309,6 +306,25 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
     }
   };
 
+  // El descuento se calculó para un subtotal: si cambia el carrito, se vuelve a
+  // pedir. Si no, el total en pantalla no sería el que se cobra.
+  const cuponCodigo = cuponAplicado?.codigo;
+  useEffect(() => {
+    if (!cuponCodigo || subtotal <= 0) return;
+    let vigente = true;
+    fetch("/api/cupon/validar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo: cuponCodigo, montoBase: subtotal }),
+    }).then((r) => r.json()).then((j) => {
+      if (!vigente) return;
+      if (j.ok) setCuponAplicado((c) => (c && c.codigo === cuponCodigo && c.descuento !== j.descuento ? { ...c, descuento: j.descuento } : c));
+      else { setCuponAplicado(null); setCuponError(errSrv(j.error, t.cuponInvalido)); }
+    }).catch(() => {});
+    return () => { vigente = false; };
+    // Al aplicarlo ya viene calculado: solo importa cuando cambia el subtotal.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal]);
+
   const quitarCupon = () => {
     setCuponAplicado(null);
     setCuponInput("");
@@ -366,106 +382,56 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
     setError("");
 
     const nombreCompleto = `${nombre.trim()} ${apellido.trim()}`;
-    const contacto = [
-      `Nombre: ${nombreCompleto}`,
-      email.trim() && `Email: ${email.trim()}`,
-      whatsapp.trim() && `WhatsApp: ${whatsapp.trim()}`,
-    ].filter(Boolean).join(" | ");
-
-    let direccion: string | null = null;
-    if (anyFisico) {
-      if (modalidad === "pickup") {
-        direccion = "Pickup — Asunción";
-      } else {
-        const { departamento, ciudad, barrio } = location;
-        const partes = [
-          `Delivery — ${departamento}, ${ciudad}${barrio ? `, ${barrio}` : ""}`,
-          `Calle: ${calle.trim()} ${numero.trim()}`,
-          referencia.trim() && `Referencia: ${referencia.trim()}`,
-          // Precise pin from the map — a Google Maps link the courier can open.
-          coords && `Ubicación: https://www.google.com/maps?q=${coords.lat},${coords.lng}`,
-        ].filter(Boolean);
-        direccion = partes.join(" · ");
-      }
-    }
-
-    const esDelivery = anyFisico && modalidad === "delivery";
-
-    // 1. Insert the order (pedido) — legacy columns get the FIRST item's
-    //    values so admin / PDF code that still reads pedido.producto keeps
-    //    working as a fallback.
-    // Un idioma por pedido: el de esta página. Va dentro de personalizacion
-    // (jsonb, sin migración) y de ahí lo leen el PDF y el email.
-    const conIdioma = (p: unknown) => ({ ...(p as Record<string, unknown> | null), idioma });
     const first = itemsConPrecio[0]!;
-    const pedidoRow: Record<string, unknown> = {
-      producto:        first.producto,
-      nombre_nino:     first.nombre_nino,
-      color_acento:    first.color_acento,
-      personalizacion: conIdioma(first.personalizacion),
-      tipo_entrega:    first.formato,
-      contacto,
-      direccion,
-      estado:          "pendiente",
-      costo_envio:      esDelivery ? precioEnvio : 0,
-      envio_zona:       esDelivery ? (zonaActual?.nombre ?? null) : null,
-      envio_calle:      esDelivery ? calle.trim() : null,
-      envio_numero:     esDelivery ? numero.trim() : null,
-      envio_referencia: esDelivery ? (referencia.trim() || null) : null,
-      ruc:              necesitaFactura ? ruc.trim() : null,
-      razon_social:     necesitaFactura ? razonSocial.trim() : null,
-      // Solo para pedidos de afuera: así un pedido en Gs. no depende de que
-      // se haya corrido supabase/i18n_monedas.sql.
-      ...(soloDigital ? { moneda_pedido: moneda } : {}),
-    };
-    // De dónde vino la persona (ver lib/atribucion.ts). El webhook la lee de
-    // acá para adjuntarla a la venta en PostHog.
-    const atribucion = {
-      ...leerAtribucion(),
-      posthog_session_id: getPostHog()?.get_session_id() ?? null,
-    };
-    // El id se genera acá y no se vuelve a leer: el sitio público puede crear
-    // pedidos, pero no consultarlos (ahí están los datos de los clientes).
-    const pedidoData = { id: crypto.randomUUID() as string };
-    let { error: dbError } = await supabase
-      .from("pedidos")
-      .insert({ id: pedidoData.id, ...pedidoRow, atribucion });
-    // PGRST204 = la columna no existe (migración pedidos_atribucion.sql sin
-    // correr). Perder el origen es preferible a perder la venta.
-    if (dbError?.code === "PGRST204") {
-      ({ error: dbError } = await supabase
-        .from("pedidos")
-        .insert({ id: pedidoData.id, ...pedidoRow }));
-    }
 
-    if (dbError) {
+    // El servidor crea el pedido y calcula todos los montos: de acá salen solo
+    // los tableros, los datos y el total que la persona está viendo. Si no
+    // coinciden, no se crea ni se cobra nada.
+    let pedidoId: string;
+    try {
+      const res = await fetch("/api/checkout/pedido", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({
+          items: itemsConPrecio.map((it) => ({
+            producto: it.producto, nombre_nino: it.nombre_nino, color_acento: it.color_acento,
+            personalizacion: it.personalizacion, formato: it.formato,
+          })),
+          moneda, idioma,
+          nombre: nombreCompleto, email: email.trim(), whatsapp: whatsapp.trim(),
+          modalidad: anyFisico ? modalidad : null,
+          envio: anyFisico && modalidad === "delivery"
+            ? { ...location, calle, numero, referencia, lat: coords?.lat, lng: coords?.lng }
+            : null,
+          factura: necesitaFactura ? { ruc, razonSocial } : null,
+          cuponCodigo: cuponAplicado?.codigo ?? null,
+          totalVisto: total,
+          // De dónde vino la persona (ver lib/atribucion.ts).
+          atribucion: { ...leerAtribucion(), posthog_session_id: getPostHog()?.get_session_id() ?? null },
+        }),
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (json.codigo === "precio") {
+          guardarPrecios(json.precios);
+          if (json.zonas) setZonas(json.zonas);
+          if (soloDigital) setTasas(json.tasas);
+        }
+        if (json.codigo === "cupon") setCuponAplicado(null);
+        setLoading(false);
+        setError(json.codigo === "precio" ? t.errPrecio : json.codigo === "cupon" ? errSrv(json.error, t.cuponInvalido) : errSrv(json.error, t.errGuardar));
+        return;
+      }
+      pedidoId = json.pedidoId;
+    } catch {
       setLoading(false);
       setError(t.errGuardar);
       return;
     }
 
-    // 2. Insert all items.
-    const itemsPayload = itemsConPrecio.map((it, idx) => ({
-      pedido_id:       pedidoData.id,
-      producto:        it.producto,
-      nombre_nino:     it.nombre_nino,
-      color_acento:    it.color_acento,
-      personalizacion: conIdioma(it.personalizacion),
-      tipo_entrega:    soloDigital ? "digital" : it.formato,
-      precio_pyg:      soloDigital ? 0 : it.precio,
-      ...(soloDigital ? { precio_moneda: it.precio } : {}),
-      orden:           idx,
-    }));
-    const { error: itemsErr } = await supabase.from("pedido_items").insert(itemsPayload);
-    if (itemsErr) {
-      setLoading(false);
-      setError(t.errItems);
-      return;
-    }
-
     track({
       evento:   "pedido_created",
-      pedidoId: pedidoData.id,
+      pedidoId,
       data: {
         items_count:     items.length,
         total_pyg:       total,
@@ -484,14 +450,9 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
 
     track({
       evento:   "pago_iniciado",
-      pedidoId: pedidoData.id,
+      pedidoId,
       data:     { modo: checkoutMode, total_pyg: total, items_count: items.length },
     });
-
-    // Description for dLocal — single item: "Tablero X — Mati"; multi: "N tableros"
-    const descripcion = items.length === 1
-      ? t.descripcionPago(nombreProducto(first.producto, idioma), first.nombre_nino)
-      : t.descripcionVarios(items.length, itemsConPrecio.map((it) => it.nombre_nino).join(", "));
 
     try {
       if (checkoutMode === "embedded" && !soloDigital) {
@@ -499,25 +460,12 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
         const res = await fetch("/api/checkout/pay-with-token", {
           method:  "POST",
           headers: { "Content-Type": "application/json" },
-          body:    JSON.stringify({
-            pedidoId:    pedidoData.id,
-            token,
-            productoPyg: subtotal,
-            envioPyg:    precioEnvio,
-            cuponCodigo: cuponAplicado?.codigo ?? null,
-            email:       email.trim() || null,
-            nombre:      nombreCompleto,
-            nombreNino:  first.nombre_nino,
-            producto:    first.producto,
-            tipoEntrega: first.formato,
-            modalidad:   anyFisico ? modalidad : undefined,
-            descripcion,
-          }),
+          body:    JSON.stringify({ pedidoId, token, totalVisto: total }),
         });
         const json = await res.json();
         if (json.ok && json.status === "PAID") {
           clear();
-          const p = new URLSearchParams({ nombre_nino: first.nombre_nino, pedido_id: pedidoData.id, pagado: "1" });
+          const p = new URLSearchParams({ pedido_id: pedidoId, pagado: "1" });
           router.push(`${pre}/confirmacion?${p.toString()}`);
           return;
         }
@@ -532,24 +480,7 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
       const res = await fetch("/api/checkout/create-session", {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({
-          pedidoId:    pedidoData.id,
-          // Fuera de Paraguay el servidor recalcula el monto desde la base;
-          // productoPyg se ignora.
-          moneda,
-          // Para volver a /en|/pt/confirmacion y escribir el email en ese idioma.
-          idioma,
-          productoPyg: subtotal,
-          envioPyg:    precioEnvio,
-          cuponCodigo: cuponAplicado?.codigo ?? null,
-          email:       email.trim() || null,
-          nombreComprador: nombreCompleto,
-          nombreNino:  first.nombre_nino,
-          producto:    first.producto,
-          tipoEntrega: first.formato,
-          modalidad:   anyFisico ? modalidad : undefined,
-          descripcion,
-        }),
+        body:    JSON.stringify({ pedidoId, totalVisto: total }),
       });
       const json = await res.json();
       if (json.ok && json.url) {
@@ -564,7 +495,7 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
       setRedirecting(false);
       track({
         evento:   "pago_fallido_cliente",
-        pedidoId: pedidoData.id,
+        pedidoId,
         data:     { modo: checkoutMode, error: msg },
       });
     } finally {

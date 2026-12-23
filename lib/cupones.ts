@@ -30,8 +30,9 @@ export async function fetchCupon(codigo: string): Promise<Cupon | null> {
   const { data, error } = await supabaseAdmin
     .from("cupones")
     .select("*")
-    .ilike("codigo", norm)
-    .limit(1)
+    // Exacto: con ilike, "%" encontraba cualquier cupón. El admin los guarda
+    // siempre en mayúsculas (app/admin/(dashboard)/cupones/actions.ts).
+    .eq("codigo", norm)
     .maybeSingle();
   if (error || !data) return null;
   return data as Cupon;

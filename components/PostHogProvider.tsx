@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { PostHog } from "posthog-js";
 import { setPostHog } from "@/lib/posthog-client";
 
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const KEY  = process.env.NEXT_PUBLIC_POSTHOG_KEY  ?? "";
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com";
 
@@ -59,6 +60,14 @@ export default function PostHogProvider({ children }: { children: React.ReactNod
           // No usamos encuestas de PostHog: sin esto igual baja y parsea
           // surveys.js (34 KB) en cada visita.
           disable_surveys: true,
+          // El id de un pedido abre su pantalla de pago: no sale en las URLs.
+          before_send: (ev) => {
+            for (const k in ev?.properties) {
+              const v = ev.properties[k];
+              if (/url|pathname|referrer/i.test(k) && typeof v === "string") ev.properties[k] = v.replace(UUID, "[pedido]");
+            }
+            return ev;
+          },
           // Performance: only load session replay when explicitly enabled.
           disable_session_recording: false,
           session_recording: {

@@ -3,12 +3,12 @@ import type { Locale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-export default function Page({
+export default async function Page({
   params,
   searchParams,
 }: {
-  params: { locale: Locale };
-  searchParams: { pedido_id?: string; pagado?: string };
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ pedido_id?: string; pagado?: string }>;
 }) {
-  return <ConfirmacionPage searchParams={searchParams} idioma={params.locale} />;
+  return <ConfirmacionPage searchParams={searchParams} idioma={(await params).locale} />;
 }

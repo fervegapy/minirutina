@@ -34,7 +34,8 @@ export function generateStaticParams() {
   );
 }
 
-export function generateMetadata({ params }: { params: { variante: string; slug: string } }): Metadata {
+export async function generateMetadata({ params: p }: { params: Promise<{ variante: string; slug: string }> }): Promise<Metadata> {
+  const params = await p;
   if (!isVariante(params.variante)) return {};
   const producto = getProducto(params.slug, params.variante);
   if (!producto) return {};
@@ -54,10 +55,11 @@ export function generateMetadata({ params }: { params: { variante: string; slug:
 }
 
 export default async function ProductoPage({
-  params,
+  params: p,
 }: {
-  params: { variante: string; slug: string };
+  params: Promise<{ variante: string; slug: string }>;
 }) {
+  const params = await p;
   if (!isVariante(params.variante)) notFound();
   const variante: Variante = params.variante;
   if (params.slug === "semana" && !(SEMANA_VISIBLE && variante === "es-py")) notFound();

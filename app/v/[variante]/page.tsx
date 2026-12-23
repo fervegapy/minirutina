@@ -46,7 +46,8 @@ export function generateStaticParams() {
   return VARIANTES.map((variante) => ({ variante }));
 }
 
-export async function generateMetadata({ params }: { params: { variante: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: p }: { params: Promise<{ variante: string }> }): Promise<Metadata> {
+  const params = await p;
   if (!isVariante(params.variante)) return {};
   const d = getHomeDict(params.variante);
   return {
@@ -92,7 +93,8 @@ const FORMAS_PASOS = [
   "bg-[#336aea] text-white rounded-[50%] rotate-12",
 ];
 
-export default function Home({ params }: { params: { variante: string } }) {
+export default async function Home({ params: p }: { params: Promise<{ variante: string }> }) {
+  const params = await p;
   if (!isVariante(params.variante)) notFound();
   const variante: Variante = params.variante;
   const locale = localeDeVariante(variante);

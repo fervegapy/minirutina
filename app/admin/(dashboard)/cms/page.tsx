@@ -12,7 +12,7 @@ import CmsView, {
 export const dynamic = "force-dynamic";
 
 export default async function CmsPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   const [preciosRes, configRes, faqsRes, testimoniosRes] = await Promise.all([
     supabase.from("precios").select("*"),

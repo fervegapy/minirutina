@@ -3,7 +3,9 @@
 // file is generated when the customer clicks, so nothing heavy runs during
 // the checkout request itself.
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { limitar } from "@/lib/limites";
+import { itemDescargable } from "@/lib/pedido-servidor";
+import { UUID_RE } from "@/lib/validar-pedido";
 import { generateDigitalBuffer, type PdfData } from "@/lib/pdf/render";
 import type { Genero } from "@/lib/iconAssets";
 import type { FichaSemana,
@@ -26,16 +28,15 @@ function slug(s: string): string {
 }
 
 export async function GET(
-  _req: NextRequest,
-  { params }: { params: { itemId: string } },
+  req: NextRequest,
+  { params }: { params: Promise<{ itemId: string }> },
 ) {
-  const { data: item, error } = await supabaseAdmin
-    .from("pedido_items")
-    .select("producto, nombre_nino, color_acento, personalizacion")
-    .eq("id", params.itemId)
-    .maybeSingle();
-
-  if (error || !item) {
+  const freno = await limitar(req, "descarga", 30);
+  if (freno) return freno;
+  const { itemId } = await params;
+  // Sin pago no hay archivo. Misma respuesta que si no existiera.
+  const item = UUID_RE.test(itemId) ? await itemDescargable(itemId) : null;
+  if (!item) {
     return NextResponse.json({ error: "Tablero no encontrado" }, { status: 404 });
   }
 

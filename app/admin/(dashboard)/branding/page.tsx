@@ -4,7 +4,7 @@ import BrandingView, { type SiteConfigRow } from "@/components/admin/BrandingVie
 export const dynamic = "force-dynamic";
 
 export default async function BrandingPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("site_config")
     .select(

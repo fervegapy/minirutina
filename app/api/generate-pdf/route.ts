@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Genero } from "@/lib/iconAssets";
-import { generateBuffer, type PdfMode } from "@/lib/pdf/render";
+import { generateBuffer, type PdfData, type PdfMode } from "@/lib/pdf/render";
+import { esAdmin } from "@/lib/admin-sesion";
+import { isLocale } from "@/lib/i18n";
+import { limitar } from "@/lib/limites";
+import { limpiarTablero } from "@/lib/validar-pedido";
 import type { FichaSemana,
   PersonalizacionRutinas,
   PersonalizacionRecompensas,
@@ -27,23 +31,29 @@ const TEST_PEDIDO = {
 // ─── Route handler ───────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
+  const crudo = await req.text();
+  if (crudo.length > 50_000) return NextResponse.json({ error: "Demasiado grande" }, { status: 413 });
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(crudo) as Record<string, unknown>; } catch { body = {}; }
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Datos inválidos" }, { status: 400 });
 
   // Preview mode: inline data, watermarked, served inline (not as a download)
   if (body.preview) {
-    const producto = body.producto ?? "rutinas";
+    const freno = await limitar(req, "previa", 80);
+    if (freno) return freno;
+    // Los mismos controles que al comprar: lo que no se puede vender, no se dibuja.
+    const t = limpiarTablero({
+      producto: body.producto ?? "rutinas", nombre_nino: body.nombreNino, color_acento: body.colorAcento,
+      personalizacion: body,
+    });
+    if (!t) return NextResponse.json({ error: "Tablero incompleto" }, { status: 400 });
     const buffer = await generateBuffer(
-      producto,
+      t.producto,
       {
-        nombreNino:  body.nombreNino,
-        colorAcento: body.colorAcento,
-        manana:      body.manana,
-        noche:       body.noche,
-        genero:      body.genero,
-        cantidad:    body.cantidad,
-        idioma:      body.idioma,
-        personaje:   body.personaje,
-        fichas:      body.fichas,
+        ...(t.personalizacion as Omit<PdfData, "nombreNino" | "colorAcento">),
+        nombreNino:  t.nombre_nino,
+        colorAcento: t.color_acento,
+        idioma:      isLocale(body.idioma) ? body.idioma : "es",
         armado:      true, // Semanal: la vista previa muestra un ejemplo con las fichas puestas
       },
       true,
@@ -56,6 +66,10 @@ export async function POST(req: NextRequest) {
       },
     });
   }
+
+  // De acá para abajo es el archivo final sin marca de agua: solo el equipo.
+  // Los clientes lo reciben por email o en /api/pdf/[itemId] si está pagado.
+  if (!(await esAdmin())) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 
   // Pedido mode: fetch from DB (or use test hardcode).
   // Accepts either:

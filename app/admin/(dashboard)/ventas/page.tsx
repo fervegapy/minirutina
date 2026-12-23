@@ -9,7 +9,7 @@ import VentasView from "@/components/admin/VentasView";
 export const dynamic = "force-dynamic";
 
 export default async function VentasPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   const [pedidosRes, preciosRes] = await Promise.all([
     supabase

@@ -5,7 +5,7 @@ import type { Pieza } from "@/lib/contenido";
 export const dynamic = "force-dynamic";
 
 export default async function KanbanPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("contenido_kanban")
     .select("*")

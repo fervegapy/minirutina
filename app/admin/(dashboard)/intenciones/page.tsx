@@ -20,12 +20,13 @@ export interface EventoRow {
 }
 
 export default async function IntencionesPage({
-  searchParams,
+  searchParams: sp,
 }: {
-  searchParams: { range?: string };
+  searchParams: Promise<{ range?: string }>;
 }) {
+  const searchParams = await sp;
   const range = (searchParams.range ?? "30d") as "7d" | "30d" | "all";
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
 
   // Time window
   let query = supabase

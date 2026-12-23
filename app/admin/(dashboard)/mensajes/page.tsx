@@ -4,7 +4,7 @@ import MensajesView, { type Mensaje } from "@/components/admin/MensajesView";
 export const dynamic = "force-dynamic";
 
 export default async function MensajesPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("mensajes")
     .select("*")

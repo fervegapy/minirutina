@@ -1,5 +1,5 @@
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "./shadcn.css"; /* copia de shadcn/tailwind.css: evita instalar el CLI entero */
 @import "tailwindcss";
 
 @theme inline {

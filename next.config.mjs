@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+
   // pdfjs-dist v5 ships ESM (.mjs) and uses browser globals at module-eval time.
   // Without transpiling, Next.js' webpack hits "Object.defineProperty called on
   // non-object" inside pdf.mjs in dev. Transpiling these packages forces Next
@@ -32,6 +34,18 @@ const nextConfig = {
   // sesiones. Estas reglas lo arreglan para los assets pesados.
   async headers() {
     return [
+      {
+        // Que nadie meta el sitio (ni el admin) dentro de otra página, y que el
+        // id de un pedido no viaje a otros sitios en el Referer.
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+        ],
+      },
       {
         // La versión está en la ruta, así que el contenido de esta URL nunca
         // cambia y se puede cachear para siempre. Un re-encode va a /hero/v4/.
