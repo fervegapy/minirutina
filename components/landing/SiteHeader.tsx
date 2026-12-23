@@ -1,18 +1,15 @@
 // Header del sitio público: home y detalle de producto.
 //
-// A propósito no tiene nav ni CTA. En la home, tres links de sección competían
-// con las tarjetas de producto, que son lo único que queremos que se toque. En
-// el detalle era peor: usaba el header de la home, así que ofrecía un
-// "Personalizar tablero" que duplicaba el CTA propio de la página y links a
-// #como-funciona y #faq, anclas que en /productos/* no existen y no llevaban a
-// ninguna parte.
+// A propósito no tiene nav: en la home, tres links de sección competían con
+// las tarjetas de producto, que son lo único que queremos que se toque.
 //
-// Queda lo que sirve en las dos páginas: volver al inicio, el carrito (que
-// puede tener items de otro chico) y WhatsApp.
+// La acción de la derecha depende del carrito (ver AccionesHeader): con
+// tableros cargados es el carrito; sin nada, en la home, "Personalizar
+// tablero". El detalle de producto tiene su propio CTA y no lo repite.
+// Contactarnos no va acá: está en el botón flotante de WhatsApp y en el footer.
 import Link from "next/link";
 import Logo from "@/components/landing/Logo";
-import { waMeUrl } from "@/lib/contacto";
-import CartBadge from "@/components/landing/CartBadge";
+import AccionesHeader from "@/components/landing/AccionesHeader";
 import { getHomeDict, type HomeDict } from "@/lib/i18n/home";
 import type { Locale } from "@/lib/i18n";
 import SelectorMercado from "@/components/mercado/SelectorMercado";
@@ -27,15 +24,16 @@ export default function SiteHeader({
   d = getHomeDict("es-py"),
   homeHref = "/",
   locale = "es",
+  conCta = false,
 }: {
   ancho?: "3xl" | "5xl" | "6xl";
   d?: HomeDict;
   homeHref?: string;
   // Idioma de la página: lo muestra el selector de país/idioma.
   locale?: Locale;
+  // Solo la home: muestra "Personalizar tablero" si el carrito está vacío.
+  conCta?: boolean;
 }) {
-  const waUrl = waMeUrl(process.env.NEXT_PUBLIC_WHATSAPP ?? null, d.header.waMensaje);
-
   return (
     <>
     {/* Arriba de todo y solo si el país de la IP sugiere otro idioma. Fuera
@@ -51,22 +49,9 @@ export default function SiteHeader({
           <Logo priority />
         </Link>
 
-        <div className="flex items-center gap-2">
-          <CartBadge />
+        <AccionesHeader cta={conCta ? d.cta : undefined} carrito={d.header.carrito}>
           <SelectorMercado locale={locale} />
-          {waUrl && (
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              // En mobile no entra junto al selector: WhatsApp sigue en el
-              // botón flotante y en el footer.
-              className="hidden sm:inline-flex items-center h-10 px-4 rounded-full border-2 border-[#22244e]/12 text-sm font-semibold text-[#22244e] hover:bg-[#22244e]/5 transition-colors"
-            >
-              {d.header.consultar}
-            </a>
-          )}
-        </div>
+        </AccionesHeader>
       </div>
     </header>
     </>
