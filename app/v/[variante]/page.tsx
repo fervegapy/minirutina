@@ -5,6 +5,7 @@
 // Decisiones de esta página, para que no se deshagan sin querer:
 //   - Sin precio en las tarjetas: aparece en el detalle del producto.
 //   - Un solo CTA, siempre con el mismo texto, y sin nav de secciones.
+//     El header lo repite recién cuando pasaron las tarjetas (AccionesHeader).
 //   - Formas planas y las ilustraciones de los tableros como stickers, sin
 //     sombras ni gradientes. Las imágenes están en public/home/.
 //   - El Tablero Semanal no aparece: todavía no está a la venta.
@@ -104,7 +105,7 @@ export default function Home({ params }: { params: { variante: string } }) {
           dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(HTML_LANG[locale])}` }}
         />
       )}
-      <SiteHeader ancho="6xl" d={d} homeHref={pre || "/"} locale={locale} />
+      <SiteHeader ancho="6xl" d={d} homeHref={pre || "/"} locale={locale} conCta />
       <main>
         {/* ── Hero: la promesa y la familia ── */}
         <section className="max-w-6xl mx-auto px-5 md:px-8 pt-4 md:pt-6 md:grid md:grid-cols-[1.1fr_1fr] md:items-center md:gap-10">

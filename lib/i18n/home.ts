@@ -29,7 +29,7 @@ export interface HomeDict {
   obj: { volanta: string; titulo: string; destacado: string; items: Pregunta[] };
   faq: { volanta: string; titulo: string; items: Pregunta[] };
   cierre: string;
-  header: { consultar: string; waMensaje: string };
+  header: { carrito: string };
   footer: {
     descripcion: string;
     productos: string;
@@ -166,7 +166,7 @@ const esPy: HomeDict = {
     ],
   },
   cierre: "Elegí el tablero de tu peque",
-  header: { consultar: "Consultar", waMensaje: "Hola Minirutina, tengo una consulta sobre los tableros." },
+  header: { carrito: "Carrito" },
   footer: {
     descripcion: "",
     productos: "Productos",
@@ -373,7 +373,7 @@ const en: HomeDict = {
     ],
   },
   cierre: "Pick your little one's chart",
-  header: { consultar: "Ask us", waMensaje: "Hi Minirutina, I have a question about the charts." },
+  header: { carrito: "Cart" },
   footer: {
     descripcion: "Personalized visual charts for kids, ready to print at home.",
     productos: "Products",
@@ -513,7 +513,7 @@ const pt: HomeDict = {
     ],
   },
   cierre: "Escolha o quadro do seu pequeno",
-  header: { consultar: "Fale conosco", waMensaje: "Olá Minirutina, tenho uma dúvida sobre os quadros." },
+  header: { carrito: "Carrinho" },
   footer: {
     descripcion: "Quadros visuais personalizados para crianças, prontos para imprimir em casa.",
     productos: "Produtos",
