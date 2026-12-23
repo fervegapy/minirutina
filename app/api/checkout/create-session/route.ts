@@ -275,6 +275,7 @@ export async function POST(req: NextRequest) {
           pedidoId,
           items:         emailItems,
           total:         0,
+          descuento:     emailItems.reduce((s, it) => s + it.precioPyg, 0),
           downloadButtons,
           idioma,
         }).catch((e) => ({ ok: false as const, error: e instanceof Error ? e.message : String(e) }));

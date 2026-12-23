@@ -5,8 +5,8 @@
 # 2. Copia cada ilustración a public/icons/v2/ (con etiqueta) y public/icons/v2/sin/ (sin etiqueta).
 # 3. En las que tienen al nene o a la nena, genera capas transparentes para cambiar el
 #    color de pelo, el color de ropa y agregar anteojos o audífono: public/icons/v2/capas/.
-#    Silla de ruedas y yeso cambian la pose: son otra ilustración, {escena}-{genero}-silla
-#    o -yeso (ver nuevas/INSTRUCCIONES.md), que se publica igual que las demás.
+#    La silla de ruedas cambia la pose: es otra ilustración, {escena}-{genero}-silla
+#    (se hacen con silla.py; ver nuevas/INSTRUCCIONES.md), que se publica igual que las demás.
 #    El sitio apila base + capas; no recolorea nada en vivo.
 # 4. Escribe public/icons/v2/manifiesto.json (qué hay publicado) y revision-capas.png (para revisar).
 #
@@ -43,6 +43,11 @@ NO_PIEL = {
     "disfraz-nino": [(370, 470, 640, 830)], "disfraz-nina": [(370, 470, 640, 830)],   # la panza del dragón
     "levantarse-nino": [(0, 470, 1000, 1000), (560, 0, 1000, 190)], "levantarse-nina": [(0, 470, 1000, 1000), (560, 0, 1000, 190)],
     "luces": [(0, 0, 640, 1000)],
+    # Con silla de ruedas: la panza del dragón y la madera de las camas.
+    "disfraz-nino-silla": [(435, 450, 605, 640)], "disfraz-nina-silla": [(435, 450, 598, 640)],
+    "levantarse-nino-silla": [(200, 352, 330, 500), (592, 345, 720, 500), (0, 500, 1000, 1000)],
+    "levantarse-nina-silla": [(250, 330, 310, 520), (0, 500, 1000, 1000)],
+    "dormir-nino-silla": [(0, 640, 1000, 1000)], "dormir-nina-silla": [(0, 640, 1000, 1000)],
 }
 FAMILIA = ("mamallega", "papallega", "papamamallegan", "busca-mama", "busca-papa", "busca-abuelos", "guarde", "abuelos",
            "tios", "padrinos", "primos", "almuerzo-familiar", "mama-viaja", "papa-viaja", "manos", "orar", "luces")
@@ -54,7 +59,7 @@ MARCO = (92, 70, 62)
 AUDIFONO = (127, 179, 213)
 # Accesorios que se dibujan solos encima (los otros son ilustraciones aparte).
 ACC_CAPA = ("anteojos", "audifono")
-ACC_VARIANTE = ("silla", "yeso")
+ACC_VARIANTE = ("silla",)
 
 # Correcciones a mano por ilustración, cuando la detección automática falla:
 #   "agua-nino": {"ojos": ((430, 332), (597, 332)), "sin": ["anteojos"]}
@@ -65,6 +70,10 @@ AJUSTES = {
     # "fuera": cajas (x0, y0, x1, y1) que no son ropa aunque tengan su color (pelota, bloques).
     "amigos-nina": {"fuera": [(385, 240, 660, 560)]}, "ordenar-nino": {"fuera": [(480, 380, 1000, 1000)]},
     "ordenar-nina": {"fuera": [(480, 380, 1000, 1000)]},
+    # Las mismas escenas con silla de ruedas.
+    "disfraz-nino-silla": {"sin": ["ropa", "audifono"]}, "disfraz-nina-silla": {"sin": ["ropa", "audifono"], "encadenar": 170},
+    "levantarse-nino-silla": {"fuera": [(0, 488, 372, 1000), (546, 488, 1000, 1000), (0, 497, 1000, 1000)]},
+    "levantarse-nina-silla": {"encadenar": 90}, "amigos-nina-silla": {"fuera": [(400, 280, 665, 565)]},
 }
 
 LUM = np.array([0.299, 0.587, 0.114])
@@ -274,8 +283,8 @@ def a_ficha(capa):      # misma posición que el dibujo dentro de la ficha con e
     return f
 
 # Sin etiqueta: stickers y decoraciones (estrella, corazón, sol, luna). Van solo a sin/.
-SUELTAS = ("estrella", "brillante", "corazon", "check", "manana-left", "noche-left", "festejo-nino", "festejo-nina", "sol-feliz", "luna-noche",
-           "muestra-nino-silla", "muestra-nina-silla", "muestra-nino-yeso", "muestra-nina-yeso")
+SUELTAS = ("estrella", "brillante", "corazon", "check", "manana-left", "noche-left", "festejo-nino", "festejo-nina", "festejo-nino-silla", "festejo-nina-silla", "sol-feliz", "luna-noche",
+           "muestra-nino-silla", "muestra-nina-silla")
 LADO_SUELTA = 900          # se imprimen grandes (stickers de 5 cm, el festejo de la meta)
 
 def guardar(im, ruta):

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/landing/Logo";
+import SoloParaguay from "@/components/landing/SoloParaguay";
+import { SEMANA_VISIBLE } from "@/lib/productos";
 import { getSiteConfig } from "@/lib/site-config";
 import { waMeUrl } from "@/lib/contacto";
 import { getHomeDict, type HomeDict } from "@/lib/i18n/home";
@@ -36,6 +38,7 @@ export default async function Footer({
   const waUrl = waMeUrl(process.env.NEXT_PUBLIC_WHATSAPP ?? null, d.waFab.mensaje);
   const pre = locale ? prefijo(locale) : "";
   const LINK = "inline-flex items-center min-h-10 hover:underline underline-offset-4";
+  const itemSemana = <li><Link href="/productos/semana" className={LINK}>Tablero Semanal</Link></li>;
   return (
     <footer
       className={cn(
@@ -56,7 +59,9 @@ export default async function Footer({
               <ul>
                 <li><Link href={`${pre}/productos/rutinas`} className={LINK}>{d.footer.rutinas}</Link></li>
                 <li><Link href={`${pre}/productos/recompensas`} className={LINK}>{d.footer.recompensas}</Link></li>
-                {semana && <li><Link href="/productos/semana" className={LINK}>Tablero Semanal</Link></li>}
+                {semana && itemSemana}
+                {/* Contacto, términos y envíos no tienen versión por país. */}
+                {!locale && SEMANA_VISIBLE && <SoloParaguay>{itemSemana}</SoloParaguay>}
               </ul>
             </div>
             <div>

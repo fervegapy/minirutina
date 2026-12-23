@@ -15,6 +15,7 @@ import {
   productoLabel,
 } from "@/lib/emails/pedido-emails";
 import { generarAdjuntosDigitales } from "@/lib/pdf/adjuntos";
+import { isMoneda, type Moneda } from "@/lib/mercado";
 import type { EstadoPedido } from "@/types/pedido";
 
 // Bucket + signed-url durations for facturas. Stored as a PATH (not a URL)
@@ -48,24 +49,26 @@ type SupabaseAdminClient = Awaited<ReturnType<typeof asegurarAdmin>>;
 async function resumenPedido(supabase: SupabaseAdminClient, pedidoId: string) {
   const { data: pedido } = await supabase
     .from("pedidos")
-    .select("nombre_nino, producto, contacto, costo_envio, cupon_descuento, direccion")
+    .select("nombre_nino, producto, contacto, costo_envio, cupon_descuento, direccion, moneda_pago")
     .eq("id", pedidoId)
     .single();
   if (!pedido) return null;
 
   const { data: itemsRows } = await supabase
     .from("pedido_items")
-    .select("producto, nombre_nino, tipo_entrega, precio_pyg, orden, personalizacion")
+    .select("producto, nombre_nino, tipo_entrega, precio_pyg, precio_moneda, orden, personalizacion")
     .eq("pedido_id", pedidoId)
     .order("orden", { ascending: true });
 
   // Idioma en el que se compró: el reenvío de la confirmación sale igual.
   const idioma = idiomaDePedido(itemsRows ?? []);
+  // Los pedidos de afuera guardan el precio en su moneda (precio_moneda).
+  const moneda: Moneda = isMoneda(pedido.moneda_pago) ? pedido.moneda_pago : "PYG";
   const items = (itemsRows ?? []).map((it) => ({
     productoLabel: productoLabel(it.producto as string, idioma),
     nombreNino:    it.nombre_nino as string,
     tipoEntrega:   (it.tipo_entrega === "digital" ? "digital" : "fisico") as "digital" | "fisico",
-    precioPyg:     Number(it.precio_pyg) || 0,
+    precioPyg:     Number(moneda === "PYG" ? it.precio_pyg : it.precio_moneda) || 0,
   }));
 
   const subtotal = items.reduce((s, it) => s + it.precioPyg, 0);
@@ -75,12 +78,16 @@ async function resumenPedido(supabase: SupabaseAdminClient, pedidoId: string) {
   return {
     email:         extraerEmail(pedido.contacto),
     nombreCliente: extraerNombre(pedido.contacto),
-    nombreNino:    pedido.nombre_nino as string,
+    // Con varios tableros no se nombra a uno solo: el email dice "tu pedido".
+    nombreNino:    items.length > 1 ? null : (pedido.nombre_nino as string),
     // Same signal PedidosList uses for the Entrega badge — "Pickup — ..." vs
     // "Delivery — ...". Never expose the actual address in customer emails.
     esRetiro:      (pedido.direccion ?? "").startsWith("Pickup"),
     items,
     total,
+    envio: Number(pedido.costo_envio) || 0,
+    descuento,
+    moneda,
     idioma,
   };
 }
@@ -105,9 +112,9 @@ export async function cambiarEstadoPedido(
         const r = await resumenPedido(supabase, pedidoId);
         if (r?.email) {
           if (nuevoEstado === "enviado") {
-            await enviarEnCamino({ to: r.email, nombreCliente: r.nombreCliente, pedidoId, nombreNino: r.nombreNino, esRetiro: r.esRetiro });
+            await enviarEnCamino({ to: r.email, nombreCliente: r.nombreCliente, pedidoId, nombreNino: r.nombreNino, esRetiro: r.esRetiro, idioma: r.idioma });
           } else {
-            await enviarFeedback({ to: r.email, nombreCliente: r.nombreCliente, pedidoId, nombreNino: r.nombreNino });
+            await enviarFeedback({ to: r.email, nombreCliente: r.nombreCliente, pedidoId, nombreNino: r.nombreNino, idioma: r.idioma });
           }
         }
       } catch (e) {
@@ -141,6 +148,10 @@ export async function enviarRecordatorioPagoManual(
       pedidoId,
       items:         r.items,
       total:         r.total,
+      envio:         r.envio,
+      descuento:     r.descuento,
+      moneda:        r.moneda,
+      idioma:        r.idioma,
     });
     if (!res.ok) return { ok: false, error: res.error ?? "No se pudo enviar el email." };
     return { ok: true };
@@ -174,6 +185,9 @@ export async function reenviarConfirmacionPago(
       pedidoId,
       items:         r.items,
       total:         r.total,
+      envio:         r.envio,
+      descuento:     r.descuento,
+      moneda:        r.moneda,
       idioma:        r.idioma,
       attachments:   adjuntos,
     });
@@ -228,6 +242,7 @@ export async function enviarFacturaPedido(
       nombreCliente: r.nombreCliente,
       pedidoId,
       facturaUrl:    signed.signedUrl,
+      idioma:        r.idioma,
     });
     if (!res.ok) return { ok: false, error: res.error ?? "No se pudo enviar el email." };
 

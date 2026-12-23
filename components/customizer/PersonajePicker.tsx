@@ -91,9 +91,7 @@ export default function PersonajePicker({ genero, value, onChange, parte, onPart
           {id === "accesorios" ? (
             <>
               <div className="flex flex-wrap justify-center gap-2">
-                {/* Yeso y silla de ruedas no se ofrecen hasta tener sus dibujos; si un
-                    borrador viejo los trae, se muestran para poder quitarlos. */}
-                {ACCESORIOS.filter((a) => a.tipo === "capa" || value.accesorios.includes(a.id)).map((acc) => {
+                {ACCESORIOS.map((acc) => {
                   const activo = value.accesorios.includes(acc.id);
                   return (
                     <Button

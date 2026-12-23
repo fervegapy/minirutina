@@ -36,7 +36,59 @@
    "verde"
   ]
  },
+ "agua-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "agua-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "agua-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -97,7 +149,51 @@
    "verde"
   ]
  },
+ "amigos-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "amigos-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "amigos-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -195,7 +291,53 @@
    "verde"
   ]
  },
+ "calma-nina-silla": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "calma-nino": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "calma-nino-silla": {
   "accesorios": [],
   "idiomas": [
    "en",
@@ -252,7 +394,59 @@
    "verde"
   ]
  },
+ "cancion-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "cancion-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "cancion-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -304,7 +498,59 @@
    "verde"
   ]
  },
+ "cara-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "cara-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "cara-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -371,7 +617,59 @@
    "verde"
   ]
  },
+ "charla-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "charla-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "charla-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -438,7 +736,59 @@
    "verde"
   ]
  },
+ "cuento-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "cuento-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "cuento-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -491,7 +841,39 @@
   ],
   "ropa": []
  },
+ "disfraz-nina-silla": {
+  "accesorios": [
+   "anteojos"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "disfraz-nino": {
+  "accesorios": [
+   "anteojos"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
+ "disfraz-nino-silla": {
   "accesorios": [
    "anteojos"
   ],
@@ -526,7 +908,43 @@
   ],
   "ropa": []
  },
+ "dormir-nina-silla": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "dormir-nino": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
+ "dormir-nino-silla": {
   "accesorios": [],
   "idiomas": [
    "en",
@@ -574,7 +992,51 @@
    "verde"
   ]
  },
+ "festejo-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "festejo-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "festejo-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -671,7 +1133,59 @@
    "verde"
   ]
  },
+ "levantarse-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "levantarse-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "levantarse-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -780,51 +1294,7 @@
    "verde"
   ]
  },
- "muestra-nina-yeso": {
-  "accesorios": [
-   "anteojos",
-   "audifono"
-  ],
-  "pelo": [
-   "negro",
-   "pelirrojo",
-   "rubio"
-  ],
-  "piel": [
-   "morena",
-   "oscura",
-   "triguena"
-  ],
-  "ropa": [
-   "amarillo",
-   "celeste",
-   "lila",
-   "verde"
-  ]
- },
  "muestra-nino-silla": {
-  "accesorios": [
-   "anteojos",
-   "audifono"
-  ],
-  "pelo": [
-   "negro",
-   "pelirrojo",
-   "rubio"
-  ],
-  "piel": [
-   "morena",
-   "oscura",
-   "triguena"
-  ],
-  "ropa": [
-   "amarillo",
-   "celeste",
-   "coral",
-   "lila"
-  ]
- },
- "muestra-nino-yeso": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -898,7 +1368,51 @@
    "verde"
   ]
  },
+ "ninera-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "ninera-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "ninera-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -986,7 +1500,59 @@
    "verde"
   ]
  },
+ "ordenar-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "ordenar-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "ordenar-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -1093,7 +1659,59 @@
    "verde"
   ]
  },
+ "peinarse-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "peinarse-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "peinarse-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -1219,7 +1837,51 @@
    "verde"
   ]
  },
+ "vacuna-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "vacuna-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "vacuna-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -1267,7 +1929,59 @@
    "verde"
   ]
  },
+ "vestirse-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "vestirse-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "vestirse-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"
@@ -1325,7 +2039,59 @@
    "verde"
   ]
  },
+ "zapatos-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
  "zapatos-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "zapatos-nino-silla": {
   "accesorios": [
    "anteojos",
    "audifono"

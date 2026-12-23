@@ -62,13 +62,13 @@ export const V2_ACTIVO = process.env.NEXT_PUBLIC_ILUSTRACIONES_V2 === "1";
 // Ids del sitio que comparten ilustración en el set nuevo.
 const ALIAS_V2: Record<string, string> = { cepillo: "cepillarse" };
 
-// Accesorios que cambian la pose (silla de ruedas, yeso): son otra ilustración.
+// Accesorios que cambian la pose (silla de ruedas): son otra ilustración.
 const VARIANTES = ACCESORIOS.filter((a) => a.tipo === "variante").map((a) => a.id as string);
 const CAPAS_ACC = ACCESORIOS.filter((a) => a.tipo === "capa").map((a) => a.id as string);
 
 /**
  * Nombre del archivo v2 (sin extensión) para un ícono, o null si no está publicado.
- * Si el personaje lleva silla de ruedas o yeso y ya está la versión de esa
+ * Si el personaje lleva silla de ruedas y ya está la versión de esa
  * escena ({escena}-{genero}-silla), usa esa.
  */
 export function nombreV2(id: string, genero?: Genero | null, personaje?: Personaje | null): string | null {
@@ -148,7 +148,7 @@ export function iconUrl(id: string, genero?: Genero | null, idioma?: string | nu
  */
 export function muestraPersonajeV2(genero: Genero, personaje?: Personaje | null): IlustracionV2 | null {
   if (!V2_ACTIVO) return null;
-  // La silla de ruedas y el yeso cambian la pose: tienen su propio dibujo.
+  // La silla de ruedas cambia la pose: tiene su propio dibujo.
   const variante = VARIANTES.slice().reverse().find((acc) => personaje?.accesorios.includes(acc) && V2[`muestra-${genero}-${acc}`]);
   if (variante) {
     const n = `muestra-${genero}-${variante}`;

@@ -1,43 +1,46 @@
-// Shared branded email building blocks. All emails to the customer go
-// through `renderEmailShell` so the header / footer / palette stay
-// consistent with the website (cream #faf6e7, deep #22244e, blue #336aea).
+// Piezas compartidas de todos los emails. Todo pasa por `renderEmailShell`
+// para que logo, colores y pie sean siempre los del sitio (crema #faf6e7,
+// azul noche #22244e, azul #336aea).
 //
-// Everything here is plain string HTML with inline styles + table layout —
-// the only thing email clients (Gmail, Outlook, Apple Mail) render reliably.
+// Reglas del diseño: un mensaje, un botón, y el detalle abajo sin cajas.
+// Es HTML en texto, con tablas y estilos en línea, y colores sólidos de seis
+// dígitos: es lo único que Gmail, Outlook y Apple Mail muestran igual.
 import { formatPrecio, type Moneda } from "@/lib/mercado";
 import { HTML_LANG, type Locale } from "@/lib/i18n";
 
-// Textos de los bloques compartidos. Todos los emails aceptan `idioma`
-// (español si no se pasa); hoy solo el de pedido confirmado lo usa.
 const TXT: Record<Locale, {
-  para: string; digital: string; impreso: string; resumen: string; total: string;
-  dudas: string; waMensaje: (nro: string) => string; numero: string;
+  digital: string; impreso: string; envio: string; descuento: string; total: string;
+  dudas: string; waMensaje: (nro: string) => string; pedido: string;
 }> = {
   es: {
-    para: "Para", digital: "Digital", impreso: "Impreso", resumen: "Resumen del pedido", total: "Total",
+    digital: "Digital", impreso: "Impreso", envio: "Envío", descuento: "Descuento", total: "Total",
     dudas: "¿Dudas? Escribinos por WhatsApp",
-    waMensaje: (nro) => `Hola Mini Rutina, les escribo en relación al pedido ${nro}`,
-    numero: "Número de pedido",
+    waMensaje: (nro) => `Hola Minirutina, les escribo por el pedido ${nro}`,
+    pedido: "Pedido",
   },
   en: {
-    para: "For", digital: "Digital", impreso: "Printed", resumen: "Order summary", total: "Total",
+    digital: "Digital", impreso: "Printed", envio: "Shipping", descuento: "Discount", total: "Total",
     dudas: "Questions? Message us on WhatsApp",
     waMensaje: (nro) => `Hi Minirutina, I'm writing about order ${nro}`,
-    numero: "Order number",
+    pedido: "Order",
   },
   pt: {
-    para: "Para", digital: "Digital", impreso: "Impresso", resumen: "Resumo do pedido", total: "Total",
+    digital: "Digital", impreso: "Impresso", envio: "Entrega", descuento: "Desconto", total: "Total",
     dudas: "Dúvidas? Fale com a gente no WhatsApp",
     waMensaje: (nro) => `Olá, Minirutina! Escrevo sobre o pedido ${nro}`,
-    numero: "Número do pedido",
+    pedido: "Pedido",
   },
 };
 
-const BG      = "#faf6e7";
-const DARK    = "#22244e";
-const BLUE    = "#336aea";
-const BORDER  = "#e5e7eb";
-const MUTED   = "#22244ecc";
+const BG     = "#faf6e7";
+const DARK   = "#22244e";
+const TEXTO  = "#4e5071";   // cuerpo
+const SUAVE  = "#6b6d8a";   // detalles
+const BLUE   = "#336aea";
+const LINEA  = "#ebe8dc";
+const FUENTE = "Rubik,'Helvetica Neue',Helvetica,Arial,sans-serif";
+// Dirección absoluta: los emails se abren fuera del sitio.
+const IMG    = "https://www.minirutina.com/email";
 
 export interface EmailItemSummary {
   productoLabel: string;
@@ -46,8 +49,13 @@ export interface EmailItemSummary {
   precioPyg:     number;
 }
 
-export function fmtPyg(n: number): string {
-  return "Gs. " + Math.round(n).toLocaleString("es-PY");
+/** Nombres y mensajes los escribe la gente: nunca van crudos al HTML. */
+export function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+export function nroPedido(pedidoId: string): string {
+  return pedidoId.slice(0, 8).toUpperCase();
 }
 
 /** Monto en la moneda del pedido (Gs. por defecto; ARS/BRL/USD para afuera). */
@@ -55,32 +63,27 @@ export function fmtMonto(n: number, moneda: Moneda = "PYG"): string {
   return formatPrecio(n, moneda);
 }
 
-/** Header logo: real logo image (site_config.logo_url) on a cream bar — same
- *  as the website navbar. Falls back to the wordmark when no logo is set. */
-function headerHtml(logoUrl?: string | null): string {
-  const inner = logoUrl
-    ? `<img src="${logoUrl}" alt="Minirutina" height="36" style="height:36px;width:auto;display:inline-block;border:0;outline:none;text-decoration:none;" />`
-    : `<span style="font-size:26px;font-weight:800;color:${BLUE};letter-spacing:-0.5px;">🌿 minirutina</span>`;
-  return `<tr>
-    <td style="background:${BG};border:1px solid ${BORDER};border-bottom:none;border-radius:16px 16px 0 0;padding:24px 32px;text-align:center;">
-      ${inner}
-    </td>
-  </tr>`;
-}
+export type DibujoEmail = "estrella" | "sol" | "casa" | "mochila" | "corazon";
 
-/** Full HTML document wrapping the given inner content with header + footer. */
+/** El email completo: logo, dibujo, título, texto, contenido y pie. */
 export function renderEmailShell({
   preheader = "",
+  dibujo,
   heading,
   intro,
   contentHtml,
+  pie = "",
   logoUrl,
   idioma = "es",
 }: {
   preheader?: string;
+  dibujo?: DibujoEmail;
   heading: string;
+  /** HTML: lo que escribió el cliente ya tiene que venir pasado por `esc`. */
   intro?: string;
   contentHtml: string;
+  /** Línea de ayuda debajo de la tarjeta (WhatsApp y número de pedido). */
+  pie?: string;
   logoUrl?: string | null;
   idioma?: Locale;
 }): string {
@@ -89,39 +92,37 @@ export function renderEmailShell({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
   <title>Minirutina</title>
 </head>
-<body style="margin:0;padding:0;background:${BG};font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:${DARK};">
-  ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>` : ""}
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:${BG};padding:32px 16px;">
+<body style="margin:0;padding:0;background:${BG};font-family:${FUENTE};color:${DARK};">
+  ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}${"&#8199;&#65279;&#847; ".repeat(40)}</div>` : ""}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};">
     <tr>
-      <td align="center">
-        <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;">
-
-          <!-- Header -->
-          ${headerHtml(logoUrl)}
-
-          <!-- Body -->
+      <td align="center" style="padding:32px 16px 40px;">
+        <table role="presentation" width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;">
           <tr>
-            <td style="background:#ffffff;padding:32px;border-left:1px solid ${BORDER};border-right:1px solid ${BORDER};">
-              <p style="margin:0 0 ${intro ? "8px" : "24px"};font-size:22px;font-weight:700;color:${DARK};">
-                ${heading}
-              </p>
-              ${intro ? `<p style="margin:0 0 24px;font-size:15px;color:${MUTED};line-height:1.6;">${intro}</p>` : ""}
+            <td align="center" style="padding:0 0 24px;">
+              <a href="https://www.minirutina.com" style="text-decoration:none;"><img src="${logoUrl || `${IMG}/logo.png`}" alt="Minirutina" height="26" style="height:26px;width:auto;border:0;color:${DARK};font-size:20px;font-weight:700;" /></a>
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#ffffff;border-radius:20px;padding:36px 28px 32px;">
+              ${dibujo ? `<p style="margin:0 0 20px;text-align:center;line-height:0;"><img src="${IMG}/${dibujo}.png" alt="" width="104" height="104" style="width:104px;height:104px;border:0;" /></p>` : ""}
+              <h1 style="margin:0;font-family:${FUENTE};font-size:26px;line-height:1.25;font-weight:600;color:${DARK};text-align:center;">${heading}</h1>
+              ${intro ? `<p style="margin:12px 0 0;font-size:16px;line-height:1.55;color:${TEXTO};text-align:center;">${intro}</p>` : ""}
               ${contentHtml}
             </td>
           </tr>
-
-          <!-- Footer -->
           <tr>
-            <td style="background:#f9fafb;border:1px solid ${BORDER};border-top:none;border-radius:0 0 16px 16px;padding:20px 32px;text-align:center;">
-              <p style="margin:0;font-size:12px;color:#22244e66;line-height:1.6;">
-                Minirutina · Asunción, Paraguay<br />
-                <a href="https://www.minirutina.com" style="color:${DARK};text-decoration:none;">minirutina.com</a>
+            <td align="center" style="padding:24px 12px 0;">
+              ${pie}
+              <p style="margin:0;font-size:13px;line-height:1.6;color:${SUAVE};">
+                <a href="https://www.minirutina.com" style="color:${SUAVE};text-decoration:none;">minirutina.com</a> · Asunción, Paraguay
               </p>
             </td>
           </tr>
-
         </table>
       </td>
     </tr>
@@ -130,117 +131,105 @@ export function renderEmailShell({
 </html>`;
 }
 
-/** Solid blue CTA button. */
-export function emailButton(href: string, label: string): string {
-  return `<table cellpadding="0" cellspacing="0" style="margin:8px 0;"><tr><td
-    style="background:${BLUE};border-radius:10px;">
-    <a href="${href}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">${label}</a>
-  </td></tr></table>`;
+/** Botón azul. El primero de cada email es la única acción importante;
+ *  `secundario` es para los que lo acompañan. */
+export function emailButton(href: string, label: string, secundario = false): string {
+  const [fondo, color] = secundario ? ["#ffffff", BLUE] : [BLUE, "#ffffff"];
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:${secundario ? "10px" : "24px"} auto 0;"><tr>
+    <td align="center" style="background:${fondo};border:1px solid ${BLUE};border-radius:999px;">
+      <a href="${href}" style="display:inline-block;padding:14px 28px;font-size:16px;line-height:20px;font-weight:600;color:${color};text-decoration:none;">${label}</a>
+    </td></tr></table>`;
 }
 
-/** Order summary card: lists each item + total. */
+/** Aclaración corta debajo del botón. */
+export function nota(html: string): string {
+  return `<p style="margin:16px 0 0;font-size:14px;line-height:1.55;color:${SUAVE};text-align:center;">${html}</p>`;
+}
+
+export function enlace(href: string, texto: string): string {
+  return `<a href="${href}" style="color:${BLUE};text-decoration:underline;">${texto}</a>`;
+}
+
+/** Detalle del pedido: renglones sueltos y el total. Envío y descuento solo
+ *  aparecen si el pedido los tiene, así la cuenta siempre cierra. */
 export function summaryCard(
   items: EmailItemSummary[],
   total: number,
   moneda: Moneda = "PYG",
   idioma: Locale = "es",
+  extra: { envio?: number; descuento?: number } = {},
 ): string {
   const t = TXT[idioma];
-  const rows = items.map((it) => `
+  // Solo si la cuenta cierra: antes que mostrar números que no suman, el total solo.
+  const suma = items.reduce((s, it) => s + it.precioPyg, 0) + (extra.envio ?? 0) - (extra.descuento ?? 0);
+  if (Math.abs(suma - total) > 1) extra = {};
+  const fila = (izq: string, der: string, fuerte = false) => `
     <tr>
-      <td style="font-size:14px;color:${MUTED};padding:6px 0;line-height:1.4;">
-        ${it.productoLabel}<br />
-        <span style="color:#22244e88;font-size:12px;">${t.para} ${it.nombreNino} · ${it.tipoEntrega === "digital" ? t.digital : t.impreso}</span>
-      </td>
-      <td align="right" style="font-size:14px;font-weight:600;color:${DARK};padding:6px 0;white-space:nowrap;">${fmtMonto(it.precioPyg, moneda)}</td>
-    </tr>`).join("");
-
-  return `<table width="100%" cellpadding="0" cellspacing="0"
-    style="background:${BG};border:1px solid ${BORDER};border-radius:12px;margin-bottom:24px;">
-    <tr><td style="padding:20px 24px;">
-      <p style="margin:0 0 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#22244e55;">
-        ${t.resumen}
-      </p>
-      <table width="100%" cellpadding="0" cellspacing="0">
-        ${rows}
-        <tr><td colspan="2" style="padding:8px 0;"><hr style="border:none;border-top:1px solid ${BORDER};margin:0;" /></td></tr>
-        <tr>
-          <td style="font-size:15px;font-weight:700;color:${DARK};padding:4px 0;">${t.total}</td>
-          <td align="right" style="font-size:18px;font-weight:800;color:${DARK};padding:4px 0;">${fmtMonto(total, moneda)}</td>
-        </tr>
-      </table>
-    </td></tr>
+      <td style="padding:7px 12px 7px 0;font-size:15px;line-height:1.45;color:${DARK};${fuerte ? "font-weight:600;" : ""}">${izq}</td>
+      <td align="right" valign="top" style="padding:7px 0;font-size:15px;line-height:1.45;color:${DARK};white-space:nowrap;${fuerte ? "font-weight:600;" : ""}">${der}</td>
+    </tr>`;
+  const filas = items.map((it) => fila(
+    `${it.productoLabel}<br /><span style="font-size:13px;color:${SUAVE};">${esc(it.nombreNino)} · ${it.tipoEntrega === "digital" ? t.digital : t.impreso}</span>`,
+    fmtMonto(it.precioPyg, moneda),
+  )).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;border-top:1px solid ${LINEA};">
+    <tr><td colspan="2" height="10" style="font-size:0;line-height:0;">&nbsp;</td></tr>
+    ${filas}
+    ${extra.envio ? fila(t.envio, fmtMonto(extra.envio, moneda)) : ""}
+    ${extra.descuento ? fila(t.descuento, `− ${fmtMonto(extra.descuento, moneda)}`) : ""}
+    ${fila(t.total, fmtMonto(total, moneda), true)}
   </table>`;
 }
 
-/** Generic tinted info box (próximo paso, cómo pagar, etc.). */
-export function infoBox(title: string, bodyHtml: string, tint: "blue" | "plain" = "blue"): string {
-  const style = tint === "blue"
-    ? `background:${BLUE}22;border:1px solid ${BLUE}55;`
-    : `background:#ffffff;border:1px solid ${BORDER};`;
-  return `<table width="100%" cellpadding="0" cellspacing="0" style="${style}border-radius:12px;margin-bottom:24px;">
-    <tr><td style="padding:18px 24px;">
-      <p style="margin:0 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#22244e55;">${title}</p>
-      <p style="margin:0;font-size:14px;color:${MUTED};line-height:1.6;">${bodyHtml}</p>
-    </td></tr>
-  </table>`;
+const WHATSAPP_ICON = `${IMG}/whatsapp.png`;
+
+/** Pie de los emails de un pedido: WhatsApp (con el número ya escrito en el
+ *  mensaje) y el número de pedido. */
+export function piePedido(pedidoId: string, waNumber: string, idioma: Locale = "es"): string {
+  const t = TXT[idioma];
+  const nro = nroPedido(pedidoId);
+  const wa = waNumber
+    ? `<p style="margin:0 0 10px;font-size:15px;line-height:24px;">
+        <a href="https://wa.me/${waNumber}?text=${encodeURIComponent(t.waMensaje(nro))}" style="color:${DARK};text-decoration:none;font-weight:600;"><img src="${WHATSAPP_ICON}" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:7px;border:0;" />${t.dudas}</a>
+      </p>`
+    : "";
+  return `${wa}<p style="margin:0;font-size:13px;line-height:1.6;color:${SUAVE};">${t.pedido} ${nro}</p>`;
 }
 
-// Hosted WhatsApp glyph (green circle) — used as a small inline icon in the
-// subtle contact link. Absolute URL so it renders in every email client.
-const WHATSAPP_ICON = "https://www.minirutina.com/email/whatsapp.png";
-
-/** Subtle WhatsApp contact link (icon + text), pre-filled with the order
- *  number. Intentionally low-emphasis — it signals the support channel
- *  without competing with the email's primary CTA. */
-export function whatsappButton(pedidoId: string, waNumber: string, idioma: Locale = "es"): string {
-  if (!waNumber) return "";
-  const nro  = pedidoId.slice(0, 8).toUpperCase();
-  const text = encodeURIComponent(TXT[idioma].waMensaje(nro));
-  return `<p style="margin:4px 0 16px;font-size:14px;line-height:1;">
-    <a href="https://wa.me/${waNumber}?text=${text}" style="color:${MUTED};text-decoration:none;font-weight:600;">
-      <img src="${WHATSAPP_ICON}" width="18" height="18" alt="" style="vertical-align:-4px;margin-right:6px;border:0;" />${TXT[idioma].dudas}
-    </a>
-  </p>`;
-}
-
-/** Order number chip. */
-export function pedidoNumero(pedidoId: string, idioma: Locale = "es"): string {
-  return `<p style="margin:0;font-size:13px;color:#22244e66;">
-    ${TXT[idioma].numero}:
-    <code style="font-size:12px;background:#f3f4f6;padding:2px 6px;border-radius:4px;">${pedidoId.slice(0, 8).toUpperCase()}</code>
-  </p>`;
-}
-
-// ─── Delivery progress timeline ────────────────────────────────────────────
-// Three steps: producción → camino a la entrega → entregado.
-// `active` is the 1-based index of the CURRENT step; earlier steps render as
-// completed (✓ filled), later steps as pending (gray).
-const TIMELINE_STEPS = ["En producción", "Camino a la entrega", "Entregado"];
-// Pickup orders don't "travel" anywhere — swap step 2's label so it doesn't
-// imply a delivery in transit.
-export const TIMELINE_STEPS_RETIRO = ["En producción", "Listo para retirar", "Entregado"];
-
-export function timeline(active: 1 | 2 | 3, steps: string[] = TIMELINE_STEPS): string {
-  const cells = steps.map((label, i) => {
-    const step = i + 1;
-    const done    = step < active;
-    const current = step === active;
-    const circleBg     = done || current ? BLUE : "#eef0f2";
-    const circleColor  = done || current ? "#ffffff" : "#22244e55";
-    const circleText   = done ? "✓" : String(step);
-    const labelColor   = current ? DARK : done ? "#22244e99" : "#22244e55";
-    const labelWeight  = current ? "700" : "600";
-    return `<td width="33%" align="center" valign="top" style="padding:0 4px;">
-      <div style="width:32px;height:32px;line-height:32px;border-radius:50%;background:${circleBg};color:${circleColor};font-size:14px;font-weight:700;margin:0 auto 8px;text-align:center;">${circleText}</div>
-      <p style="margin:0;font-size:12px;font-weight:${labelWeight};color:${labelColor};line-height:1.3;">${label}</p>
+/** Recorrido del pedido en tres pasos: una barra y, debajo, cada nombre.
+ *  `active` es el paso actual (desde 1). */
+export function timeline(active: 1 | 2 | 3, steps: string[]): string {
+  const celdas = steps.map((label, i) => {
+    const hecho  = i + 1 <= active;
+    const actual = i + 1 === active;
+    return `<td width="33%" valign="top" style="padding:0 3px;">
+      <div style="height:6px;line-height:6px;font-size:0;border-radius:3px;background:${hecho ? BLUE : LINEA};">&nbsp;</div>
+      <p style="margin:8px 0 0;font-size:13px;line-height:1.3;text-align:center;color:${actual ? DARK : SUAVE};font-weight:${actual ? "600" : "400"};">${label}</p>
     </td>`;
   }).join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:28px;"><tr>${celdas}</tr></table>`;
+}
 
-  return `<table width="100%" cellpadding="0" cellspacing="0"
-    style="background:#ffffff;border:1px solid ${BORDER};border-radius:12px;margin-bottom:24px;">
-    <tr><td style="padding:22px 16px;">
-      <table width="100%" cellpadding="0" cellspacing="0"><tr>${cells}</tr></table>
-    </td></tr>
-  </table>`;
+/** Avisos para el equipo (pago nuevo, mensaje de contacto): mismo diseño,
+ *  con los datos en renglones y un botón al panel. Escapa todo lo que recibe. */
+export function avisoInterno({ titulo, destacado, filas, mensaje, boton }: {
+  titulo: string;
+  destacado?: string;
+  filas: [string, string | null | undefined][];
+  mensaje?: string;
+  boton: { href: string; label: string };
+}): string {
+  const datos = filas.filter(([, v]) => v).map(([k, v]) => `
+    <tr>
+      <td valign="top" style="padding:6px 16px 6px 0;font-size:14px;line-height:1.5;color:${SUAVE};white-space:nowrap;">${esc(k)}</td>
+      <td style="padding:6px 0;font-size:15px;line-height:1.45;color:${DARK};">${esc(v!)}</td>
+    </tr>`).join("");
+  return renderEmailShell({
+    heading: esc(titulo),
+    intro: destacado ? `<strong style="font-size:20px;color:${DARK};">${esc(destacado)}</strong>` : undefined,
+    contentHtml:
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;">${datos}</table>` +
+      (mensaje ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid ${LINEA};font-size:15px;line-height:1.6;color:${DARK};white-space:pre-wrap;">${esc(mensaje)}</p>` : "") +
+      emailButton(boton.href, boton.label),
+  });
 }

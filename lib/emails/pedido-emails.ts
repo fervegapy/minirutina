@@ -17,12 +17,13 @@ import { getSiteConfig } from "@/lib/site-config";
 import {
   renderEmailShell,
   summaryCard,
-  infoBox,
   emailButton,
-  whatsappButton,
+  enlace,
+  esc,
+  nota,
+  nroPedido,
+  piePedido,
   timeline,
-  TIMELINE_STEPS_RETIRO,
-  pedidoNumero,
   fmtMonto,
   type EmailItemSummary,
 } from "@/lib/emails/template";
@@ -63,19 +64,17 @@ async function getLogoUrl(): Promise<string | null> {
   return logoCache;
 }
 
-function saludo(nombreCliente?: string | null, idioma: Locale = "es"): string {
-  const hola = { es: "Hola", en: "Hi", pt: "Olá" }[idioma];
-  return nombreCliente ? `${hola} ${nombreCliente.split(" ")[0]},` : `${hola},`;
+/** "Hola Ana, " — o nada, si no sabemos el nombre: la frase sigue sola. */
+function saludo(nombreCliente: string | null | undefined, idioma: Locale, frase: string): string {
+  const nombre = nombreCliente?.trim().split(/\s+/)[0];
+  if (!nombre) return frase.charAt(0).toUpperCase() + frase.slice(1);
+  return `${{ es: "Hola", en: "Hi", pt: "Olá" }[idioma]} ${esc(nombre)}, ${frase}`;
 }
 
-/** "Cómo pagar" copy — links to WhatsApp when the number is configured. */
-function comoPagarBox(): string {
-  const body = WHATSAPP
-    ? `Podés pagar por transferencia bancaria o billetera digital. Escribinos por WhatsApp al
-       <a href="https://wa.me/${WHATSAPP}" style="color:#22244e;font-weight:600;">+${WHATSAPP}</a>
-       y te pasamos los datos.`
-    : `Podés pagar por transferencia bancaria o billetera digital. Escribinos por WhatsApp y te pasamos los datos.`;
-  return infoBox("Cómo pagar", body, "plain");
+/** Los tableros del pedido en una frase: uno se nombra, varios se cuentan. */
+function deQuien(items: EmailItemSummary[]): string | null {
+  const nombres = Array.from(new Set(items.map((it) => it.nombreNino.trim()).filter(Boolean)));
+  return items.length === 1 && nombres.length === 1 ? nombres[0] : null;
 }
 
 export interface BuiltEmail { subject: string; html: string }
@@ -84,276 +83,293 @@ interface BaseArgs {
   nombreCliente?: string | null;
   pedidoId:       string;
   logoUrl?:       string | null;
+  idioma?:        Locale;
 }
-// `moneda`: la del pedido (Gs. si no se pasa). `precioPyg` de cada ítem y
-// `total` vienen en esa moneda.
-interface CartArgs extends BaseArgs { items: EmailItemSummary[]; total: number; moneda?: Moneda; idioma?: Locale }
+// `moneda`: la del pedido (Gs. si no se pasa). `precioPyg` de cada ítem,
+// `total`, `envio` y `descuento` vienen en esa moneda.
+interface CartArgs extends BaseArgs {
+  items: EmailItemSummary[]; total: number; moneda?: Moneda; envio?: number; descuento?: number;
+}
+// `nombreNino` solo si el pedido es de un único tablero.
 interface ShipArgs extends BaseArgs { nombreNino?: string | null }
-// `esRetiro` = customer chose pickup, not delivery. We never mention the
-// pickup address in email — it's the team's home base — so pickup orders
-// get contacted over WhatsApp for the exact spot instead.
+// `esRetiro`: el cliente pasa a buscar. La dirección no va nunca en el email
+// (es la casa del equipo): se coordina por WhatsApp.
 interface EnCaminoArgs extends ShipArgs { esRetiro?: boolean }
 
+function detalle({ items, total, moneda, idioma = "es", envio, descuento }: CartArgs): string {
+  return summaryCard(items, total, moneda, idioma, { envio, descuento });
+}
+
+// ─── Textos ────────────────────────────────────────────────────────────────
+const PASOS: Record<Locale, { envio: string[]; retiro: string[]; neutro: string[] }> = {
+  es: { envio: ["En preparación", "En camino", "Entregado"], retiro: ["En preparación", "Listo para retirar", "Entregado"], neutro: ["En preparación", "Listo", "Entregado"] },
+  en: { envio: ["In production", "On its way", "Delivered"], retiro: ["In production", "Ready for pickup", "Delivered"], neutro: ["In production", "Ready", "Delivered"] },
+  pt: { envio: ["Em produção", "A caminho", "Entregue"], retiro: ["Em produção", "Pronto para retirar", "Entregue"], neutro: ["Em produção", "Pronto", "Entregue"] },
+};
+
+const RECORDATORIO: Record<Locale, {
+  asunto: (n: string | null) => string; pre: string; heading: string; intro: (n: string | null) => string;
+  boton: string; transferencia: string; transferenciaLink: string; waMensaje: (nro: string) => string;
+}> = {
+  es: {
+    asunto: (n) => n ? `El tablero de ${n} está a un paso` : "Tu pedido está a un paso",
+    pre: "Guardamos todo tal como lo armaste.",
+    heading: "Falta solo el pago",
+    intro: (n) => `guardamos ${n ? `el tablero de ${n}` : "tu pedido"} tal como lo armaste. Apenas se confirme el pago, empezamos a prepararlo.`,
+    boton: "Completar el pago",
+    transferencia: "¿Preferís transferencia?", transferenciaLink: "Te pasamos los datos por WhatsApp",
+    waMensaje: (nro) => `Hola Minirutina, quiero pagar por transferencia el pedido ${nro}`,
+  },
+  en: {
+    asunto: (n) => n ? `${n}'s chart is one step away` : "Your order is one step away",
+    pre: "We saved everything just as you made it.",
+    heading: "Only the payment is left",
+    intro: (n) => `we saved ${n ? `${n}'s chart` : "your order"} just as you made it. As soon as the payment is confirmed, we'll start preparing it.`,
+    boton: "Complete payment",
+    transferencia: "Need another way to pay?", transferenciaLink: "Message us on WhatsApp",
+    waMensaje: (nro) => `Hi Minirutina, I need help paying for order ${nro}`,
+  },
+  pt: {
+    asunto: (n) => n ? `O quadro de ${n} está a um passo` : "Seu pedido está a um passo",
+    pre: "Guardamos tudo do jeito que você montou.",
+    heading: "Só falta o pagamento",
+    intro: (n) => `guardamos ${n ? `o quadro de ${n}` : "seu pedido"} do jeito que você montou. Assim que o pagamento for confirmado, começamos a preparar.`,
+    boton: "Concluir pagamento",
+    transferencia: "Precisa de outra forma de pagar?", transferenciaLink: "Fale com a gente no WhatsApp",
+    waMensaje: (nro) => `Olá, Minirutina! Preciso de ajuda para pagar o pedido ${nro}`,
+  },
+};
+
+const CONFIRMADO: Record<Locale, {
+  asunto: (nro: string) => string; asuntoArchivo: (n: string | null) => string;
+  pago: (monto: string) => string; sinPago: string;
+  heading: string; headingArchivo: string;
+  impreso: (n: string | null) => string; plazo: string;
+  adjunto: string; botones: string; preparando: string;
+  adjuntoMixto: string; botonesMixto: string;
+  descargar: (nino: string) => string;
+}> = {
+  es: {
+    asunto: (nro) => `Tu pedido está confirmado (${nro})`,
+    asuntoArchivo: (n) => n ? `El tablero de ${n} está listo para imprimir` : "Tus tableros están listos para imprimir",
+    pago: (m) => `recibimos tu pago de ${m}.`, sinPago: "tu pedido está confirmado.",
+    heading: "Tu pedido está confirmado", headingArchivo: "Listo para imprimir",
+    impreso: (n) => `Ya estamos preparando ${n ? `el tablero de ${n}` : "tus tableros"}.`,
+    plazo: "Está listo en 48 horas hábiles. Te avisamos por email.",
+    adjunto: "Tu archivo va adjunto en este correo.",
+    botones: "Descargá tu archivo e imprimilo en casa o donde prefieras.",
+    preparando: "Estamos terminando tu archivo y te lo mandamos por email.",
+    adjuntoMixto: "El tablero digital va adjunto en este correo.",
+    botonesMixto: "El tablero digital ya se puede descargar.",
+    descargar: (n) => `Descargar el tablero de ${n}`,
+  },
+  en: {
+    asunto: (nro) => `Your order is confirmed (${nro})`,
+    asuntoArchivo: (n) => n ? `${n}'s chart is ready to print` : "Your charts are ready to print",
+    pago: (m) => `we received your payment of ${m}.`, sinPago: "your order is confirmed.",
+    heading: "Your order is confirmed", headingArchivo: "Ready to print",
+    impreso: (n) => `We're already preparing ${n ? `${n}'s chart` : "your charts"}.`,
+    plazo: "It will be ready within 48 business hours. We'll email you.",
+    adjunto: "Your file is attached to this email.",
+    botones: "Download your file and print it at home or wherever you like.",
+    preparando: "We're finishing your file and will email it to you.",
+    adjuntoMixto: "The digital chart is attached to this email.",
+    botonesMixto: "The digital chart is ready to download.",
+    descargar: (n) => `Download ${n}'s chart`,
+  },
+  pt: {
+    asunto: (nro) => `Seu pedido está confirmado (${nro})`,
+    asuntoArchivo: (n) => n ? `O quadro de ${n} está pronto para imprimir` : "Seus quadros estão prontos para imprimir",
+    pago: (m) => `recebemos seu pagamento de ${m}.`, sinPago: "seu pedido está confirmado.",
+    heading: "Seu pedido está confirmado", headingArchivo: "Pronto para imprimir",
+    impreso: (n) => `Já estamos preparando ${n ? `o quadro de ${n}` : "seus quadros"}.`,
+    plazo: "Fica pronto em 48 horas úteis. Avisamos por e-mail.",
+    adjunto: "Seu arquivo está anexado a este e-mail.",
+    botones: "Baixe seu arquivo e imprima em casa ou onde preferir.",
+    preparando: "Estamos finalizando seu arquivo e vamos enviá-lo por e-mail.",
+    adjuntoMixto: "O quadro digital está anexado a este e-mail.",
+    botonesMixto: "O quadro digital já pode ser baixado.",
+    descargar: (n) => `Baixar o quadro de ${n}`,
+  },
+};
+
+const CAMINO: Record<Locale, {
+  quien: (n: string | null) => string;
+  asunto: (q: string) => string; heading: string; intro: (q: string) => string;
+  asuntoRetiro: (q: string) => string; headingRetiro: string; introRetiro: (q: string) => string;
+}> = {
+  es: {
+    quien: (n) => n ? `el tablero de ${n}` : "tu pedido",
+    asunto: (q) => `${q} va en camino`, heading: "Va en camino",
+    intro: (q) => `${q} ya salió hacia tu dirección. Si hace falta coordinar la entrega, te escribimos por WhatsApp.`,
+    asuntoRetiro: (q) => `${q} está listo para retirar`, headingRetiro: "Listo para retirar",
+    introRetiro: (q) => `${q} ya está listo. Te escribimos por WhatsApp para coordinar el día y el lugar.`,
+  },
+  en: {
+    quien: (n) => n ? `${n}'s chart` : "your order",
+    asunto: (q) => `${q} is on its way`, heading: "On its way",
+    intro: (q) => `${q} is on its way to your address. If we need to arrange the delivery, we'll message you on WhatsApp.`,
+    asuntoRetiro: (q) => `${q} is ready for pickup`, headingRetiro: "Ready for pickup",
+    introRetiro: (q) => `${q} is ready. We'll message you on WhatsApp to arrange the day and place.`,
+  },
+  pt: {
+    quien: (n) => n ? `o quadro de ${n}` : "seu pedido",
+    asunto: (q) => `${q} está a caminho`, heading: "Está a caminho",
+    intro: (q) => `${q} já saiu para o seu endereço. Se for preciso combinar a entrega, falamos com você no WhatsApp.`,
+    asuntoRetiro: (q) => `${q} está pronto para retirar`, headingRetiro: "Pronto para retirar",
+    introRetiro: (q) => `${q} está pronto. Falamos com você no WhatsApp para combinar o dia e o lugar.`,
+  },
+};
+
+const FEEDBACK: Record<Locale, {
+  asunto: (n: string | null) => string; pre: string; heading: string; intro: (n: string | null) => string; boton: string;
+}> = {
+  es: {
+    asunto: (n) => n ? `¿Qué le pareció el tablero a ${n}?` : "¿Qué les pareció el tablero?",
+    pre: "Contanos en menos de un minuto.", heading: "¿Qué les pareció?",
+    intro: (n) => `${n ? `${n} ya tiene su tablero` : "tu pedido ya está en casa"}. Contanos qué les gustó y qué podemos mejorar: lleva menos de un minuto.`,
+    boton: "Contar cómo nos fue",
+  },
+  en: {
+    asunto: (n) => n ? `Does ${n} like the new chart?` : "How do you like the chart?",
+    pre: "Tell us in under a minute.", heading: "How do you like it?",
+    intro: (n) => `${n ? `${n}'s chart has arrived` : "your order has arrived"}. Tell us what you liked and what we can improve: it takes under a minute.`,
+    boton: "Tell us how it went",
+  },
+  pt: {
+    asunto: (n) => n ? `${n} gostou do quadro?` : "O que acharam do quadro?",
+    pre: "Conte em menos de um minuto.", heading: "O que acharam?",
+    intro: (n) => `${n ? `o quadro de ${n} já chegou` : "seu pedido já chegou"}. Conte o que vocês gostaram e o que podemos melhorar: leva menos de um minuto.`,
+    boton: "Contar como foi",
+  },
+};
+
+const FACTURA: Record<Locale, { asunto: (nro: string) => string; pre: string; heading: string; intro: string; boton: string }> = {
+  es: { asunto: (nro) => `Tu factura del pedido ${nro}`, pre: "Ya podés verla y descargarla.", heading: "Tu factura está lista", intro: "acá está la factura de tu pedido, para ver o descargar.", boton: "Ver la factura" },
+  en: { asunto: (nro) => `Your invoice for order ${nro}`, pre: "You can view and download it now.", heading: "Your invoice is ready", intro: "here is the invoice for your order, to view or download.", boton: "View invoice" },
+  pt: { asunto: (nro) => `Sua nota fiscal do pedido ${nro}`, pre: "Você já pode ver e baixar.", heading: "Sua nota fiscal está pronta", intro: "aqui está a nota fiscal do seu pedido, para ver ou baixar.", boton: "Ver a nota fiscal" },
+};
+
+const mayus = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const escOpc = (n: string | null | undefined) => (n?.trim() ? esc(n.trim()) : null);
+
 // ─── 1. Recordatorio de pago ───────────────────────────────────────────────
-export function buildRecordatorioPago({ nombreCliente, pedidoId, items, total, logoUrl }: CartArgs): BuiltEmail {
+export function buildRecordatorioPago(args: CartArgs): BuiltEmail {
+  const { nombreCliente, pedidoId, items, logoUrl, idioma = "es" } = args;
+  const t = RECORDATORIO[idioma];
+  const nino = deQuien(items);
+  const transferencia = WHATSAPP
+    ? nota(`${t.transferencia} ${enlace(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t.waMensaje(nroPedido(pedidoId)))}`, t.transferenciaLink)}`)
+    : "";
   const html = renderEmailShell({
-    logoUrl,
-    preheader: "Tu pedido te está esperando — completá el pago cuando quieras.",
-    heading:   "Tu tablero te está esperando 💛",
-    intro:     `${saludo(nombreCliente)} dejaste tu pedido casi listo. En cuanto confirmes el pago empezamos a prepararlo.`,
-    contentHtml:
-      summaryCard(items, total) +
-      emailButton(`${SITE}/pagar/${pedidoId}`, "Completá tu pedido") +
-      `<div style="height:16px;"></div>` +
-      comoPagarBox() +
-      whatsappButton(pedidoId, WHATSAPP) +
-      pedidoNumero(pedidoId),
+    logoUrl, idioma, dibujo: "sol",
+    preheader: t.pre,
+    heading:   t.heading,
+    intro:     saludo(nombreCliente, idioma, t.intro(escOpc(nino))),
+    contentHtml: emailButton(`${SITE}/pagar/${pedidoId}`, t.boton) + transferencia + detalle(args),
+    pie: piePedido(pedidoId, WHATSAPP, idioma),
   });
-  return { subject: "Tu pedido en Minirutina te está esperando", html };
+  return { subject: t.asunto(nino), html };
 }
 
 // ─── 2. Pedido confirmado ──────────────────────────────────────────────────
-// Two delivery variants for the digital file:
-//   • conAdjuntos    → the PDF(s) travel attached to this same email (dLocal flow)
-//   • downloadButtons → one "Descargá tu tablero" button per digital item
-//                       (100%-coupon flow; nothing heavy runs during checkout)
+// El archivo digital llega de dos formas:
+//   • conAdjuntos     → el PDF va adjunto en este mismo email (pago con dLocal)
+//   • downloadButtons → un botón por archivo (cupón del 100 %: no se genera
+//                       nada pesado durante el checkout)
 export interface ConfirmadoOpts {
   conAdjuntos?:     boolean;
   downloadButtons?: { label: string; href: string }[];
 }
-
-const CONFIRMADO: Record<Locale, {
-  listoTitulo: string; listoCuerpo: string;
-  adjTitulo: string; adjTituloMixto: string; adjCuerpo: string; adjCuerpoMixto: string;
-  proximoTitulo: string; proximoCuerpo: string;
-  accionBotones: string; accionAdjuntos: string; accionPreparando: string; accionFisico: string;
-  pago: (monto: string) => string; sinPago: string;
-  preBotones: string; preAdjuntos: string; prePago: string;
-  heading: string; asunto: (nro: string) => string;
-  descargar: (nino: string) => string;
-}> = {
-  es: {
-    listoTitulo: "Tu tablero está listo 🎉",
-    listoCuerpo: "Descargá tu archivo desde el botón de abajo, listo para imprimir en casa o donde prefieras.",
-    adjTitulo: "Tu archivo está listo 📎",
-    adjTituloMixto: "Tu archivo digital 📎",
-    adjCuerpo: "Adjuntamos tu tablero en este correo, listo para imprimir en casa o donde prefieras.",
-    adjCuerpoMixto: "Adjuntamos en este correo el tablero de la versión digital. Los impresos siguen el proceso de abajo.",
-    proximoTitulo: "Próximo paso",
-    proximoCuerpo: "Estamos preparando tu archivo. Te lo enviamos por email apenas esté listo.",
-    accionBotones: "Descargá tu tablero desde el botón de abajo.",
-    accionAdjuntos: "Adjuntamos tu archivo en este correo.",
-    accionPreparando: "Ya estamos preparando tu archivo.",
-    accionFisico: "Ya empezamos a preparar tu tablero — te vamos avisando en cada paso.",
-    pago: (m) => `recibimos tu pago de ${m}.`,
-    sinPago: "confirmamos tu pedido.",
-    preBotones: "Tu tablero está listo para descargar.",
-    preAdjuntos: "Tu archivo está listo — lo adjuntamos en este correo.",
-    prePago: "Confirmamos tu pago. Ya empezamos a preparar tu pedido.",
-    heading: "Tu pedido está confirmado ✅",
-    asunto: (nro) => `Tu pedido está confirmado — Minirutina #${nro}`,
-    descargar: (n) => `Descargar tablero de ${n}`,
-  },
-  en: {
-    listoTitulo: "Your chart is ready 🎉",
-    listoCuerpo: "Download your file with the button below, ready to print at home or wherever you like.",
-    adjTitulo: "Your file is ready 📎",
-    adjTituloMixto: "Your digital file 📎",
-    adjCuerpo: "Your chart is attached to this email, ready to print at home or wherever you like.",
-    adjCuerpoMixto: "The digital chart is attached to this email. Printed charts follow the steps below.",
-    proximoTitulo: "Next step",
-    proximoCuerpo: "We're preparing your file. We'll email it to you as soon as it's ready.",
-    accionBotones: "Download your chart with the button below.",
-    accionAdjuntos: "Your file is attached to this email.",
-    accionPreparando: "We're already preparing your file.",
-    accionFisico: "We've started preparing your chart — we'll keep you posted at every step.",
-    pago: (m) => `we received your payment of ${m}.`,
-    sinPago: "your order is confirmed.",
-    preBotones: "Your chart is ready to download.",
-    preAdjuntos: "Your file is ready — it's attached to this email.",
-    prePago: "Payment confirmed. We've started preparing your order.",
-    heading: "Your order is confirmed ✅",
-    asunto: (nro) => `Your order is confirmed — Minirutina #${nro}`,
-    descargar: (n) => `Download ${n}'s chart`,
-  },
-  pt: {
-    listoTitulo: "Seu quadro está pronto 🎉",
-    listoCuerpo: "Baixe seu arquivo no botão abaixo, pronto para imprimir em casa ou onde preferir.",
-    adjTitulo: "Seu arquivo está pronto 📎",
-    adjTituloMixto: "Seu arquivo digital 📎",
-    adjCuerpo: "Seu quadro está anexado a este e-mail, pronto para imprimir em casa ou onde preferir.",
-    adjCuerpoMixto: "O quadro da versão digital está anexado a este e-mail. Os impressos seguem o processo abaixo.",
-    proximoTitulo: "Próximo passo",
-    proximoCuerpo: "Estamos preparando seu arquivo. Enviamos por e-mail assim que estiver pronto.",
-    accionBotones: "Baixe seu quadro no botão abaixo.",
-    accionAdjuntos: "Seu arquivo está anexado a este e-mail.",
-    accionPreparando: "Já estamos preparando seu arquivo.",
-    accionFisico: "Já começamos a preparar seu quadro — vamos avisando a cada passo.",
-    pago: (m) => `recebemos seu pagamento de ${m}.`,
-    sinPago: "seu pedido está confirmado.",
-    preBotones: "Seu quadro está pronto para baixar.",
-    preAdjuntos: "Seu arquivo está pronto — está anexado a este e-mail.",
-    prePago: "Pagamento confirmado. Já começamos a preparar seu pedido.",
-    heading: "Seu pedido está confirmado ✅",
-    asunto: (nro) => `Seu pedido está confirmado — Minirutina #${nro}`,
-    descargar: (n) => `Baixar o quadro de ${n}`,
-  },
-};
 
 /** Texto del botón de descarga (flujo cupón 100 %). */
 export function labelDescarga(nombreNino: string, idioma: Locale = "es"): string {
   return CONFIRMADO[idioma].descargar(nombreNino);
 }
 
-export function buildPedidoConfirmado(
-  { nombreCliente, pedidoId, items, total, logoUrl, moneda, idioma = "es" }: CartArgs,
-  opts: ConfirmadoOpts = {},
-): BuiltEmail {
+export function buildPedidoConfirmado(args: CartArgs, opts: ConfirmadoOpts = {}): BuiltEmail {
+  const { nombreCliente, pedidoId, items, total, logoUrl, moneda, idioma = "es" } = args;
   const t = CONFIRMADO[idioma];
   const { conAdjuntos = false, downloadButtons = [] } = opts;
-  const hayBotones     = downloadButtons.length > 0;
-  const todosDigitales = items.length > 0 && items.every((it) => it.tipoEntrega === "digital");
-  const hayDigitales   = items.some((it) => it.tipoEntrega === "digital");
+  const hayBotones  = downloadButtons.length > 0;
+  const impresos    = items.filter((it) => it.tipoEntrega === "fisico");
+  const soloDigital = items.length > 0 && impresos.length === 0;
+  const hayArchivo  = hayBotones || conAdjuntos;
+  const nino        = deQuien(items);
 
-  const botonesHtml = hayBotones
-    ? infoBox(t.listoTitulo, t.listoCuerpo)
-      + downloadButtons.map((b) => emailButton(b.href, b.label) + `<div style="height:8px;"></div>`).join("")
-    : "";
+  const pago = total > 0 ? t.pago(fmtMonto(total, moneda).replace(/ /g, "&nbsp;")) : t.sinPago;
+  const sigue = soloDigital
+    ? (hayBotones ? t.botones : conAdjuntos ? t.adjunto : t.preparando)
+    : t.impreso(escOpc(deQuien(impresos)));
 
-  // Block describing the digital deliverable (buttons / attachment / "preparando").
-  const digitalBox = hayBotones
-    ? botonesHtml
-    : conAdjuntos
-      ? infoBox(
-          todosDigitales ? t.adjTitulo : t.adjTituloMixto,
-          todosDigitales ? t.adjCuerpo : t.adjCuerpoMixto,
-        )
-      : todosDigitales
-        ? infoBox(t.proximoTitulo, t.proximoCuerpo)
-        : "";
+  // Con impresos: el recorrido y el plazo. Si además hay un digital, una línea.
+  const recorrido = soloDigital ? "" :
+    timeline(1, PASOS[idioma].neutro) + nota(t.plazo) +
+    (hayArchivo && impresos.length < items.length ? nota(hayBotones ? t.botonesMixto : t.adjuntoMixto) : "");
+  const botones = downloadButtons.map((b, i) => emailButton(b.href, esc(b.label), i > 0)).join("");
 
-  // All-digital orders have no physical timeline; mixed/físico orders do.
-  const progreso = todosDigitales ? digitalBox : (hayDigitales ? digitalBox : "") + timeline(1);
-
-  const accion = hayBotones
-    ? t.accionBotones
-    : todosDigitales
-      ? (conAdjuntos ? t.accionAdjuntos : t.accionPreparando)
-      : t.accionFisico;
-  const intro = `${saludo(nombreCliente, idioma)} ${total > 0 ? t.pago(fmtMonto(total, moneda)) : t.sinPago} ${accion}`;
-
+  const archivoListo = soloDigital && hayArchivo;
   const html = renderEmailShell({
-    logoUrl,
-    idioma,
-    preheader: hayBotones ? t.preBotones : conAdjuntos ? t.preAdjuntos : t.prePago,
-    heading:   t.heading,
-    intro,
-    contentHtml:
-      progreso +
-      summaryCard(items, total, moneda, idioma) +
-      whatsappButton(pedidoId, WHATSAPP, idioma) +
-      pedidoNumero(pedidoId, idioma),
+    logoUrl, idioma, dibujo: "estrella",
+    preheader: sigue,
+    heading:   archivoListo ? t.headingArchivo : t.heading,
+    intro:     saludo(nombreCliente, idioma, `${pago} ${sigue}`),
+    contentHtml: recorrido + botones + detalle(args),
+    pie: piePedido(pedidoId, WHATSAPP, idioma),
   });
-  return { subject: t.asunto(pedidoId.slice(0, 8).toUpperCase()), html };
+  return { subject: archivoListo ? t.asuntoArchivo(nino) : t.asunto(nroPedido(pedidoId)), html };
 }
 
-// ─── 3. En camino ──────────────────────────────────────────────────────────
-export function buildEnCamino({ nombreCliente, pedidoId, nombreNino, logoUrl, esRetiro }: EnCaminoArgs): BuiltEmail {
-  const quien = nombreNino ? `el tablero de ${nombreNino}` : "tu pedido";
-
-  if (esRetiro) {
-    const content =
-      timeline(2, TIMELINE_STEPS_RETIRO) +
-      infoBox(
-        "Coordinamos el retiro",
-        "Te contactamos por WhatsApp para coordinar el día y la ubicación exacta.",
-      ) +
-      whatsappButton(pedidoId, WHATSAPP) +
-      pedidoNumero(pedidoId);
-
-    const html = renderEmailShell({
-      logoUrl,
-      preheader:   "Tu tablero está listo para retirar.",
-      heading:     "Tu tablero está listo para retirar 📦",
-      intro:       `${saludo(nombreCliente)} ${quien} ya está listo. Te escribimos por WhatsApp para coordinar el retiro.`,
-      contentHtml: content,
-    });
-    return { subject: "Tu pedido de Minirutina está listo para retirar 📦", html };
-  }
-
-  const content =
-    timeline(2) +
-    infoBox(
-      "Llega pronto",
-      "Tu pedido ya salió rumbo a tu dirección. Si coordinamos la entrega por WhatsApp, te escribimos para confirmar el horario.",
-    ) +
-    whatsappButton(pedidoId, WHATSAPP) +
-    pedidoNumero(pedidoId);
-
+// ─── 3. En camino / listo para retirar ─────────────────────────────────────
+export function buildEnCamino({ nombreCliente, pedidoId, nombreNino, logoUrl, esRetiro, idioma = "es" }: EnCaminoArgs): BuiltEmail {
+  const t = CAMINO[idioma];
+  const quien = t.quien(escOpc(nombreNino));
   const html = renderEmailShell({
-    logoUrl,
-    preheader:   "Tu pedido va en camino.",
-    heading:     "Tu pedido va en camino 🚚",
-    intro:       `${saludo(nombreCliente)} ${quien} ya está en camino a tu dirección.`,
-    contentHtml: content,
+    logoUrl, idioma, dibujo: esRetiro ? "mochila" : "casa",
+    preheader:   mayus(esRetiro ? t.introRetiro(quien) : t.intro(quien)),
+    heading:     esRetiro ? t.headingRetiro : t.heading,
+    intro:       saludo(nombreCliente, idioma, esRetiro ? t.introRetiro(quien) : t.intro(quien)),
+    contentHtml: timeline(2, esRetiro ? PASOS[idioma].retiro : PASOS[idioma].envio),
+    pie: piePedido(pedidoId, WHATSAPP, idioma),
   });
-  return { subject: "Tu pedido de Minirutina va en camino 🚚", html };
+  const asunto = t.quien(nombreNino?.trim() || null);
+  return { subject: mayus(esRetiro ? t.asuntoRetiro(asunto) : t.asunto(asunto)), html };
 }
 
 // ─── 4. Feedback ───────────────────────────────────────────────────────────
-export function buildFeedback({ nombreCliente, pedidoId, nombreNino, logoUrl }: ShipArgs): BuiltEmail {
-  // Primary CTA always present. Points to the feedback form when configured,
-  // otherwise to the site contact page as a safe interim destination. When it's
-  // the Tally form, append the short order number so it lands in the form's
-  // hidden "pedido" field and each response ties back to its order.
-  const nro = pedidoId.slice(0, 8).toUpperCase();
+export function buildFeedback({ nombreCliente, pedidoId, nombreNino, logoUrl, idioma = "es" }: ShipArgs): BuiltEmail {
+  // El número corto va en el campo oculto "pedido" del formulario, para saber
+  // de qué pedido es cada respuesta. Sin formulario configurado: /contacto.
   const destino = FEEDBACK_URL
-    ? `${FEEDBACK_URL}${FEEDBACK_URL.includes("?") ? "&" : "?"}pedido=${nro}`
+    ? `${FEEDBACK_URL}${FEEDBACK_URL.includes("?") ? "&" : "?"}pedido=${nroPedido(pedidoId)}`
     : `${SITE}/contacto`;
-
-  const content =
-    timeline(3) +
-    infoBox(
-      "¿Nos contás cómo te fue?",
-      `Tu opinión nos ayuda muchísimo${nombreNino ? ` — y nos encantaría saber cómo le está yendo a ${nombreNino} con su tablero` : ""}. Te toma menos de un minuto.`,
-    ) +
-    emailButton(destino, "Dejar mi opinión") +
-    `<div style="height:8px;"></div>` +
-    whatsappButton(pedidoId, WHATSAPP) +
-    pedidoNumero(pedidoId);
-
+  const t = FEEDBACK[idioma];
   const html = renderEmailShell({
-    logoUrl,
-    preheader:   "¡Tu tablero llegó! Contanos cómo te fue.",
-    heading:     "¡Tu tablero llegó! 🎉",
-    intro:       `${saludo(nombreCliente)} esperamos que ${nombreNino ? `${nombreNino} disfrute` : "disfruten"} su nuevo tablero. Nos encantaría saber qué te pareció.`,
-    contentHtml: content,
+    logoUrl, idioma, dibujo: "corazon",
+    preheader:   t.pre,
+    heading:     t.heading,
+    intro:       saludo(nombreCliente, idioma, t.intro(escOpc(nombreNino))),
+    contentHtml: emailButton(destino, t.boton),
+    pie: piePedido(pedidoId, WHATSAPP, idioma),
   });
-  return { subject: "¿Cómo te fue con tu tablero de Minirutina?", html };
+  return { subject: t.asunto(nombreNino?.trim() || null), html };
 }
 
 // ─── 5. Factura ─────────────────────────────────────────────────────────────
-// Manual, from admin — sent whenever the team uploads the invoice for a
-// pedido that requested facturación. `facturaUrl` is a signed Storage URL
-// generated fresh at send time (see actions.ts) so it's always valid for
-// however long the link stays live.
+// Manual, desde el admin, cuando el equipo sube la factura. `facturaUrl` es
+// un link firmado que se genera al enviar (ver actions.ts).
 interface FacturaArgs extends BaseArgs { facturaUrl: string }
-export function buildFactura({ nombreCliente, pedidoId, facturaUrl, logoUrl }: FacturaArgs): BuiltEmail {
-  const content =
-    infoBox("Tu factura está lista 🧾", "Adjuntamos el link para que la descargues cuando quieras.") +
-    emailButton(facturaUrl, "Ver factura") +
-    `<div style="height:8px;"></div>` +
-    whatsappButton(pedidoId, WHATSAPP) +
-    pedidoNumero(pedidoId);
-
+export function buildFactura({ nombreCliente, pedidoId, facturaUrl, logoUrl, idioma = "es" }: FacturaArgs): BuiltEmail {
+  const t = FACTURA[idioma];
   const html = renderEmailShell({
-    logoUrl,
-    preheader:   "Tu factura ya está disponible.",
-    heading:     "Tu factura está lista 🧾",
-    intro:       `${saludo(nombreCliente)} te dejamos la factura de tu pedido en Minirutina.`,
-    contentHtml: content,
+    logoUrl, idioma,
+    preheader:   t.pre,
+    heading:     t.heading,
+    intro:       saludo(nombreCliente, idioma, t.intro),
+    contentHtml: emailButton(facturaUrl, t.boton),
+    pie: piePedido(pedidoId, WHATSAPP, idioma),
   });
-  return { subject: `Tu factura — Minirutina #${pedidoId.slice(0, 8).toUpperCase()}`, html };
+  return { subject: t.asunto(nroPedido(pedidoId)), html };
 }
 
 // ─── Senders (fetch logo, then dispatch) ─────────────────────────────────────

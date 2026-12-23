@@ -10,6 +10,7 @@ import { getPayment, verifyWebhookSignature, pedidoIdFromOrderId } from "@/lib/d
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { enviarPedidoConfirmado, idiomaDePedido, productoLabel } from "@/lib/emails/pedido-emails";
+import { avisoInterno } from "@/lib/emails/template";
 import { generarAdjuntosDigitales } from "@/lib/pdf/adjuntos";
 import { extraerNombre } from "@/lib/contacto";
 import { captureServerEvent } from "@/lib/posthog-server";
@@ -21,12 +22,6 @@ export const runtime = "nodejs";
 // el límite de Vercel podría cortar la función a la mitad (el pedido queda
 // pagado y el email con el PDF no sale). No la hace más lenta: es un tope.
 export const maxDuration = 60;
-
-const NOMBRE_PRODUCTO: Record<string, string> = {
-  rutinas:     "Tablero de Rutinas",
-  recompensas: "Tablero de Recompensas",
-  semana:      "Tablero Semanal",
-};
 
 function extractEmail(contacto?: string | null): string | null {
   if (!contacto) return null;
@@ -98,7 +93,7 @@ export async function POST(req: NextRequest) {
         moneda_pago:       payment.currency ?? "PYG",
       })
       .eq("id", pedidoId)
-      .select("id, nombre_nino, producto, contacto");
+      .select("id, nombre_nino, producto, contacto, costo_envio, cupon_descuento");
 
     if (updErr) {
       console.error("[dlocal/webhook] supabase update error:", updErr);
@@ -109,7 +104,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    const pedido = updated[0] as { id: string; nombre_nino: string; producto: string; contacto?: string | null };
+    const pedido = updated[0] as { id: string; nombre_nino: string; producto: string; costo_envio?: number | null; cupon_descuento?: number | null; contacto?: string | null };
     // Moneda real del cobro: Gs. en Paraguay, ARS/BRL/USD afuera. `montoPyg`
     // queda con su nombre histórico pero va en esa moneda.
     const moneda: Moneda = isMoneda(payment.currency) ? payment.currency : "PYG";
@@ -148,14 +143,6 @@ export async function POST(req: NextRequest) {
     const subjectName = items.length > 1
       ? `${items.length} tableros (${items.map((it) => it.nombre_nino).join(", ")})`
       : `${pedido.nombre_nino} (${productoLabel(pedido.producto)})`;
-    const itemsListHtml = items.length > 0
-      ? `<ul style="margin:0 0 12px;padding-left:18px;font-size:14px;color:#22244ecc;">
-           ${items.map((it) =>
-             `<li>${NOMBRE_PRODUCTO[it.producto] ?? it.producto} — <strong>${it.nombre_nino}</strong>
-              <span style="color:#22244e88;">· ${it.tipo_entrega === "digital" ? "Digital" : "Impreso"} · ${fmtM(it.precio_pyg)}</span></li>`
-           ).join("")}
-         </ul>`
-      : "";
 
     // Team Telegram ping — awaited (serverless can freeze right after the
     // response, killing in-flight fetches) and flagged to PostHog on failure
@@ -252,6 +239,8 @@ export async function POST(req: NextRequest) {
         pedidoId,
         items:         emailItems,
         total:         montoPyg,
+        envio:         Number(pedido.costo_envio) || 0,
+        descuento:     Number(pedido.cupon_descuento) || 0,
         moneda,
         idioma,
         attachments:   adjuntos,
@@ -272,16 +261,22 @@ export async function POST(req: NextRequest) {
     for (const adminEmail of adminEmails) {
       sendEmail({
         to:      adminEmail,
-        subject: `💸 Pago nuevo (dLocal) — ${subjectName}`,
-        html: `<!DOCTYPE html><html><body style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#22244e;padding:24px;">
-          <h2>💸 Pago nuevo</h2>
-          <p>Pedido <strong>#${pedidoId.slice(0,8).toUpperCase()}</strong> ·
-          ${items.length > 1 ? `<strong>${items.length} items</strong>` : `<strong>${pedido.nombre_nino}</strong> — ${productoLabel(pedido.producto)}`}.</p>
-          ${itemsListHtml}
-          <p style="font-size:18px;"><strong>${fmtM(montoPyg)}</strong></p>
-          ${pedido.contacto ? `<p style="font-size:13px;color:#22244e88;">Contacto: ${pedido.contacto}</p>` : ""}
-          <p><a href="https://www.minirutina.com/admin/pedidos/${pedidoId}" style="background:#22244e;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px;">Ver en /admin/pedidos</a></p>
-        </body></html>`,
+        subject: `Pago nuevo: ${subjectName}`,
+        html: avisoInterno({
+          titulo:    "Pago nuevo",
+          destacado: fmtM(montoPyg),
+          filas: [
+            ["Pedido", pedidoId.slice(0, 8).toUpperCase()],
+            ...(items.length > 0
+              ? items.map((it): [string, string] => [
+                  productoLabel(it.producto),
+                  `${it.nombre_nino} · ${it.tipo_entrega === "digital" ? "Digital" : "Impreso"} · ${fmtM(it.precio_pyg)}`,
+                ])
+              : [[productoLabel(pedido.producto), pedido.nombre_nino] as [string, string]]),
+            ["Contacto", pedido.contacto],
+          ],
+          boton: { href: `https://www.minirutina.com/admin/pedidos/${pedidoId}`, label: "Ver el pedido" },
+        }),
       }).catch((e) => console.error("[dlocal/webhook] admin email failed:", e));
     }
 

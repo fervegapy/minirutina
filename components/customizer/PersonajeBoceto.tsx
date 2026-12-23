@@ -6,7 +6,6 @@ import type { Genero } from "@/lib/iconAssets";
 // eligió un accesorio que esa ilustración todavía no muestra. Plano, con los
 // mismos colores que las capas, y con cada accesorio dibujado.
 const LINEA = "#22244e";
-const YESO = "#f4f1ea";
 const AUDIFONO = "#7fb3d5";
 
 export default function PersonajeBoceto({
@@ -37,10 +36,7 @@ export default function PersonajeBoceto({
       <path d="M68 118 Q80 130 92 118" fill="none" stroke={LINEA} strokeOpacity={0.25} strokeWidth={3} strokeLinecap="round" />
       {/* Brazos */}
       <path d="M44 136 Q34 152 44 166" fill="none" stroke={PIEL} strokeWidth={11} strokeLinecap="round" />
-      <path d="M116 136 Q126 152 116 166" fill="none" stroke={tiene("yeso") ? YESO : PIEL} strokeWidth={tiene("yeso") ? 15 : 11} strokeLinecap="round" />
-      {tiene("yeso") && (
-        <path d="M116 136 Q126 152 116 166" fill="none" stroke={LINEA} strokeOpacity={0.3} strokeWidth={2} strokeDasharray="3 5" />
-      )}
+      <path d="M116 136 Q126 152 116 166" fill="none" stroke={PIEL} strokeWidth={11} strokeLinecap="round" />
       {/* Silla de ruedas: ruedas de frente, a los costados */}
       {tiene("silla") && (
         <g stroke={LINEA} strokeWidth={3}>

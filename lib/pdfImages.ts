@@ -118,9 +118,11 @@ export function loadRecompensaImages(idioma?: string | null, personaje?: Persona
   if (V2_ACTIVO) {
     cargarManifiesto();
     for (const g of ["nino", "nina"]) {
-      const src = tryRead(path.join(ICONS_DIR, "v2", "sin", `festejo-${g}.png`));
+      // Con silla de ruedas es otro dibujo (festejo-{g}-silla).
+      const nombre = nombreV2("festejo", g as Genero, personaje) ?? `festejo-${g}`;
+      const src = tryRead(path.join(ICONS_DIR, "v2", "sin", `${nombre}.png`));
       if (src) images[`festejo-${g}`] = src;
-      capasV2(`festejo-${g}`, personaje).forEach((c, i) => {
+      capasV2(nombre, personaje).forEach((c, i) => {
         const capa = tryRead(path.join(ICONS_DIR, "v2", "sin", "capas", `${c}.png`));
         if (capa) images[`festejo-${g}#${i + 1}`] = capa;
       });
