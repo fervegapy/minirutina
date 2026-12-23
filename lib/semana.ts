@@ -196,12 +196,6 @@ export function fichasDePlantillas(ids: string[]): FichaSemana[] {
   }));
 }
 
-// Dibujos para las actividades que crea la familia (provisorios).
-export const EMOJIS_NUEVA = [
-  "⭐", "🏃", "🎹", "🥋", "🏀", "⚾", "🐴", "🧘", "🎤", "🧪", "🙏", "🐶",
-  "🚗", "🏥", "🎒", "📚", "🌳", "🏕️", "🎁", "❤️", "👨‍👩‍👧", "🧑‍🏫", "🎈", "🌙",
-];
-
 export function grupo(id: GrupoSemana): GrupoCatalogo {
   return GRUPOS.find((g) => g.id === id)!;
 }

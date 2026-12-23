@@ -181,7 +181,7 @@ export const productos: Record<string, Producto> = {
       {
         icono: "🎨",
         titulo: "Con sus actividades",
-        desc: "Elegís las actividades de tu familia y podés agregar las que no estén en la lista.",
+        desc: "Elegís las actividades de tu familia. Si falta alguna, nos escribís.",
       },
     ],
     faqs: [

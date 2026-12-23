@@ -19,6 +19,7 @@ import { useIlustracionesV2 } from "@/lib/useIlustracionesV2";
 import { track } from "@/lib/tracking";
 import { metaTrack } from "@/lib/meta-pixel";
 import { useCarrito } from "@/lib/carrito";
+import { waMeUrl } from "@/lib/contacto";
 import { supabase } from "@/lib/supabase";
 import { formatPrecio, precioEn, type PreciosProducto } from "@/lib/mercado";
 import { useWizardPersist } from "@/lib/useWizardPersist";
@@ -26,7 +27,7 @@ import { getCustomizerDict } from "@/lib/i18n/compra";
 import { cn } from "@/lib/utils";
 import s from "./wizard.module.css";
 import {
-  COLOR_FINDE, COLORES_SEMANA, DIAS_CORTOS, DIAS_LARGOS, EMOJIS_NUEVA, FILTROS, GRUPOS, LUGARES_POR_DIA, LUNES_A_VIERNES,
+  COLOR_FINDE, COLORES_SEMANA, DIAS_CORTOS, DIAS_LARGOS, FILTROS, GRUPOS, LUGARES_POR_DIA, LUNES_A_VIERNES,
   MAX_FICHAS, MAX_POR_ACTIVIDAD, MIN_FICHAS, PLANTILLAS, VISIBLES_POR_GRUPO,
   colorDeRopa, diasDe, diasVacios, ejemploArmado, esFinde, fichasDePlantillas, grupo, normalizar, pasaFiltro, textoDias, textoDiasVacios, totalFichas,
   type ActividadCatalogo, type FiltroSemana,
@@ -42,8 +43,9 @@ const PASOS = ["Nombre", "Actividades", "Tu pedido"];
 const COLUMNAS = 3; // de la grilla de actividades: el panel de días se abre debajo de la fila tocada
 
 const clave = (g: GrupoSemana, id: string) => `${g}:${id}`;
-/** Las que agrega la familia. */
+/** Las que agregaba la familia con "Otra" (hasta el 2026-12-23): ya no se pueden, no tienen dibujo. */
 const esCreada = (id: string) => id.startsWith("mia-");
+const FALTA = "¡Hola! Estoy armando el Tablero Semanal y me falta una actividad: ";
 const TARJETA = cn(s.tocable, "h-auto flex-col rounded-3xl bg-white hover:bg-white dark:hover:bg-white aria-expanded:bg-white whitespace-normal border-4 text-[#22244e] hover:text-[#22244e]");
 
 export default function SemanaWizard({ logo }: { logo: ReactNode }) {
@@ -84,13 +86,11 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
   const [partida, setPartida] = useState<string[]>([]);
   const [empezo, setEmpezo] = useState(false);
   // Actividades que la familia agregó, por grupo (para que aparezcan en la grilla).
-  const [creadas, setCreadas] = useState<Record<string, ActividadCatalogo[]>>({});
   const [filtro, setFiltro] = useState<FiltroSemana>("todas");
   const [busqueda, setBusqueda] = useState("");
   const [completos, setCompletos] = useState<GrupoSemana[]>([]);
   // La actividad que tiene abierto el panel de días (clave grupo:id).
   const [abierta, setAbierta] = useState<string | null>(null);
-  const [creando, setCreando] = useState<GrupoSemana | null>(null);
   const [verGrande, setVerGrande] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   useEffect(() => {
@@ -118,22 +118,26 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
 
   const persist = useWizardPersist(
     "wizard:semana-2",
-    { step, nombre, genero, colorElegido, fichas, creadas, personaje, partida, empezo, parte: partes.parte },
+    { step, nombre, genero, colorElegido, fichas, personaje, partida, empezo, parte: partes.parte },
     (d) => {
       partes.restaurar(d.parte, !!d.nombre?.trim() && !!d.genero);
       if (typeof d.nombre === "string") setNombre(d.nombre);
       if (d.genero === "nino" || d.genero === "nina") setGenero(d.genero);
       if (COLORES_SEMANA.some((c) => c.hex === d.colorElegido)) setColorElegido(d.colorElegido ?? null);
-      if (Array.isArray(d.fichas)) setFichas(d.fichas);
+      // Un borrador viejo puede traer actividades propias: se sacan y se vuelve a Actividades.
+      const guardadas = Array.isArray(d.fichas) ? d.fichas : [];
+      const deCatalogo = guardadas.filter((f) => !esCreada(f.id));
+      setFichas(deCatalogo);
       if (Array.isArray(d.partida)) setPartida(d.partida);
       if (d.empezo === true) setEmpezo(true);
       if (d.personaje) setPersonaje(leerPersonaje(d.personaje, d.genero === "nina" ? "nina" : "nino"));
-      if (d.creadas && typeof d.creadas === "object") setCreadas(d.creadas);
-      if (typeof d.step === "number") setStep(Math.min(Math.max(d.step, 0), PASOS.length - 1));
+      if (typeof d.step === "number") setStep(Math.min(Math.max(d.step, 0), deCatalogo.length < guardadas.length ? 1 : PASOS.length - 1));
     },
   );
 
   useEffect(() => { track({ evento: "customizer_started", producto: "semana" }); }, []);
+
+  const escribinos = waMeUrl(process.env.NEXT_PUBLIC_WHATSAPP ?? null, FALTA + busqueda.trim());
 
   // ─── Fichas ────────────────────────────────────────────────────────────────
   const total = totalFichas(fichas);
@@ -159,7 +163,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
     if (total - (actual?.cantidad ?? 0) + n > MAX_FICHAS) { setAviso(`Llegaste a ${MAX_FICHAS} fichas, una por cada lugar del tablero. Sacá alguna para sumar otra.`); return; }
     const nueva: FichaSemana = {
       id: act.id, nombre: act.nombre, emoji: act.emoji, grupo: g,
-      dias: [...entran].sort((a, b) => a - b), cantidad: n, ...(esCreada(act.id) ? { creada: true } : {}),
+      dias: [...entran].sort((a, b) => a - b), cantidad: n,
     };
     setFichas((fs) => {
       const i = fs.findIndex((f) => clave(f.grupo, f.id) === clave(g, act.id));
@@ -256,7 +260,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
   // En "Todas" van las más comunes de cada grupo (más las elegidas) y un botón para ver el resto.
   const q = normalizar(busqueda);
   const secciones = GRUPOS.map((g) => {
-    const todas = [...g.actividades, ...(creadas[g.id] ?? [])].filter(
+    const todas = g.actividades.filter(
       (x) => pasaFiltro(q ? "todas" : filtro, g.id, x.id) && (!q || normalizar(x.nombre).includes(q)),
     );
     const corta = !q && filtro === "todas" && !completos.includes(g.id);
@@ -398,11 +402,9 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
             </div>
 
             {secciones.map(({ g, acts, ocultas }) => {
-              const conOtra = !q && filtro !== "vacaciones" && !ocultas;
-              const cuantas = acts.length + (conOtra ? 1 : 0);
               const i = acts.findIndex((x) => clave(g.id, x.id) === abierta);
               // El panel va al final de la fila de la tarjeta tocada: las tarjetas no se mueven.
-              const finDeFila = i < 0 ? -1 : Math.min(Math.floor(i / COLUMNAS) * COLUMNAS + COLUMNAS - 1, cuantas - 1);
+              const finDeFila = i < 0 ? -1 : Math.min(Math.floor(i / COLUMNAS) * COLUMNAS + COLUMNAS - 1, acts.length - 1);
               const panel = i >= 0 && (
                 <PanelDias
                   key={acts[i]!.id}
@@ -441,13 +443,6 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                         </Fragment>
                       );
                     })}
-                    {conOtra && (
-                      <Button type="button" variant="ghost" onClick={() => setCreando(g.id)} className={cn(s.tocable, "h-auto min-h-32 flex-col gap-1.5 rounded-3xl border-2 border-dashed border-[#22244e]/50 hover:bg-white/30 dark:hover:bg-white/30 text-[#22244e] hover:text-[#22244e] font-semibold text-xs")}>
-                        <Plus className="size-6" aria-hidden />
-                        Otra
-                      </Button>
-                    )}
-                    {finDeFila >= acts.length && panel}
                   </div>
                   {ocultas > 0 && (
                     <Button variant="ghost" onClick={() => setCompletos((c) => [...c, g.id])} className="w-full h-11 mt-2 rounded-full bg-white/50 hover:bg-white dark:hover:bg-white text-[#22244e] hover:text-[#22244e] font-semibold">
@@ -457,14 +452,14 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                 </section>
               );
             })}
-            {secciones.length === 0 && (
-              <div className="text-center py-8">
-                <p className="text-base leading-snug mb-4">No encontramos “{busqueda.trim()}”. Agregala y te confirmamos el dibujo por WhatsApp.</p>
-                <Button onClick={() => setCreando(filtro === "todas" || filtro === "vacaciones" ? "extras" : filtro)} className="h-12 px-6 rounded-full bg-[#22244e] hover:bg-[#22244e] text-white font-semibold">
-                  Agregar una actividad
-                </Button>
-              </div>
-            )}
+            <div className="mt-5 px-2 py-3 text-center">
+              <p className="text-base leading-snug">{secciones.length === 0 ? `No encontramos “${busqueda.trim()}”.` : "¿Falta alguna actividad?"}</p>
+              {escribinos && (
+                <a href={escribinos} target="_blank" rel="noopener noreferrer" className="inline-flex items-center h-11 px-2 text-base font-semibold underline underline-offset-4">
+                  Escribinos por WhatsApp
+                </a>
+              )}
+            </div>
           </div>
           <div className="hidden md:block sticky top-6">
             <TableroSemanaPreview nombre={nombre} color={color} carita={carita} filas={filas} dibujo={dibujo} ancho={290} animado marca />
@@ -535,25 +530,12 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                 <span className="absolute top-1.5 right-1.5 min-w-6 h-6 px-1 grid place-items-center rounded-full bg-[#22244e] text-white text-xs font-semibold">×{f.cantidad}</span>
                 <span className="grid place-items-center size-14 text-3xl">{icono(f.id, f.emoji, "size-full")}</span>
                 <span className="text-xs font-semibold leading-tight">{f.nombre}</span>
-                <span className="text-xs leading-tight">{f.creada ? "Dibujo a confirmar" : f.grupo === "ocasionales" ? "Para cuando toque" : textoDias(diasDe(f))}</span>
+                <span className="text-xs leading-tight">{f.grupo === "ocasionales" ? "Para cuando toque" : textoDias(diasDe(f))}</span>
               </li>
             ))}
           </ul>
-          {fichas.some((f) => f.creada) && <p className="mt-3 px-2 text-sm">Antes de imprimir te escribimos por WhatsApp para confirmar los dibujos que agregaste.</p>}
         </div>
       )}
-
-      <CrearActividad
-        grupoId={creando}
-        onCerrar={() => setCreando(null)}
-        onCrear={(g, act) => {
-          setCreadas((c) => ({ ...c, [g]: [...(c[g] ?? []), act] }));
-          setCompletos((c) => [...c, g]);
-          setBusqueda("");
-          setCreando(null);
-          tocar(g, act);
-        }}
-      />
 
       {/* El tablero en grande, desde la miniatura del celular */}
       <Dialog open={verGrande} onOpenChange={setVerGrande}>
@@ -662,65 +644,5 @@ function Paso({ texto, children }: { texto: string; children: ReactNode }) {
       <span className="shrink-0 w-32 h-24 flex items-center justify-center gap-2">{children}</span>
       <span className="text-base font-medium leading-snug text-pretty md:text-center">{texto}</span>
     </li>
-  );
-}
-
-function CrearActividad({
-  grupoId,
-  onCerrar,
-  onCrear,
-}: {
-  grupoId: GrupoSemana | null;
-  onCerrar: () => void;
-  onCrear: (g: GrupoSemana, act: ActividadCatalogo) => void;
-}) {
-  const [nombre, setNombre] = useState("");
-  const [emoji, setEmoji] = useState(EMOJIS_NUEVA[0]!);
-  // Un solo envío por apertura: un doble toque en "Agregar" creaba dos fichas.
-  const creada = useRef(false);
-  useEffect(() => { if (grupoId) { setNombre(""); setEmoji(EMOJIS_NUEVA[0]!); creada.current = false; } }, [grupoId]);
-
-  return (
-    <Dialog open={!!grupoId} onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogTitle className="text-lg font-bold pr-8">Agregar otra actividad</DialogTitle>
-        <DialogDescription className="sr-only">Nombre y dibujo de la actividad</DialogDescription>
-        <div>
-          <label htmlFor="nueva-act" className="block text-sm font-semibold mb-1.5">Nombre</label>
-          <Input id="nueva-act" value={nombre} maxLength={20} onChange={(e) => setNombre(e.target.value)} placeholder="Ej: Inglés con Ana" className="text-base" />
-          <p className="text-xs text-[#22244e]/50 mt-1">Corto y claro, como lo dirían en casa.</p>
-        </div>
-        <div>
-          <p className="text-sm font-semibold mb-1.5">Dibujo de referencia</p>
-          <div className="grid grid-cols-6 gap-1.5">
-            {EMOJIS_NUEVA.map((e) => (
-              <button
-                key={e}
-                type="button"
-                onClick={() => setEmoji(e)}
-                className={`h-11 min-w-11 rounded-lg border-[1.5px] text-[22px] ${e === emoji ? "border-[#336aea] bg-[#336aea]/10" : "border-[#e5e7eb]"}`}
-              >
-                {e}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-[#22244e]/50 mt-1.5">Es solo una referencia. Antes de imprimir te escribimos por WhatsApp para confirmar la ilustración.</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="flex-1 h-12 rounded-full border-[#e5e7eb] text-[#22244e]" onClick={onCerrar}>Cancelar</Button>
-          <Button
-            className={"flex-1 h-12 rounded-full bg-[#336aea] hover:bg-[#2856c7] text-white font-semibold"}
-            disabled={!nombre.trim()}
-            onClick={() => {
-              if (!grupoId || creada.current) return;
-              creada.current = true;
-              onCrear(grupoId, { id: `mia-${Date.now()}`, nombre: nombre.trim(), emoji });
-            }}
-          >
-            Agregar
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
