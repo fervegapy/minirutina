@@ -8,7 +8,7 @@
 //     El header lo repite recién cuando pasaron las tarjetas (AccionesHeader).
 //   - Formas planas y las ilustraciones de los tableros como stickers, sin
 //     sombras ni gradientes. Las imágenes están en public/home/.
-//   - El Tablero Semanal no aparece: todavía no está a la venta.
+//   - El Tablero Semanal aparece solo en Paraguay (es-py): es impreso y en español.
 //
 // Se sirve en "/", "/en" y "/pt": el middleware reescribe a /v/<variante>
 // según idioma y mercado (ver lib/i18n). Los textos están en
@@ -24,6 +24,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
+import { SEMANA_VISIBLE } from "@/lib/productos";
 import { getHomeDict } from "@/lib/i18n/home";
 import SiteHeader from "@/components/landing/SiteHeader";
 import Footer from "@/components/landing/Footer";
@@ -74,12 +75,12 @@ function Sticker({ src, w, h, deg = 0, className, sizes = "240px" }: {
 
 // La fila de actividades: es el producto contado en dibujos.
 const ACTIVIDADES = [
-  { src: "levantarse", w: 550, h: 510, deg: -5 },
-  { src: "desayunar", w: 426, h: 386, deg: 4 },
-  { src: "cepillarse", w: 426, h: 359, deg: -3 },
-  { src: "mochila", w: 398, h: 426, deg: 6 },
-  { src: "cuento", w: 426, h: 400, deg: -4 },
-  { src: "dormir", w: 388, h: 415, deg: 3 },
+  { src: "2b/levantarse", w: 550, h: 510, deg: -5 },
+  { src: "2b/desayunar", w: 426, h: 386, deg: 4 },
+  { src: "2b/cepillarse", w: 426, h: 359, deg: -3 },
+  { src: "2b/mochila", w: 398, h: 426, deg: 6 },
+  { src: "2b/cuento", w: 426, h: 400, deg: -4 },
+  { src: "2b/dormir", w: 388, h: 415, deg: 3 },
 ];
 
 const FORMAS_PASOS = [
@@ -129,24 +130,34 @@ export default function Home({ params }: { params: { variante: string } }) {
               <p className="mt-3 text-base md:text-lg max-w-sm">{d.cards.rutinas.bajada}</p>
               <span className={cn(BOTON, "mt-6 bg-[#22244e] text-white")}>{d.cta}</span>
             </div>
-            {/* Tres solapas ya cerradas; el personaje ocupa el hueco que dejan. */}
-            <div className="relative px-4 py-8 md:p-12">
-              <Image src={`/home/progreso-${locale}.webp`} alt="" width={1800} height={1273} sizes="(min-width: 1152px) 500px, (min-width: 768px) 48vw, 90vw" quality={90} className="w-full h-auto" />
-              <Sticker src="cepillarse" w={426} h={359} deg={-5} sizes="170px" className="absolute left-[10%] bottom-[9%] w-[28%]" />
+            <div className="p-4 pt-7 md:p-6 md:pl-0">
+              <Image src={`/home/foto-rutinas-${locale}.webp`} alt="" width={1400} height={1050} sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 92vw" quality={85} className="w-full h-auto rounded-[1.75rem]" />
             </div>
           </Link>
 
           <Link href={`${pre}/productos/recompensas`} className={cn(s.producto, "overflow-hidden rounded-[2.25rem] bg-[#f5d78e] md:grid md:grid-cols-[1.2fr_1fr] md:items-center")}>
-            <div className="p-7 pb-0 md:p-12 md:pl-0 md:order-2">
+            <div className="p-7 pb-0 md:p-12 md:pl-4 md:order-2">
               <h2 className={cn(s.titular, "text-[2.5rem] md:text-6xl")}>{d.cards.recompensas.titulo}</h2>
               <p className="mt-3 text-base md:text-lg max-w-sm">{d.cards.recompensas.bajada}</p>
               <span className={cn(BOTON, "mt-6 bg-[#22244e] text-white")}>{d.cta}</span>
             </div>
-            <div className="relative px-7 py-8 md:p-12">
-              <Image src={`/home/recompensas-${locale}.webp`} alt="" width={1000} height={1414} sizes="(min-width: 768px) 340px, 72vw" quality={90} className="w-[84%] max-w-[21rem] h-auto -rotate-3 md:mx-auto" />
-              <Sticker src="familia-vestirse-nina" w={420} h={693} deg={4} sizes="150px" className="absolute right-[5%] bottom-[5%] w-[29%] max-w-36" />
+            <div className="p-4 pt-7 md:p-6 md:pr-0">
+              <Image src={`/home/foto-recompensas-${locale}.webp`} alt="" width={1400} height={1050} sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 92vw" quality={85} className="w-full h-auto rounded-[1.75rem]" />
             </div>
           </Link>
+
+          {SEMANA_VISIBLE && variante === "es-py" && (
+            <Link href="/productos/semana" className={cn(s.producto, "overflow-hidden rounded-[2.25rem] bg-[#a8c8e8] md:grid md:grid-cols-[1fr_1.2fr] md:items-center")}>
+              <div className="p-7 pb-0 md:p-12 md:pr-0">
+                <h2 className={cn(s.titular, "text-[2.5rem] md:text-6xl")}>{d.cards.semana.titulo}</h2>
+                <p className="mt-3 text-base md:text-lg max-w-sm">{d.cards.semana.bajada}</p>
+                <span className={cn(BOTON, "mt-6 bg-[#22244e] text-white")}>{d.cta}</span>
+              </div>
+              <div className="p-4 pt-7 md:p-6 md:pl-0">
+                <Image src="/home/foto-semana-es.webp" alt="" width={1400} height={1050} sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 92vw" quality={85} className="w-full h-auto rounded-[1.75rem]" />
+              </div>
+            </Link>
+          )}
         </section>
 
         {/* ── Tres pasos: acá el número sí informa, es una secuencia ── */}
@@ -197,7 +208,7 @@ export default function Home({ params }: { params: { variante: string } }) {
               <svg viewBox="0 0 320 300" className="absolute inset-0 w-full h-full" aria-hidden>
                 <ellipse cx="160" cy="165" rx="165" ry="112" transform="rotate(-34 160 165)" fill="#a8c5a0" />
               </svg>
-              <Sticker src="agua" w={525} h={550} deg={-3} sizes="300px" className="relative w-[82%] mx-auto" />
+              <Sticker src="2b/agua" w={525} h={550} deg={-3} sizes="300px" className="relative w-[82%] mx-auto" />
             </div>
           </div>
           <ul className="mt-10 md:mt-2 divide-y-2 divide-[#22244e]/10">
@@ -226,7 +237,7 @@ export default function Home({ params }: { params: { variante: string } }) {
       </main>
 
       {/* El footer envuelve el cierre: un solo bloque azul con el panel claro adentro. */}
-      <Footer d={d} locale={locale}>
+      <Footer d={d} locale={locale} semana={SEMANA_VISIBLE && variante === "es-py"}>
         <div className="max-w-3xl mx-auto text-center text-white pt-14 md:pt-20">
           <h2 className={cn(s.titular, "text-[2.6rem] md:text-7xl px-3")}>{d.cierre}</h2>
           <Link href="#productos" className={cn(BOTON, "mt-7 bg-[#faf6e7] text-[#22244e] hover:bg-white")}>{d.cta}</Link>

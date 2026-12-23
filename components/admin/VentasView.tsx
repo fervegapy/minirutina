@@ -24,6 +24,7 @@ const RANGE_LABEL: Record<Range, string> = {
 const PRODUCTO_LABEL: Record<string, string> = {
   rutinas:     "Rutinas",
   recompensas: "Recompensas",
+  semana:      "Semanal",
 };
 
 function fmtGs(n: number) {

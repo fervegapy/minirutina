@@ -62,7 +62,7 @@ const esPy: HomeDict = {
     },
     recompensas: {
       titulo: "Tablero de recompensas",
-      bajada: "10 o 20 pasos hasta el premio que vos elegís. Para instalar un hábito nuevo sin peleas ni castigos.",
+      bajada: "5 o 10 pasos hasta el premio que vos elegís. Para instalar un hábito nuevo sin peleas ni castigos.",
     },
     semana: {
       titulo: "Tablero semanal",
@@ -269,7 +269,7 @@ const en: HomeDict = {
     },
     recompensas: {
       titulo: "Reward chart",
-      bajada: "10 or 20 steps to a reward you choose. To build a new habit without fights or punishments.",
+      bajada: "5 or 10 steps to a reward you choose. To build a new habit without fights or punishments.",
     },
     semana: {
       titulo: "Weekly chart",
@@ -409,7 +409,7 @@ const pt: HomeDict = {
     },
     recompensas: {
       titulo: "Quadro de recompensas",
-      bajada: "10 ou 20 passos até o prêmio que você escolher. Para criar um hábito novo sem brigas nem castigos.",
+      bajada: "5 ou 10 passos até o prêmio que você escolher. Para criar um hábito novo sem brigas nem castigos.",
     },
     semana: {
       titulo: "Quadro semanal",

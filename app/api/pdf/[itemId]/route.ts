@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { generateDigitalBuffer, type PdfData } from "@/lib/pdf/render";
 import type { Genero } from "@/lib/iconAssets";
-import type {
+import type { FichaSemana,
   PersonalizacionRutinas,
   PersonalizacionRecompensas,
 } from "@/types/pedido";
@@ -42,7 +42,7 @@ export async function GET(
   const p = (item.personalizacion ?? {}) as
     & Partial<PersonalizacionRutinas>
     & Partial<PersonalizacionRecompensas>
-    & { genero?: Genero | null; idioma?: string };
+    & { genero?: Genero | null; idioma?: string; fichas?: FichaSemana[] };
 
   const data: PdfData = {
     nombreNino:  item.nombre_nino,
@@ -53,6 +53,8 @@ export async function GET(
     cantidad:    p.cantidad,
     sticker:     p.sticker,
     idioma:      p.idioma,
+    personaje:   p.personaje,
+    fichas:      p.fichas,
   };
 
   // Versión imprenta (frente y dorso) con línea de corte, igual que el

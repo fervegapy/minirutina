@@ -29,7 +29,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return VARIANTES.flatMap((variante) =>
-    ["rutinas", "recompensas", ...(SEMANA_VISIBLE ? ["semana"] : [])].map((slug) => ({ variante, slug })),
+    ["rutinas", "recompensas", ...(SEMANA_VISIBLE && variante === "es-py" ? ["semana"] : [])].map((slug) => ({ variante, slug })),
   );
 }
 
@@ -58,6 +58,7 @@ export default async function ProductoPage({
 }) {
   if (!isVariante(params.variante)) notFound();
   const variante: Variante = params.variante;
+  if (params.slug === "semana" && !(SEMANA_VISIBLE && variante === "es-py")) notFound();
   const locale = localeDeVariante(variante);
   const producto = getProducto(params.slug, variante);
   if (!producto) notFound();
@@ -128,10 +129,10 @@ export default async function ProductoPage({
             <p className="mt-3 text-base md:text-lg leading-relaxed text-pretty">{tagline}</p>
           </div>
 
-          {/* 3 fotos por producto: /public/productos/{slug}-{1,2,3}.png */}
+          {/* 3 fotos por producto: /public/productos/{slug}-{1,2,3}.webp. Al cambiarlas, subir ?v= para que no quede la vieja en caché. */}
           <div className="min-w-0 md:col-start-1 md:row-start-1 md:row-span-3 md:self-center">
             <ProductGallery
-              images={[1, 2, 3].map((n) => `/productos/${params.slug}-${n}.png`)}
+              images={[1, 2, 3].map((n) => `/productos/${params.slug}-${n}.webp?v=2`)}
               alt={nombre}
             />
           </div>
@@ -143,11 +144,8 @@ export default async function ProductoPage({
           </div>
         </section>
 
-        {/* Tablero Semanal: qué es / qué no es / cómo se usa (solo en español por ahora) */}
-        {params.slug === "semana" && locale === "es" && <SemanaExplicacion />}
-
-        {/* Qué es y qué incluye */}
-        <section className="max-w-5xl mx-auto px-3 md:px-6 pt-3 pb-16 md:pb-24 grid gap-3 md:gap-5 md:grid-cols-2">
+        {/* Qué es y qué incluye. El Tablero Semanal (solo en español por ahora) lo cuenta con dibujos. */}
+        {params.slug === "semana" ? <SemanaExplicacion incluye={producto.incluye} fondo={producto.accentColor} /> : <section className="max-w-5xl mx-auto px-3 md:px-6 pt-3 pb-16 md:pb-24 grid gap-3 md:gap-5 md:grid-cols-2">
           <div className="rounded-[2.25rem] bg-white px-6 py-8 md:p-10">
             <h2 className={TITULO}>{ui.queEs}</h2>
             <p className="mt-4 text-base leading-relaxed text-pretty">{producto.descripcion}</p>
@@ -165,10 +163,10 @@ export default async function ProductoPage({
               ))}
             </ul>
           </div>
-        </section>
+        </section>}
       </main>
 
-      <Footer d={d} locale={locale} />
+      <Footer d={d} locale={locale} semana={SEMANA_VISIBLE && variante === "es-py"} />
 
       {/* Precio y botón siempre a la vista en el celular. Es sticky y va al
           final para no tapar el footer. */}

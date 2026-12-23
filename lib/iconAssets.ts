@@ -40,7 +40,7 @@ export function iconDir(idioma?: string | null): string {
 // usan si NEXT_PUBLIC_ILUSTRACIONES_V2=1; si una ilustración todavía no está
 // publicada, se sigue viendo la actual. Así se puede ir cargando de a poco.
 export interface InfoV2 {
-  pelo?: string[]; ropa?: string[]; idiomas?: string[];
+  piel?: string[]; pelo?: string[]; ropa?: string[]; idiomas?: string[];
   /** Accesorios de tipo "capa" que se pudieron dibujar sobre esta ilustración. */
   accesorios?: string[];
   /** Manifiestos viejos: antes solo había anteojos. */
@@ -88,6 +88,8 @@ export function capasV2(nombre: string, personaje?: Personaje | null): string[] 
   const info = V2[nombre];
   if (!info || !personaje) return [];
   const capas: string[] = [];
+  // La piel va primero: el pelo, la ropa y los accesorios se apoyan encima.
+  if (info.piel?.includes(personaje.piel)) capas.push(`${nombre}.piel-${personaje.piel}`);
   if (info.pelo?.includes(personaje.pelo)) capas.push(`${nombre}.pelo-${personaje.pelo}`);
   if (info.ropa?.includes(personaje.ropa)) capas.push(`${nombre}.ropa-${personaje.ropa}`);
   const disponibles = info.accesorios ?? (info.anteojos ? ["anteojos"] : []);
@@ -146,6 +148,12 @@ export function iconUrl(id: string, genero?: Genero | null, idioma?: string | nu
  */
 export function muestraPersonajeV2(genero: Genero, personaje?: Personaje | null): IlustracionV2 | null {
   if (!V2_ACTIVO) return null;
+  // La silla de ruedas y el yeso cambian la pose: tienen su propio dibujo.
+  const variante = VARIANTES.slice().reverse().find((acc) => personaje?.accesorios.includes(acc) && V2[`muestra-${genero}-${acc}`]);
+  if (variante) {
+    const n = `muestra-${genero}-${variante}`;
+    return { src: `/icons/v2/sin/${n}.png`, capas: capasV2(n, personaje).map((c) => `/icons/v2/sin/capas/${c}.png`) };
+  }
   // De cuerpo entero, para que también se vea el color de la ropa.
   const nombre = V2[`agua-${genero}`]?.ropa?.length
     ? `agua-${genero}`
@@ -156,5 +164,6 @@ export function muestraPersonajeV2(genero: Genero, personaje?: Personaje | null)
   // Si eligió algo que ese dibujo todavía no muestra (silla de ruedas, por
   // ejemplo), el selector usa el dibujo provisional, que sí lo muestra.
   if (accesoriosSinDibujo(nombre, personaje).length) return null;
-  return { src: `/icons/v2/sin/${nombre}.png`, capas: capasV2(nombre, personaje).map((c) => `/icons/v2/sin/capas/${c}.png`) };
+  const dir = nombre.startsWith("agua-") ? "/icons/v2/grande" : "/icons/v2/sin";
+  return { src: `${dir}/${nombre}.png`, capas: capasV2(nombre, personaje).map((c) => `${dir}/capas/${c}.png`) };
 }

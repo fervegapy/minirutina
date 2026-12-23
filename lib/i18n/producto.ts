@@ -83,12 +83,12 @@ const COPY: Record<Exclude<Variante, "es-py">, Record<string, CopyProducto>> = {
       nombre: productos.recompensas!.nombre,
       tagline: "Motivá a tu hijo a lograr lo que se proponga, paso a paso.",
       descripcion:
-        "Un tablero digital con 10 o 20 pasos, vos elegís cuántos, donde tu hijo va juntando figuritas hasta llegar a la recompensa que definas. Las figuritas las elegís vos y se consiguen aparte. Funciona mejor que los castigos: los chicos se enganchan, quieren llenar el tablero y el hábito se instala solo. Lo recibís por email apenas confirmás el pago, listo para imprimir en tu casa o en cualquier imprenta.",
+        "Un tablero digital con 5 o 10 pasos, vos elegís cuántos, donde tu hijo va juntando figuritas hasta llegar a la recompensa que definas. Las figuritas las elegís vos y se consiguen aparte. Funciona mejor que los castigos: los chicos se enganchan, quieren llenar el tablero y el hábito se instala solo. Lo recibís por email apenas confirmás el pago, listo para imprimir en tu casa o en cualquier imprenta.",
       paraQuien: productos.recompensas!.paraQuien,
       incluye: [
         "1 tablero digital en PDF de alta resolución",
         "Nombre de tu niño",
-        "Cantidad de pasos a elección (10 o 20)",
+        "Cantidad de pasos a elección (5 o 10)",
         "Color a elección",
         "Tamaño A4, se ajusta a Letter u otros formatos al imprimir",
         "Lo recibís por email en minutos",
@@ -116,13 +116,13 @@ const COPY: Record<Exclude<Variante, "es-py">, Record<string, CopyProducto>> = {
       nombre: "Reward chart",
       tagline: "Motivate your child to reach any goal, one step at a time.",
       descripcion:
-        "A digital chart with 10 or 20 steps, you choose how many, where your child collects stickers until reaching the reward you set. You pick the stickers and get them separately. It works better than punishments: kids get hooked, they want to fill the chart and the habit sticks. It arrives by email as soon as you pay, ready to print at home or at any print shop.",
+        "A digital chart with 5 or 10 steps, you choose how many, where your child collects stickers until reaching the reward you set. You pick the stickers and get them separately. It works better than punishments: kids get hooked, they want to fill the chart and the habit sticks. It arrives by email as soon as you pay, ready to print at home or at any print shop.",
       paraQuien:
         "For kids aged 3 to 9. Ideal for building a new habit, getting through a tough moment (weaning, a move, a new sibling) or simply as an everyday motivation system.",
       incluye: [
         "1 high-resolution PDF chart",
         "Your child's name",
-        "Number of steps of your choice (10 or 20)",
+        "Number of steps of your choice (5 or 10)",
         "Color of your choice",
         "A4 size, scales to Letter or other sizes when printing",
         "Delivered by email in minutes",
@@ -150,13 +150,13 @@ const COPY: Record<Exclude<Variante, "es-py">, Record<string, CopyProducto>> = {
       nombre: "Quadro de recompensas",
       tagline: "Motive seu filho a conquistar o que quiser, passo a passo.",
       descripcion:
-        "Um quadro digital com 10 ou 20 passos, você escolhe quantos, onde seu filho vai juntando figurinhas até chegar à recompensa que você definir. As figurinhas você escolhe e consegue à parte. Funciona melhor que castigos: as crianças se engajam, querem completar o quadro e o hábito se instala sozinho. Chega no seu e-mail assim que você paga, pronto para imprimir em casa ou em qualquer gráfica.",
+        "Um quadro digital com 5 ou 10 passos, você escolhe quantos, onde seu filho vai juntando figurinhas até chegar à recompensa que você definir. As figurinhas você escolhe e consegue à parte. Funciona melhor que castigos: as crianças se engajam, querem completar o quadro e o hábito se instala sozinho. Chega no seu e-mail assim que você paga, pronto para imprimir em casa ou em qualquer gráfica.",
       paraQuien:
         "Para crianças de 3 a 9 anos. Ideal para criar um hábito novo, atravessar um momento difícil (desmame, mudança, irmãozinho novo) ou simplesmente como sistema de motivação do dia a dia.",
       incluye: [
         "1 quadro em PDF de alta resolução",
         "Nome do seu filho",
-        "Quantidade de passos à escolha (10 ou 20)",
+        "Quantidade de passos à escolha (5 ou 10)",
         "Cor à escolha",
         "Tamanho A4, ajusta para Carta ou outros tamanhos ao imprimir",
         "Chega no seu e-mail em minutos",

@@ -7,6 +7,7 @@ import { extraerNombre } from "@/lib/contacto";
 const PRODUCTO_LABEL: Record<string, string> = {
   rutinas: "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
+  semana: "Tablero Semanal",
 };
 
 // Pickup logistics — edit here if hours or the maps link ever change.

@@ -2,7 +2,7 @@
 
 ## What is Minirutina
 
-Minirutina is a Paraguayan e-commerce for personalized printed routine boards for children aged 2–9. Parents customize a board online (child's name, gender, activity icons, accent color), get a real PDF preview, pay through the checkout, and Minirutina prints it on 300g coated cardstock with matte lamination and ships it (or has it ready for pickup) within 48 business hours. Two products are active today: **Rutinas** (day + night routine, two boards in one) and **Recompensas** (reward chart, 10 or 20 steps). A third slug, **Semana**, exists in legacy data/copy but has no customizer built — it is not sold.
+Minirutina is a Paraguayan e-commerce for personalized printed routine boards for children aged 2–9. Parents customize a board online (child's name, gender, activity icons, accent color), get a real PDF preview, pay through the checkout, and Minirutina prints it on 300g coated cardstock with matte lamination and ships it (or has it ready for pickup) within 48 business hours. Three products are active today: **Rutinas** (day + night routine, two boards in one), **Recompensas** (reward chart, 5 or 10 steps) and **Semana** ("Tablero Semanal", A3 weekly board with loose velcro cards; sold only in Paraguay, Spanish only — see `SEMANA_VISIBLE` in `lib/productos.ts`).
 
 ---
 
@@ -91,7 +91,7 @@ supabase/
 |---|---|---|---|
 | Tablero de Rutinas | `rutinas` | `/personalizar/rutinas` | Nombre (+género) → Color → Mañana (7 íconos) → Noche (7 íconos) → Vista previa |
 | Tablero de Recompensas | `recompensas` | `/personalizar/recompensas` | Nombre (+género) → Cantidad (10 o 20) → Sticker → Vista previa |
-| ~~Plan de la Semana~~ | `semana` | — | No tiene customizer construido. No se vende — no lo trates como producto activo. |
+| Tablero Semanal | `semana` | `/personalizar/semana` | Nombre (+personaje) → Actividades → Tu pedido |
 
 Product metadata (name, tagline, price, FAQs, benefits) lives in `lib/productos.ts`. `Producto` type only carries `precioDesde` as display copy — the real, editable prices live in the Supabase `precios` table (managed from `/admin/cms`) and are fetched dynamically; the value in `productos.ts` is display fallback, not the source of truth.
 
@@ -188,7 +188,6 @@ WhatsApp contact elements use `#25D366`.
 
 ## What's Pending
 
-- **"Plan de la Semana"**: not built. Legacy slug/copy only — don't design new features assuming it's sellable.
 - **Testimonials on the landing**: `components/landing/Testimonial.tsx` exists (with real testimonial fallback content) but isn't imported into `app/page.tsx` yet.
 - **Real illustrations**: several customizer activities still fall back to emoji in `lib/iconAssets.ts` instead of a custom illustration.
 

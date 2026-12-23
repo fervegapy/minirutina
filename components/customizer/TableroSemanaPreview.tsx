@@ -1,20 +1,25 @@
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { DIAS_LARGOS, LUGARES_POR_DIA } from "@/lib/semana";
+import FlechaHoy from "./FlechaHoy";
+import s from "./wizard.module.css";
+import { COLOR_FINDE, DIAS_LARGOS, LUGARES_POR_DIA, esFinde } from "@/lib/semana";
 
 // Las mismas tipografías que el PDF de los tableros.
 const figtree = localFont({ src: "../../public/fonts/Figtree-Bold.woff", weight: "700", display: "swap" });
 const kg = localFont({ src: "../../public/fonts/KGPrimaryPenmanship.ttf", display: "swap" });
 
-// Tablero A3 en miniatura, como se imprime: vacío, con un velcro en cada
-// lugar. Si se pasan `filas`, muestra un ejemplo de cómo podría quedar armado.
-// `ancho` (en px) escala todo, para la vista chica y la ampliada.
+// Tablero A3 en miniatura, con las mismas medidas que components/pdf/SemanaPDF.tsx:
+// vacío, con un velcro en cada lugar. Si se pasan `filas`, muestra un ejemplo de
+// cómo podría quedar armado. `ancho` (en px) escala todo.
 export default function TableroSemanaPreview({
   nombre,
   color,
   filas,
   ancho = 288,
   dibujo,
+  carita,
+  marca = false,
+  animado = false,
 }: {
   nombre: string;
   color: string;
@@ -22,52 +27,71 @@ export default function TableroSemanaPreview({
   ancho?: number;
   /** Dibuja una ficha (la ilustración del personaje elegido). Sin esto, o si devuelve null, va el emoji. */
   dibujo?: (id: string) => ReactNode;
+  /** La cabeza del nene o la nena, para el encabezado. */
+  carita?: ReactNode;
+  /** Marca de agua encima, para la vista en grande. */
+  marca?: boolean;
+  /** Cada ficha nueva entra con un saltito. */
+  animado?: boolean;
 }) {
-  const tinte = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, white)`;
-  const u = ancho / 288; // 1 = tamaño de referencia
+  const mm = ancho / 297;
+  const velcro = { width: 11.5 * mm, height: 11.5 * mm };
+  const largo = Math.max(nombre.trim().length, 1);
   return (
     <div
-      className="bg-white border border-[#e5e7eb] rounded-lg flex flex-col"
-      style={{ width: ancho, aspectRatio: "297 / 420", padding: `${12 * u}px ${8 * u}px ${8 * u}px` }}
+      className="relative select-none [&_img]:pointer-events-none [&_img]:[-webkit-touch-callout:none] bg-white border border-[#e5e7eb] rounded-lg flex flex-col overflow-hidden"
+      style={{ width: ancho, aspectRatio: "297 / 420", padding: `0 ${9 * mm}px ${9 * mm}px` }}
     >
-      <p className={`${kg.className} text-center leading-none text-[#7A9080]`} style={{ fontSize: 18 * u }}>La semana de</p>
-      <p className={`${figtree.className} text-center leading-tight text-[#3D5240] truncate`} style={{ fontSize: 36 * u, marginBottom: 8 * u }}>
-        {nombre.trim() || "…"}
-      </p>
-      <div className="flex-1 flex flex-col" style={{ gap: 4 * u }}>
+      <div className="flex items-center justify-center shrink-0" style={{ height: 84 * mm, gap: 9 * mm }}>
+        {carita && <span className="block shrink-0" style={{ width: 56 * mm, height: 56 * mm }}>{carita}</span>}
+        <div className="min-w-0">
+          <p className={`${kg.className} leading-none`} style={{ fontSize: 13.4 * mm, color: `color-mix(in srgb, ${color} 62%, black)` }}>La semana de</p>
+          <p className={`${figtree.className} leading-tight tracking-tight text-[#22244e] truncate`} style={{ fontSize: Math.min(32, 110 / (largo * 0.58)) * mm }}>
+            {nombre.trim() || "…"}
+          </p>
+        </div>
+      </div>
+      <div className="flex-1 flex flex-col min-h-0" style={{ gap: 3.2 * mm }}>
         {DIAS_LARGOS.map((dia, i) => (
           <div
             key={dia}
-            className="flex-1 flex items-center"
-            style={{ backgroundColor: tinte(i >= 5 ? 45 : 22), gap: 3 * u, padding: `0 ${4 * u}px`, borderRadius: 5 * u }}
+            className="flex-1 min-h-0 flex items-center"
+            style={{ backgroundColor: `color-mix(in srgb, ${esFinde(i) ? COLOR_FINDE : color} 30%, white)`, borderRadius: 8 * mm }}
           >
             <span
-              className={`${figtree.className} h-[70%] shrink-0 bg-white text-[#3D5240] flex items-center justify-center`}
-              style={{ width: 54 * u, fontSize: 10.5 * u, borderRadius: 4 * u }}
+              className={`${figtree.className} h-full shrink-0 text-[#22244e] relative flex flex-col items-center leading-none`}
+              style={{ width: 44 * mm, paddingTop: 8.5 * mm, fontSize: 6.7 * mm, borderRadius: 8 * mm, backgroundColor: esFinde(i) ? COLOR_FINDE : color }}
             >
               {dia}
+              <span className="absolute rounded-full bg-white" style={{ ...velcro, top: 21.5 * mm, left: 16.25 * mm }} />
+              {filas && i === 1 && <span className="absolute" style={{ top: 18.5 * mm, left: 4 * mm }}><FlechaHoy ancho={36 * mm} /></span>}
             </span>
-            {Array.from({ length: LUGARES_POR_DIA }, (_, j) => {
-              const ficha = filas?.[i]?.[j];
-              return (
-                <span
-                  key={j}
-                  className="flex-1 aspect-square max-h-[80%] flex items-center justify-center leading-none"
-                  style={{
-                    borderRadius: 3 * u,
-                    fontSize: 17 * u,
-                    ...(ficha
-                      ? { backgroundColor: "#fff", border: "1px solid #ddd" }
-                      : { backgroundColor: tinte(8), border: `1px dashed ${tinte(70)}` }),
-                  }}
-                >
-                  {ficha ? dibujo?.(ficha.id) ?? ficha.emoji : <span className="w-[30%] aspect-square rounded-full bg-white border border-[#e2e2e2]" />}
-                </span>
-              );
-            })}
+            <span className="flex-1 flex items-center justify-evenly">
+              {Array.from({ length: LUGARES_POR_DIA }, (_, j) => {
+                const ficha = filas?.[i]?.[j];
+                return (
+                  <span
+                    key={ficha ? ficha.id : j}
+                    className={`flex items-center justify-center leading-none ${ficha ? "bg-white" : ""} ${ficha && animado ? s.salta : ""}`}
+                    style={{ width: 33 * mm, height: 33 * mm, fontSize: 20 * mm, borderRadius: 5 * mm }}
+                  >
+                    {ficha ? dibujo?.(ficha.id) ?? ficha.emoji : <span className="rounded-full bg-white" style={velcro} />}
+                  </span>
+                );
+              })}
+            </span>
           </div>
         ))}
       </div>
+      {marca && (
+        <span aria-hidden className={`${figtree.className} absolute inset-0 overflow-hidden pointer-events-none flex flex-col justify-around`}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <span key={i} className="block whitespace-nowrap -ml-[30%] -rotate-[18deg] tracking-widest" style={{ fontSize: 10 * mm, color: i % 2 ? "rgb(34 36 78 / 0.24)" : "rgb(34 36 78 / 0.16)" }}>
+              {"VISTA PREVIA · mini rutina · ".repeat(5)}
+            </span>
+          ))}
+        </span>
+      )}
     </div>
   );
 }

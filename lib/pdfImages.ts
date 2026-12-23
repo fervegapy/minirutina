@@ -39,6 +39,12 @@ const RECOMPENSAS_KEYS = [
   "circulo-nina",
 ];
 
+/** Lo publicado se lee en cada PDF: lo que se publique después queda disponible sin reiniciar. */
+function cargarManifiesto() {
+  try { setManifiestoV2(JSON.parse(fs.readFileSync(path.join(ICONS_DIR, "v2", "manifiesto.json"), "utf8"))); }
+  catch { setManifiestoV2({}); }
+}
+
 // `idioma`: las ilustraciones traen la etiqueta dibujada en español; las de
 // inglés y portugués están en subcarpetas (public/icons/en/…). Si falta una
 // traducida se usa la original antes que dejar el hueco.
@@ -52,22 +58,21 @@ export function loadImages(
   const dir = iconDir(idioma);
   const V2_DIR = path.join(ICONS_DIR, "v2");
   if (V2_ACTIVO) {
-    // Se lee en cada PDF: lo que se publique después queda disponible sin reiniciar.
-    try { setManifiestoV2(JSON.parse(fs.readFileSync(path.join(V2_DIR, "manifiesto.json"), "utf8"))); }
-    catch { setManifiestoV2({}); }
+    cargarManifiesto();
   }
 
   for (const id of iconIds) {
-    // Set nuevo (v2): en inglés y portugués usa la ficha traducida de
-    // v2/{en,pt}/ (si no está, la ilustración actual de ese idioma). Las capas
-    // del personaje (pelo, ropa, accesorios) son las mismas en todos los idiomas
-    // y van como `${id}#1`, `${id}#2`…, para apilar encima.
+    // Set nuevo (v2): el mismo dibujo en todos los idiomas. Las capas
+    // del personaje (pelo, ropa, accesorios)
+    // van como `${id}#1`, `${id}#2`…, para apilar encima.
     const v2 = nombreV2(id, genero, personaje);
-    const baseV2 = v2 && tryRead(path.join(V2_DIR, dir, `${v2}.png`));
+    // El dibujo solo, sin la etiqueta: el nombre lo escribe el PDF (lib/pdf/etiquetas.ts).
+    const baseV2 = v2 && tryRead(path.join(V2_DIR, "sin", `${v2}.png`));
     if (v2 && baseV2) {
       images[id] = baseV2;
+      images[`${id}@sola`] = "1";
       capasV2(v2, personaje).forEach((c, i) => {
-        const capa = tryRead(path.join(V2_DIR, "capas", `${c}.png`));
+        const capa = tryRead(path.join(V2_DIR, "sin", "capas", `${c}.png`));
         if (capa) images[`${id}#${i + 1}`] = capa;
       });
       continue;
@@ -85,11 +90,15 @@ export function loadImages(
   }
 
   for (const key of DECO_KEYS) {
-    // En el set nuevo hay un solo sol y una sola luna: sirven para los dos lados.
-    const src =
-      (V2_ACTIVO && tryRead(path.join(V2_DIR, "sin", `${key.replace("-right", "-left")}.png`))) ||
-      tryRead(path.join(DECO_DIR, `${key}.png`));
+    const src = tryRead(path.join(DECO_DIR, `${key}.png`));
     if (src) images[`deco:${key}`] = src;
+  }
+  // Set nuevo: el sol y la luna del encabezado.
+  if (V2_ACTIVO) {
+    for (const [momento, archivo] of [["manana", "sol-feliz"], ["noche", "luna-noche"]] as const) {
+      const src = tryRead(path.join(V2_DIR, "sin", `${archivo}.png`));
+      if (src) images[`deco:${momento}`] = src;
+    }
   }
 
   return images;
@@ -97,7 +106,7 @@ export function loadImages(
 
 /** Loads the Tablero de Recompensas asset set. Keys come back without prefix.
  *  "comienza aquí" y "¡lo lograste!" tienen versión por idioma. */
-export function loadRecompensaImages(idioma?: string | null): Record<string, string> {
+export function loadRecompensaImages(idioma?: string | null, personaje?: Personaje | null): Record<string, string> {
   const images: Record<string, string> = {};
   const dir = iconDir(idioma);
   for (const key of RECOMPENSAS_KEYS) {
@@ -105,6 +114,17 @@ export function loadRecompensaImages(idioma?: string | null): Record<string, str
       (dir && tryRead(path.join(RECOMPENSAS_DIR, dir, `${key}.png`))) ||
       tryRead(path.join(RECOMPENSAS_DIR, `${key}.png`));
     if (src) images[key] = src;
+  }
+  if (V2_ACTIVO) {
+    cargarManifiesto();
+    for (const g of ["nino", "nina"]) {
+      const src = tryRead(path.join(ICONS_DIR, "v2", "sin", `festejo-${g}.png`));
+      if (src) images[`festejo-${g}`] = src;
+      capasV2(`festejo-${g}`, personaje).forEach((c, i) => {
+        const capa = tryRead(path.join(ICONS_DIR, "v2", "sin", "capas", `${c}.png`));
+        if (capa) images[`festejo-${g}#${i + 1}`] = capa;
+      });
+    }
   }
   return images;
 }

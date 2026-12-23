@@ -84,7 +84,7 @@ export default async function Productos() {
                 style={{ backgroundColor: p.accent + "22" }}
               >
                 <Image
-                  src={`/productos/${p.slug}.png`}
+                  src={`/productos/${p.slug}.webp?v=2`}
                   alt={p.nombre}
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import BotonFeedback from "@/components/feedback/BotonFeedback";
 import { cn } from "@/lib/utils";
 import { prefijo, type Locale } from "@/lib/i18n";
 import s from "./wizard.module.css";
@@ -13,6 +14,8 @@ interface Props {
   /** "Tablero de Rutinas de Mati" */
   tablero: string;
   paso: number;
+  /** Pantalla dentro del paso (0 = la primera). Anima el cambio y muestra «Atrás» en el primer paso. */
+  pantalla?: number;
   total: number;
   pasoDe: (n: number, total: number) => string;
   titulo: string;
@@ -30,32 +33,38 @@ interface Props {
   siguiente: string;
   onSiguiente: () => void;
   siguienteDisabled?: boolean;
+  /** La pantalla avanza sola al elegir: no lleva botón. */
+  sinSiguiente?: boolean;
   children: React.ReactNode;
 }
 
 /** Marco común de los personalizadores: progreso, panel de color y botones. */
 export default function WizardShell({
-  idioma, logo, tablero, paso, total, pasoDe, titulo, bajada, fondo, oscuro = false, adorno,
-  bandeja, aviso, atras, onAtras, siguiente, onSiguiente, siguienteDisabled, children,
+  idioma, logo, tablero, paso, pantalla = 0, total, pasoDe, titulo, bajada, fondo, oscuro = false, adorno,
+  bandeja, aviso, atras, onAtras, siguiente, onSiguiente, siguienteDisabled, sinSiguiente = false, children,
 }: Props) {
   const h1 = useRef<HTMLHeadingElement>(null);
-  const anterior = useRef(paso);
-  const volviendo = paso < anterior.current;
+  const orden = paso * 10 + pantalla;
+  const anterior = useRef(orden);
+  const volviendo = orden < anterior.current;
 
   // Cada paso arranca arriba, y el lector de pantalla lee el título nuevo.
   useEffect(() => {
-    if (anterior.current === paso) return;
-    anterior.current = paso;
+    if (anterior.current === orden) return;
+    anterior.current = orden;
     window.scrollTo(0, 0);
     h1.current?.focus({ preventScroll: true });
-  }, [paso]);
+  }, [orden]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#faf6e7] text-[#22244e]">
       <header className="w-full max-w-4xl mx-auto px-5 pt-2">
         <div className="h-14 flex items-center justify-between gap-4">
           <Link href={prefijo(idioma) || "/"} className="flex items-center h-10 shrink-0">{logo}</Link>
-          <p className="text-sm font-medium tabular-nums">{pasoDe(paso + 1, total)}</p>
+          <div className="flex items-center gap-1">
+            <BotonFeedback idioma={idioma} />
+            <p className="text-sm font-medium tabular-nums whitespace-nowrap">{pasoDe(paso + 1, total)}</p>
+          </div>
         </div>
         <div className="flex gap-1.5" aria-hidden>
           {Array.from({ length: total }, (_, i) => (
@@ -71,7 +80,7 @@ export default function WizardShell({
           className={cn("flex-1 rounded-[2.25rem] px-4 py-7 md:p-10 transition-colors duration-500", oscuro && "text-white")}
           style={{ backgroundColor: fondo }}
         >
-          <div key={paso} className={s.paso} style={{ "--desde": volviendo ? "-28px" : "28px" } as React.CSSProperties}>
+          <div key={orden} className={s.paso} style={{ "--desde": volviendo ? "-28px" : "28px" } as React.CSSProperties}>
             <div className="px-2 flex items-center justify-between gap-3">
               <p className="text-sm font-medium truncate">{tablero}</p>
               {adorno}
@@ -88,18 +97,18 @@ export default function WizardShell({
           {aviso && <p role="alert" className="mb-2 text-sm font-medium text-center text-[#a3281f]">{aviso}</p>}
           {bandeja}
           <div className="flex gap-3">
-            {paso > 0 && (
+            {orden > 0 && (
               <Button variant="ghost" onClick={onAtras} className="h-14 px-5 rounded-full text-base font-semibold bg-[#22244e]/8 hover:bg-[#22244e]/15 dark:hover:bg-[#22244e]/15">
                 {atras}
               </Button>
             )}
-            <Button
+            {!sinSiguiente && <Button
               onClick={onSiguiente}
               disabled={siguienteDisabled}
               className="h-14 px-8 flex-1 md:flex-none md:ml-auto rounded-full text-base font-semibold bg-[#336aea] hover:bg-[#2856c7] text-white disabled:bg-[#22244e]/12 disabled:text-[#22244e]/70 disabled:opacity-100"
             >
               {siguiente}
-            </Button>
+            </Button>}
           </div>
         </div>
       </div>

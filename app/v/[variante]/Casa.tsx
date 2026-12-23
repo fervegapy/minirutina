@@ -10,6 +10,8 @@ import s from "./home.module.css";
 
 const ANCHO = 400;
 const ALTO = 446;
+const TECHO = "#dc8064";
+const TEJAS = "#c56a4f";
 
 // x: borde izquierdo · piso: dónde apoya · w: ancho en la escena.
 const PERSONAS = [
@@ -27,9 +29,14 @@ export default function Casa({ className }: { className?: string }) {
         <ellipse cx="200" cy="425" rx="200" ry="21" fill="#a8c5a0" />
         {/* Techo y chimenea */}
         <rect x="298" y="26" width="30" height="66" rx="4" fill="#22244e" />
-        <path d="M20 104 200 12l180 92Z" fill="#336aea" stroke="#336aea" strokeWidth="16" strokeLinejoin="round" />
-        <circle cx="200" cy="66" r="19" fill="#f5d78e" />
-        <path d="M200 47v38M181 66h38" stroke="#336aea" strokeWidth="4" />
+        <path d="M20 104 200 12l180 92Z" fill={TECHO} stroke={TECHO} strokeWidth="16" strokeLinejoin="round" />
+        {/* Tejas: filas de curvas corridas media teja */}
+        <pattern id="tejas" width="24" height="26" patternUnits="userSpaceOnUse">
+          <path d="M0 3a12 9 0 0 0 24 0M-12 16a12 9 0 0 0 24 0a12 9 0 0 0 24 0" fill="none" stroke={TEJAS} strokeWidth="2.5" strokeLinecap="round" />
+        </pattern>
+        <path d="M20 104 200 12l180 92Z" fill="url(#tejas)" />
+        <circle cx="200" cy="66" r="19" fill="#f5d78e" stroke={TECHO} strokeWidth="8" />
+        <path d="M200 47v38M181 66h38" stroke={TECHO} strokeWidth="4" />
         {/* Paredes */}
         <rect x="24" y="106" width="352" height="318" rx="10" fill="#fff" />
         {/* Mañana */}

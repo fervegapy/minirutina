@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Package, BarChart3, Search, FileText, ImageIcon, TrendingUp, Truck, Mail, Ticket, CreditCard, LogOut, Menu, X, Kanban } from "lucide-react";
+import { Package, BarChart3, Search, FileText, ImageIcon, TrendingUp, Truck, Mail, Ticket, CreditCard, LogOut, Menu, X, Kanban, MessageSquarePlus } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/ventas",      label: "Ventas",      Icon: BarChart3 },
   { href: "/admin/intenciones", label: "Intenciones", Icon: Search },
   { href: "/admin/mensajes",    label: "Mensajes",    Icon: Mail },
+  { href: "/admin/feedback",    label: "Feedback",    Icon: MessageSquarePlus },
   { href: "/admin/cupones",      label: "Cupones",        Icon: Ticket },
   { href: "/admin/pagos",        label: "Pagos · dLocal", Icon: CreditCard },
   { href: "/admin/kanban",       label: "Kanban",         Icon: Kanban },

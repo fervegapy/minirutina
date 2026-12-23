@@ -44,7 +44,7 @@ const BADGE_CLS: Record<EstadoPedido, string> = {
 };
 
 type FiltroEstado   = "todos" | EstadoPedido;
-type FiltroProducto = "todos" | "rutinas" | "recompensas";
+type FiltroProducto = "todos" | "rutinas" | "recompensas" | "semana";
 type FiltroTipo     = "todos" | "fisico" | "digital";
 
 const formatoFecha = (iso: string) =>
@@ -109,6 +109,7 @@ export default function PedidosList({ pedidos }: { pedidos: Pedido[] }) {
                 { value: "todos",       label: "Producto: todos" },
                 { value: "rutinas",     label: "Rutinas" },
                 { value: "recompensas", label: "Recompensas" },
+                { value: "semana",      label: "Semanal" },
               ]}
             />
             <Select

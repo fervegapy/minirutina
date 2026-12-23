@@ -70,12 +70,15 @@ export interface PersonalizacionRutinas {
 }
 
 export interface PersonalizacionRecompensas {
-  cantidad: 10 | 20;
+  /** 5 o 10. El 20 dejó de venderse, pero hay pedidos viejos que lo tienen. */
+  cantidad: 5 | 10 | 20;
   genero?: "nino" | "nina";
   // Legacy fields kept optional for backward compatibility with old pedidos.
   pasos?: number;
   recompensa?: string;
   sticker?: string;
+  /** Cómo es el nene o la nena que festeja en la meta. */
+  personaje?: Personaje;
 }
 
 // Tablero semanal ("La semana de…"): el tablero se imprime vacío y las

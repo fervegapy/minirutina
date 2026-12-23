@@ -27,7 +27,7 @@ interface Body {
 const NOMBRE_PRODUCTO: Record<string, string> = {
   rutinas:     "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
-  semana:      "Plan de la Semana",
+  semana:      "Tablero Semanal",
 };
 
 export async function POST(req: NextRequest) {

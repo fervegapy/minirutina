@@ -17,7 +17,12 @@ import TableroPDF from "@/components/pdf/TableroPDF";
 import RecompensaPDF from "@/components/pdf/RecompensaPDF";
 import ImprentaRutinasPDF from "@/components/pdf/ImprentaRutinasPDF";
 import ImprentaRecompensasPDF from "@/components/pdf/ImprentaRecompensasPDF";
+import SemanaPDF from "@/components/pdf/SemanaPDF";
+import { ejemploArmado } from "@/lib/semana";
+import type { FichaSemana } from "@/types/pedido";
 import InstructivoPDF, { textosInstructivo } from "@/components/pdf/InstructivoPDF";
+import { degradar } from "@/lib/pdf/vistaPrevia";
+import { etiquetaFicha } from "@/lib/pdf/etiquetas";
 import { agregarLineaDeCorte } from "@/lib/pdf/corte";
 
 const fontsDir = path.join(process.cwd(), "public", "fonts");
@@ -50,9 +55,11 @@ async function buildRutinasBuffer(
   personaje?: Personaje | null,
 ) {
   const allIconIds = [...manana, ...noche];
-  const images = loadImages(allIconIds, genero, idioma, personaje);
+  const originales = loadImages(allIconIds, genero, idioma, personaje);
+  const images = watermark ? await degradar(originales) : originales;
   const element = React.createElement(TableroPDF, {
     nombreNino, colorAcento, manana, noche, images,
+    etiqueta: (id: string) => etiquetaFicha(id, idioma),
     subtitleFont: SUBTITLE_FONT,
     watermark,
     textos: getPdfTextos(idioma),
@@ -64,11 +71,13 @@ async function buildRutinasBuffer(
 async function buildRecompensasBuffer(
   nombreNino: string,
   genero: Genero,
-  cantidad: 10 | 20,
+  cantidad: 5 | 10 | 20,
   watermark: boolean,
   idioma: Locale,
+  personaje?: Personaje | null,
 ) {
-  const images = loadRecompensaImages(idioma);
+  const originales = loadRecompensaImages(idioma, personaje);
+  const images = watermark ? await degradar(originales) : originales;
   const element = React.createElement(RecompensaPDF, {
     nombreNino, genero, cantidad, images,
     subtitleFont: SUBTITLE_FONT,
@@ -92,13 +101,9 @@ async function buildImprentaRutinasBuffer(
 ) {
   const allIconIds = [...manana, ...noche];
   const images = loadImages(allIconIds, genero, idioma, personaje);
-  // Reuse the green check sticker from /public/recompensas/stickers/check.png
-  // as the visual on the "Listo" fichas — keeps the cumplido check identical
-  // across both products.
-  const checkSrc = loadStickerImage("check");
   const element = React.createElement(ImprentaRutinasPDF, {
     nombreNino, colorAcento, manana, noche, images,
-    checkSrc,
+    etiqueta: (id: string) => etiquetaFicha(id, idioma),
     subtitleFont: SUBTITLE_FONT,
     textos: getPdfTextos(idioma),
   });
@@ -109,11 +114,12 @@ async function buildImprentaRutinasBuffer(
 async function buildImprentaRecompensasBuffer(
   nombreNino: string,
   genero: Genero,
-  cantidad: 10 | 20,
+  cantidad: 5 | 10 | 20,
   stickerId: string,
   idioma: Locale,
+  personaje?: Personaje | null,
 ) {
-  const images = loadRecompensaImages(idioma);
+  const images = loadRecompensaImages(idioma, personaje);
   const stickerSrc = loadStickerImage(stickerId);
   const element = React.createElement(ImprentaRecompensasPDF, {
     nombreNino, genero, cantidad, images,
@@ -133,12 +139,16 @@ export interface PdfData {
   manana?: string[];
   noche?: string[];
   genero?: Genero | null;
-  cantidad?: 10 | 20;
+  cantidad?: 5 | 10 | 20;
   sticker?: string;
   /** Idioma del pedido (personalizacion.idioma). Español si falta. */
   idioma?: string | null;
   /** Pelo, ropa y accesorios del personaje (personalizacion.personaje). */
   personaje?: unknown;
+  /** Tablero Semanal: las fichas elegidas. */
+  fichas?: FichaSemana[];
+  /** Tablero Semanal: muestra un ejemplo con las fichas puestas. */
+  armado?: boolean;
 }
 
 // Generate the right buffer from inline preview data or DB pedido data.
@@ -152,13 +162,30 @@ export async function generateBuffer(
   const idioma: Locale = isLocale(data.idioma) ? data.idioma : "es";
   if (producto === "recompensas") {
     const genero = (data.genero ?? "nino") as Genero;
-    const cantidad = (data.cantidad ?? 10) as 10 | 20;
+    const quien = data.personaje ? leerPersonaje(data.personaje, genero) : null;
+    const cantidad = (data.cantidad ?? 10) as 5 | 10 | 20;
     if (mode === "imprenta") {
       return buildImprentaRecompensasBuffer(
-        data.nombreNino, genero, cantidad, data.sticker ?? "estrella", idioma,
+        data.nombreNino, genero, cantidad, data.sticker ?? "estrella", idioma, quien,
       );
     }
-    return buildRecompensasBuffer(data.nombreNino, genero, cantidad, watermark, idioma);
+    return buildRecompensasBuffer(data.nombreNino, genero, cantidad, watermark, idioma, quien);
+  }
+  if (producto === "semana") {
+    const genero = (data.genero ?? "nino") as Genero;
+    const fichas = data.fichas ?? [];
+    const quien = data.personaje ? leerPersonaje(data.personaje, genero) : null;
+    const nombres = new Map(fichas.map((f) => [f.id, f.nombre]));
+    const estrella = loadStickerImage("estrella");
+    const originales = { ...loadImages([genero, ...fichas.map((f) => f.id)], genero, null, quien), ...(estrella ? { estrella } : {}) };
+    const element = React.createElement(SemanaPDF, {
+      nombreNino: data.nombreNino, colorAcento: data.colorAcento ?? "#a8c8e8", genero, fichas,
+      images: watermark ? await degradar(originales) : originales,
+      subtitleFont: SUBTITLE_FONT, watermark, imprenta: mode === "imprenta",
+      armado: data.armado ? ejemploArmado(fichas).map((dia) => dia.map((f) => ({ id: f.id, nombre: nombres.get(f.id) ?? "" }))) : undefined,
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return renderToBuffer(element as any);
   }
   // default → rutinas
   const personaje = data.personaje ? leerPersonaje(data.personaje, data.genero) : null;

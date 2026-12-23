@@ -1,30 +1,25 @@
-// Imprenta-bound PDF for the Rutinas product.
-//
-// 4 pages, interleaved front/back per tablero:
-//   1. Tablero rutina al despertar (full color)
-//   2. Hoja "Listo" mañana — same layout as page 1 but blank, lower
-//      zone replaced by 7 'Listo' cells rotated 180° so they read
-//      right-side-up once the imprenta folds the lower zone behind the
-//      upper zone (back-side of the tablero cards).
-//   3. Tablero rutina nocturna (full color)
-//   4. Hoja "Listo" noche — same as page 2 for the night tablero.
+// PDF de imprenta de Rutinas. Cuatro páginas, frente y dorso intercalados:
+//   1. Rutina al despertar     2. Su dorso
+//   3. Rutina nocturna         4. Su dorso
+// El dorso lleva, en la zona de abajo, siete «Listo» girados 180°: al levantar
+// cada solapa por detrás quedan al derecho.
 import React from "react";
-import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Path, Svg, Text, View } from "@react-pdf/renderer";
 import { FranjaPage } from "./TableroPDF";
+import Marca from "./Marca";
+import { mezclar } from "./color";
 import { getPdfTextos, type PdfTextos } from "@/lib/i18n/compra";
 
 const pt = (mm: number) => mm * 2.83465;
 
-const LABEL_COL = "#3D5240";
-
-// ─── Tablero landscape dimensions (mirror TableroPDF) ────────────────────────
-// Used by the blank "Listo" page so it has the exact same layout as the
-// tablero — the lower zone is replaced with 7 'Listo' cells.
-const TAB_PAGE_W_MM   = 297;
-const TAB_PAGE_H_MM   = 210;
-const TAB_N_CARDS     = 7;
-const TAB_LOWER_Y_MM  = 140.5;
-const TAB_LOWER_H_MM  = 69.5;
+const NAVY = "#22244e";
+const VERDE = "#4e9a7e";
+// Mismas medidas que TableroPDF.
+const PAGE_W_MM  = 297;
+const PAGE_H_MM  = 210;
+const N_CARDS    = 7;
+const LOWER_Y_MM = 140.5;
+const LOWER_H_MM = 69.5;
 
 export interface ImprentaRutinasPDFProps {
   nombreNino: string;
@@ -32,101 +27,34 @@ export interface ImprentaRutinasPDFProps {
   manana: string[];
   noche: string[];
   images: Record<string, string>;
-  /** Green check PNG from /public/recompensas/stickers/check.png — shown on
-   *  every "Listo" ficha so the cumplido visual is identical across products. */
-  checkSrc?: string | null;
   subtitleFont?: string;
   /** Textos del idioma del pedido (español si no se pasa). */
   textos?: PdfTextos;
+  etiqueta?: (id: string) => string | undefined;
 }
 
-const styles = StyleSheet.create({
-  page: {
-    backgroundColor: "#FFFFFF",
-    position:        "relative",
-    padding:         0,
-    margin:          0,
-  },
-});
-
-/**
- * Blank landscape page mirroring the tablero layout. Everything is white
- * (no name, no accent band, no decorations, no illustration cards). The
- * lower zone (y = 140.5 → 210 mm) is divided into 7 columns; each column
- * shows a dashed-outline placeholder for the check + the word "Listo".
- */
-function FranjaPageBlanco({ checkSrc, listo }: { checkSrc?: string | null; listo: string }) {
-  const CHECK_PLACEHOLDER_MM = 24;
-
+/** Tilde dibujado: trazo grueso y redondo, nítido a cualquier tamaño. */
+function Tilde({ ancho, color }: { ancho: number; color: string }) {
   return (
-    <Page size={[pt(TAB_PAGE_W_MM), pt(TAB_PAGE_H_MM)]} style={styles.page}>
-      {/* Lower-zone strip: 7 equal columns, dividers between them */}
-      <View
-        style={{
-          position:      "absolute",
-          top:           pt(TAB_LOWER_Y_MM),
-          left:          0,
-          right:         0,
-          height:        pt(TAB_LOWER_H_MM),
-          flexDirection: "row",
-        }}
-      >
-        {Array.from({ length: TAB_N_CARDS }).map((_, i) => (
-          <View
-            key={i}
-            style={{
-              flex:            1,
-              alignItems:      "center",
-              justifyContent:  "center",
-            }}
-          >
-            {/* Content is rotated 180° so that when the imprenta folds the
-                lower zone UP behind the upper zone, the text + check end
-                up right-side-up on the back of the tablero. Without the
-                rotation everything reads upside-down after folding. */}
-            <View
-              style={{
-                alignItems:     "center",
-                justifyContent: "center",
-                paddingTop:     pt(6),
-                transform:      "rotate(180deg)",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily:    "Figtree",
-                  fontWeight:    700,
-                  fontSize:      14,
-                  color:         LABEL_COL,
-                  letterSpacing: 0.5,
-                  marginBottom:  pt(4),
-                }}
-              >
-                {listo}
-              </Text>
-              {checkSrc ? (
-                <Image
-                  src={checkSrc}
-                  style={{
-                    width:     pt(CHECK_PLACEHOLDER_MM),
-                    height:    pt(CHECK_PLACEHOLDER_MM),
-                    opacity:   0.25,
-                    objectFit: "contain",
-                  }}
-                />
-              ) : (
-                <View
-                  style={{
-                    width:           pt(CHECK_PLACEHOLDER_MM),
-                    height:          pt(CHECK_PLACEHOLDER_MM),
-                    borderRadius:    pt(CHECK_PLACEHOLDER_MM / 2),
-                    borderWidth:     0.8,
-                    borderColor:     "#B0B0B0",
-                    backgroundColor: "#F8F8F8",
-                  }}
-                />
-              )}
-            </View>
+    <Svg viewBox="0 0 48 38" style={{ width: pt(ancho), height: pt(ancho * 38 / 48) }}>
+      <Path d="M5.5 20.5 C9.5 23.2 13.8 27.6 17.2 32.5 C23.5 21 31.5 12 42.5 5.5" stroke={color} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}
+
+// Blanco, sin fondo: al levantar la solapa el paso hecho se distingue de los que
+// faltan, y no importa si el frente y el dorso salen apenas corridos.
+function Dorso({ listo, fuente }: { listo: string; fuente: string }) {
+  return (
+    <Page size={[pt(PAGE_W_MM), pt(PAGE_H_MM)]} style={{ backgroundColor: "#ffffff" }}>
+      <View style={{ position: "absolute", top: pt(64), left: 0, width: pt(PAGE_W_MM), alignItems: "center" }}>
+        <Marca color={mezclar(NAVY, "#ffffff", 0.28)} alto={5} />
+      </View>
+      <View style={{ position: "absolute", top: pt(LOWER_Y_MM), left: 0, width: pt(PAGE_W_MM), flexDirection: "row" }}>
+        {Array.from({ length: N_CARDS }).map((_, i) => (
+          <View key={i} style={{ width: pt(PAGE_W_MM / N_CARDS), height: pt(LOWER_H_MM), alignItems: "center", justifyContent: "center", transform: "rotate(180deg)" }}>
+            <Tilde ancho={24} color={VERDE} />
+            <Text style={{ fontFamily: fuente, fontSize: 27, lineHeight: 1, color: NAVY, marginTop: pt(4) }}>{listo.toLowerCase()}</Text>
           </View>
         ))}
       </View>
@@ -135,44 +63,16 @@ function FranjaPageBlanco({ checkSrc, listo }: { checkSrc?: string | null; listo
 }
 
 export default function ImprentaRutinasPDF({
-  nombreNino,
-  colorAcento,
-  manana,
-  noche,
-  images,
-  checkSrc = null,
-  subtitleFont = "Nunito",
-  textos = getPdfTextos("es"),
+  nombreNino, colorAcento, manana, noche, images, subtitleFont = "Nunito", textos = getPdfTextos("es"), etiqueta,
 }: ImprentaRutinasPDFProps) {
+  const comun = { nombreNino, colorAcento, images, subtitleFont, watermark: false, etiqueta };
+  const dorso = <Dorso listo={textos.listo} fuente={subtitleFont} />;
   return (
     <Document>
-      <FranjaPage
-        nombreNino={nombreNino}
-        colorAcento={colorAcento}
-        subtitle={textos.manana}
-        decoLeftKey="deco:manana-left"
-        decoRightKey="deco:manana-right"
-        iconIds={manana}
-        images={images}
-        subtitleFont={subtitleFont}
-        watermark={false}
-      />
-      {/* Page 2 — blank back-side of the mañana tablero, lower zone with
-          7 'Listo' cells (rotated 180° for the fold). */}
-      <FranjaPageBlanco checkSrc={checkSrc} listo={textos.listo} />
-      <FranjaPage
-        nombreNino={nombreNino}
-        colorAcento={colorAcento}
-        subtitle={textos.noche}
-        decoLeftKey="deco:noche-left"
-        decoRightKey="deco:noche-right"
-        iconIds={noche}
-        images={images}
-        subtitleFont={subtitleFont}
-        watermark={false}
-      />
-      {/* Page 4 — blank back-side of the noche tablero. */}
-      <FranjaPageBlanco checkSrc={checkSrc} listo={textos.listo} />
+      <FranjaPage {...comun} subtitle={textos.manana} momento="manana" iconIds={manana} />
+      {dorso}
+      <FranjaPage {...comun} subtitle={textos.noche} momento="noche" iconIds={noche} />
+      {dorso}
     </Document>
   );
 }

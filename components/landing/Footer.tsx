@@ -18,11 +18,14 @@ const IDIOMAS: { locale: Locale; label: string; href: string }[] = [
 export default async function Footer({
   d = getHomeDict("es-py"),
   locale,
+  semana = false,
   children,
 }: {
   d?: HomeDict;
   // Solo las páginas traducidas lo pasan; sin él no se muestra el selector.
   locale?: Locale;
+  /** Suma el Tablero Semanal (solo Paraguay). */
+  semana?: boolean;
   // Cierre de la página (la home): si viene, el footer es un bloque azul que lo
   // contiene arriba del panel claro.
   children?: React.ReactNode;
@@ -53,6 +56,7 @@ export default async function Footer({
               <ul>
                 <li><Link href={`${pre}/productos/rutinas`} className={LINK}>{d.footer.rutinas}</Link></li>
                 <li><Link href={`${pre}/productos/recompensas`} className={LINK}>{d.footer.recompensas}</Link></li>
+                {semana && <li><Link href="/productos/semana" className={LINK}>Tablero Semanal</Link></li>}
               </ul>
             </div>
             <div>

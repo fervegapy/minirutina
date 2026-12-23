@@ -62,6 +62,7 @@ const BADGE_CLS: Record<EstadoPedido, string> = {
 const PRODUCTO_LABEL: Record<string, string> = {
   rutinas: "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
+  semana: "Tablero Semanal",
 };
 
 const formatoFecha = (iso: string) =>

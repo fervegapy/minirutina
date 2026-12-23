@@ -22,7 +22,7 @@ const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 const NOMBRE_PRODUCTO: Record<string, string> = {
   rutinas:     "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
-  semana:      "Plan de la Semana",
+  semana:      "Tablero Semanal",
 };
 
 function fmtUsd(n: number) {

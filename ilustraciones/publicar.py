@@ -35,6 +35,17 @@ MANIFIESTO = os.path.join(V2, "manifiesto.json")
 PIEL = (245, 203, 170)
 PELO_BASE = (114, 67, 36)
 ROPA_BASE = {"nino": (82, 146, 123), "nina": (204, 88, 62)}
+# Tonos de piel (la clara es el dibujo original). Van en toda escena donde se ve
+# piel, también la de la familia: si no, el nene y su mamá quedarían distintos.
+TONOS_PIEL = {"triguena": (226, 172, 126), "morena": (184, 126, 84), "oscura": (150, 100, 70)}
+# Cajas (x0, y0, x1, y1) con cosas del color de la piel que no son piel.
+NO_PIEL = {
+    "disfraz-nino": [(370, 470, 640, 830)], "disfraz-nina": [(370, 470, 640, 830)],   # la panza del dragón
+    "levantarse-nino": [(0, 470, 1000, 1000), (560, 0, 1000, 190)], "levantarse-nina": [(0, 470, 1000, 1000), (560, 0, 1000, 190)],
+    "luces": [(0, 0, 640, 1000)],
+}
+FAMILIA = ("mamallega", "papallega", "papamamallegan", "busca-mama", "busca-papa", "busca-abuelos", "guarde", "abuelos",
+           "tios", "padrinos", "primos", "almuerzo-familiar", "mama-viaja", "papa-viaja", "manos", "orar", "luces")
 PELO = {"negro": (58, 56, 58), "rubio": (217, 179, 130), "pelirrojo": (212, 118, 66)}          # castaño = original
 ROPA = {"celeste": (165, 205, 222), "coral": (204, 88, 62), "verde": (82, 146, 123),
         "amarillo": (250, 212, 120), "lila": (184, 164, 218)}
@@ -50,7 +61,7 @@ ACC_VARIANTE = ("silla", "yeso")
 AJUSTES = {
     # El disfraz tapa la ropa y las orejas.
     "disfraz-nino": {"sin": ["ropa", "audifono"]}, "disfraz-nina": {"sin": ["ropa", "audifono"], "encadenar": 170},
-    "levantarse-nina": {"encadenar": 90}, "levantarse-nino": {"fuera": [(0, 495, 370, 1000), (635, 495, 1000, 1000), (0, 518, 1000, 1000)]},
+    "festejo-nina": {"encadenar": 110}, "levantarse-nina": {"encadenar": 90}, "levantarse-nino": {"fuera": [(0, 495, 370, 1000), (635, 495, 1000, 1000), (0, 518, 1000, 1000)]},
     # "fuera": cajas (x0, y0, x1, y1) que no son ropa aunque tengan su color (pelota, bloques).
     "amigos-nina": {"fuera": [(385, 240, 660, 560)]}, "ordenar-nino": {"fuera": [(480, 380, 1000, 1000)]},
     "ordenar-nina": {"fuera": [(480, 380, 1000, 1000)]},
@@ -181,6 +192,26 @@ def capa_audifono(im, ojos, cara, piel):
                                            radius=int(w * 0.4 * S), fill=AUDIFONO + (255,), outline=oscuro(AUDIFONO, 0.78) + (255,), width=max(2, int(dx * 0.02)) * S)
     return capa.resize(im.size, Image.LANCZOS)
 
+def capas_piel(im, fuera=()):
+    """Multiplica el color, así las líneas de la nariz, las orejas y los dedos se oscurecen con la piel."""
+    arr = np.array(im).astype(float); rgb, alpha = arr[..., :3], arr[..., 3]
+    R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    base = variantes.dist_rgb(rgb, PIEL) < 30
+    lab, n = ndi.label(base & (alpha > 60))
+    if not n: return {}
+    base = np.isin(lab, 1 + np.where(ndi.sum(base, lab, np.arange(1, n + 1)) > 90)[0])
+    # sombras y líneas dibujadas sobre la piel: más oscuras, del mismo tono, pegadas a ella
+    linea = (R > 150) & (R - G > 34) & (R - G < 98) & (G - B > 18) & (G - B < 66) & (alpha > 100)
+    zona = base | (linea & ndi.binary_dilation(base, iterations=7))
+    anillo = ndi.binary_dilation(zona, iterations=2) & ~zona
+    d = variantes.dist_rgb(rgb, PIEL)
+    w = np.where(zona, 1.0, np.where(anillo, np.clip(1 - d / 110, 0, 1), 0))
+    w = ndi.gaussian_filter(w, 0.6)
+    for x0, y0, x1, y1 in fuera: w[y0:y1, x0:x1] = 0
+    if w.sum() < 400: return {}
+    return {f"piel-{k}": Image.fromarray(np.dstack([np.clip(rgb * np.array(c) / np.array(PIEL), 0, 255), (w * alpha).clip(0, 255)]).round().astype(np.uint8))
+            for k, c in TONOS_PIEL.items()}
+
 def capas_de(nombre, im):
     """Devuelve {clave: capa RGBA 1000x1000} para pelo-*, ropa-*, anteojos y audifono."""
     gen = genero_de(nombre); aj = AJUSTES.get(nombre, {}); sin = aj.get("sin", [])
@@ -243,7 +274,9 @@ def a_ficha(capa):      # misma posición que el dibujo dentro de la ficha con e
     return f
 
 # Sin etiqueta: stickers y decoraciones (estrella, corazón, sol, luna). Van solo a sin/.
-SUELTAS = ("estrella", "brillante", "corazon", "check", "manana-left", "noche-left")
+SUELTAS = ("estrella", "brillante", "corazon", "check", "manana-left", "noche-left", "festejo-nino", "festejo-nina", "sol-feliz", "luna-noche",
+           "muestra-nino-silla", "muestra-nina-silla", "muestra-nino-yeso", "muestra-nina-yeso")
+LADO_SUELTA = 900          # se imprimen grandes (stickers de 5 cm, el festejo de la meta)
 
 def guardar(im, ruta):
     """PNG de 256 colores: pesa la cuarta parte y en un dibujo plano no se nota."""
@@ -251,17 +284,52 @@ def guardar(im, ruta):
     else: q = im.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     q.save(ruta, optimize=True)
 
+def info_capas(capas):
+    return {"piel": sorted(k[5:] for k in capas if k.startswith("piel-")),
+             "pelo": sorted(k[5:] for k in capas if k.startswith("pelo-")),
+             "ropa": sorted(k[5:] for k in capas if k.startswith("ropa-")),
+             "accesorios": [a for a in ACC_CAPA if a in capas]}
+
+def fila_revision(nombre, im, capas):
+    # Fila de la hoja de revisión: original, pelos, dos ropas, accesorios y todo junto.
+    T = 240
+    ropas = [k for k in capas if k.startswith("ropa-")]
+    celdas = [()] + [(f"piel-{k}",) for k in TONOS_PIEL] + [("piel-morena", "pelo-negro"), ("piel-oscura", "pelo-negro", *ropas[:1])] + [(f"pelo-{k}",) for k in PELO] + [(k,) for k in ropas[:2]] + [()] * (2 - len(ropas[:2])) \
+             + [("pelo-rubio", *ropas[-1:], *ACC_CAPA)]
+    fila = Image.new("RGB", (len(celdas) * T, T), "white")
+    for c, ks in enumerate(celdas):
+        o = im.copy()
+        for k in ks:
+            if k in capas: o.alpha_composite(capas[k])
+        o = o.resize((T, T), Image.LANCZOS); fila.paste(o, (c * T, 0), o)
+    ImageDraw.Draw(fila).text((6, 4), nombre, fill="red")
+    return fila
+
 def publicar_una(tarea):
     nombre, origen, etiqueta, tr = tarea
     destino = os.path.join(LISTAS, f"{nombre}.png")
     if origen and (not os.path.exists(destino) or os.path.getmtime(destino) < os.path.getmtime(origen)):
         limpio = formatear.centrar(formatear.quitar_fondo(Image.open(origen)))
+        if nombre.startswith("festejo"):   # va sobre fondo de color: también se saca el blanco entre los brazos
+            a = np.array(limpio); lab, n = ndi.label((a[..., :3].min(-1) > 243) & (a[..., 3] > 0))
+            for i in range(1, n + 1):
+                m = lab == i
+                if m.sum() > 150: a[ndi.binary_dilation(m, iterations=2)] = 0
+            limpio = formatear.centrar(Image.fromarray(a))
         limpio.save(destino)
         if etiqueta: formatear.ficha(limpio, etiqueta.upper()).save(os.path.join(LISTAS, f"{nombre}-ficha.png"))
     im = Image.open(destino).convert("RGBA")
     if not etiqueta:                   # stickers: con aire alrededor, porque se cortan en círculo
-        lienzo = Image.new("RGBA", im.size, (0, 0, 0, 0)); k = int(im.width * 0.8)
-        lienzo.alpha_composite(im.resize((k, k), Image.LANCZOS), ((im.width - k) // 2,) * 2); im = lienzo
+        if not nombre.startswith(("festejo", "sol-", "luna-", "muestra-")):
+            lienzo = Image.new("RGBA", im.size, (0, 0, 0, 0)); k = int(im.width * 0.8)
+            lienzo.alpha_composite(im.resize((k, k), Image.LANCZOS), ((im.width - k) // 2,) * 2); im = lienzo
+        guardar(im.resize((LADO_SUELTA, LADO_SUELTA), Image.LANCZOS), os.path.join(V2, "sin", f"{nombre}.png"))
+        if not nombre.startswith(("festejo", "muestra-")): return nombre, {}, None
+        # El que festeja en Recompensas y los del selector también se personalizan.
+        capas = capas_piel(im) | capas_de(nombre, im)
+        for k, capa in capas.items():
+            guardar(capa.resize((LADO_SUELTA, LADO_SUELTA), Image.LANCZOS), os.path.join(V2, "sin", "capas", f"{nombre}.{k}.png"))
+        return nombre, info_capas(capas), fila_revision(nombre, im, capas)
     guardar(im.resize((SIN, SIN), Image.LANCZOS), os.path.join(V2, "sin", f"{nombre}.png"))
     info = {}
     if not etiqueta: return nombre, info, None
@@ -272,34 +340,23 @@ def publicar_una(tarea):
         if tr.get(idioma):
             guardar(formatear.ficha(im, tr[idioma].upper()), os.path.join(V2, idioma, f"{nombre}.png"))
     if tr: info["idiomas"] = sorted(tr)
-    if not genero_de(nombre): return nombre, info, None
-    capas = capas_de(nombre, im)
+    if not genero_de(nombre) and nombre not in FAMILIA: return nombre, info, None
+    capas = capas_piel(im, NO_PIEL.get(nombre, ())) | (capas_de(nombre, im) if genero_de(nombre) else {})
+    if nombre in ("agua-nino", "agua-nina"):   # el del selector de personaje, que se ve en grande
+        guardar(im.resize((LADO_SUELTA, LADO_SUELTA), Image.LANCZOS), os.path.join(V2, "grande", f"{nombre}.png"))
+        for k, capa in capas.items():
+            guardar(capa.resize((LADO_SUELTA, LADO_SUELTA), Image.LANCZOS), os.path.join(V2, "grande", "capas", f"{nombre}.{k}.png"))
     for k, capa in capas.items():
         a_ficha(capa).save(os.path.join(V2, "capas", f"{nombre}.{k}.png"), optimize=True)
         capa.resize((SIN, SIN), Image.LANCZOS).save(os.path.join(V2, "sin", "capas", f"{nombre}.{k}.png"), optimize=True)
-    info |= {"pelo": sorted(k[5:] for k in capas if k.startswith("pelo-")),
-             "ropa": sorted(k[5:] for k in capas if k.startswith("ropa-")),
-             "accesorios": [a for a in ACC_CAPA if a in capas]}
-    # Fila de la hoja de revisión: original, pelos, dos ropas, accesorios y todo junto.
-    T = 240
-    ropas = [k for k in capas if k.startswith("ropa-")]
-    celdas = [()] + [(f"pelo-{k}",) for k in PELO] + [(k,) for k in ropas[:2]] + [()] * (2 - len(ropas[:2])) \
-             + [("pelo-rubio", *ropas[-1:], *ACC_CAPA)]
-    fila = Image.new("RGB", (len(celdas) * T, T), "white")
-    for c, ks in enumerate(celdas):
-        o = im.copy()
-        for k in ks:
-            if k in capas: o.alpha_composite(capas[k])
-        o = o.resize((T, T), Image.LANCZOS); fila.paste(o, (c * T, 0), o)
-    ImageDraw.Draw(fila).text((6, 4), nombre, fill="red")
-    return nombre, info, fila
+    return nombre, info | info_capas(capas), fila_revision(nombre, im, capas)
 
 def main():
     etiquetas = json.load(open(os.path.join(AQUI, "nuevas", "etiquetas.json")))
     # Etiqueta en inglés y portugués, por id del sitio (sale de ACTIVIDADES en lib/i18n/compra.ts).
     traducciones = json.load(open(os.path.join(AQUI, "nuevas", "traducciones.json")))
     os.makedirs(LISTAS, exist_ok=True)
-    for d in ("", "sin", "capas", "sin/capas", "en", "pt"): os.makedirs(os.path.join(V2, d), exist_ok=True)
+    for d in ("", "sin", "capas", "sin/capas", "grande", "grande/capas", "en", "pt"): os.makedirs(os.path.join(V2, d), exist_ok=True)
     origenes = {}
     for x in sorted(os.listdir(GENERADAS)) if os.path.isdir(GENERADAS) else []:
         nombre, ext = os.path.splitext(x)
@@ -317,6 +374,7 @@ def main():
         manifiesto[nombre] = info
         if fila is None: continue
         revision.append(fila)
+        if not genero_de(nombre): continue
         faltan = [n for n in ("pelo", "ropa") if not info[n]] + [a for a in ACC_CAPA if a not in info["accesorios"]]
         if faltan: print(f"{nombre}: SIN {', '.join(faltan)}")
     # El sitio lo lee al cargar la página (no va dentro del código), así que

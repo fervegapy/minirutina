@@ -67,8 +67,9 @@ export interface CmsData {
 const PRODUCTO_LABEL: Record<string, string> = {
   rutinas:     "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
+  semana:      "Tablero Semanal",
 };
-const PRODUCTOS = ["rutinas", "recompensas"] as const;
+const PRODUCTOS = ["rutinas", "recompensas", "semana"] as const;
 
 export default function CmsView({ data }: { data: CmsData }) {
   return (
@@ -92,6 +93,10 @@ const FALLBACK_LABELS: Record<string, { nombre: string; tagline: string }> = {
   recompensas: {
     nombre:  "Tablero de Recompensas",
     tagline: "Estrellitas, hábitos y una recompensa que los motiva de verdad.",
+  },
+  semana: {
+    nombre:  "Tablero Semanal",
+    tagline: "Para que sepa qué pasa cada día: cuándo hay cole, cuándo fútbol, cuándo va a lo de los abuelos.",
   },
 };
 
@@ -339,7 +344,8 @@ function ProductoRow({
         </p>
       </div>
 
-      <PreciosExterior producto={producto} fila={fila} />
+      {/* El semanal no se vende afuera. */}
+      {producto !== "semana" && <PreciosExterior producto={producto} fila={fila} />}
     </div>
   );
 }

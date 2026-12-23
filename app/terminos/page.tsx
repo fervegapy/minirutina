@@ -22,7 +22,7 @@ export default function TerminosPage() {
       <h2>1. Quiénes somos</h2>
       <p>
         Minirutina es una marca paraguaya dedicada a la producción de
-        tableros visuales personalizados para niños (rutinas y recompensas).
+        tableros visuales personalizados para niños (rutinas, recompensas y semanales).
         Nuestra base de operaciones se encuentra en Asunción,
         República del Paraguay. Para consultas comerciales o de soporte
         podés escribirnos a

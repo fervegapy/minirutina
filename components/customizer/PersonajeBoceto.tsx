@@ -1,11 +1,10 @@
-import { PELOS, ROPAS, type Personaje } from "@/lib/personaje";
+import { PELOS, PIELES, ROPAS, type Personaje } from "@/lib/personaje";
 import type { Genero } from "@/lib/iconAssets";
 
 // Dibujo provisional del personaje para el selector, mientras no esté publicada
 // la ilustración del nene o la nena (ver ilustraciones/publicar.py), o cuando
 // eligió un accesorio que esa ilustración todavía no muestra. Plano, con los
 // mismos colores que las capas, y con cada accesorio dibujado.
-const PIEL = "#f2c09b";
 const LINEA = "#22244e";
 const YESO = "#f4f1ea";
 const AUDIFONO = "#7fb3d5";
@@ -19,6 +18,7 @@ export default function PersonajeBoceto({
   personaje: Personaje;
   className?: string;
 }) {
+  const PIEL = PIELES.find((p) => p.id === personaje.piel)?.hex ?? PIELES[0].hex;
   const pelo = PELOS.find((p) => p.id === personaje.pelo)?.hex ?? PELOS[0].hex;
   const ropa = ROPAS.find((r) => r.id === personaje.ropa)?.hex ?? ROPAS[0].hex;
   const nina = genero === "nina";

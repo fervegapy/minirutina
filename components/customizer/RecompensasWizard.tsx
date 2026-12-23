@@ -1,5 +1,10 @@
 "use client";
 import { V2_ACTIVO } from "@/lib/iconAssets";
+import CaminoMini from "@/components/customizer/CaminoMini";
+import PersonajePicker, { TITULO_PERSONAJE } from "@/components/customizer/PersonajePicker";
+import { usePartesPersonaje } from "@/lib/usePartesPersonaje";
+import { leerPersonaje, personajeInicial, type Personaje } from "@/lib/personaje";
+import { useIlustracionesV2 } from "@/lib/useIlustracionesV2";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -25,7 +30,7 @@ const PdfPagesPreview = dynamic(
 // Se sirve en /personalizar/recompensas (español) y en /en|/pt/… (ver
 // app/[locale]/personalizar/recompensas). PASOS en español es para el tracking.
 const PASOS = ["Nombre", "Cantidad", "Sticker", "Vista previa"];
-const OPCIONES: (10 | 20)[] = [10, 20];
+const OPCIONES: (5 | 10)[] = [5, 10];
 
 type StickerId = "estrella" | "check" | "corazon" | "brillante";
 const STICKERS: { id: StickerId; emoji: string }[] = [
@@ -46,7 +51,21 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
   const [step, setStep] = useState(0);
   const [nombre, setNombre] = useState("");
   const [genero, setGenero] = useState<Genero | null>(null);
-  const [cantidad, setCantidad] = useState<10 | 20>(10);
+  useIlustracionesV2(); // redibuja cuando llega la lista de ilustraciones nuevas
+  // Cómo es el nene o la nena que festeja en la meta. Solo con el set nuevo de ilustraciones.
+  const [personaje, setPersonaje] = useState<Personaje>(personajeInicial(null));
+  // Después del nombre y el género: el personaje, de a una cosa por vez.
+  const partes = usePartesPersonaje(V2_ACTIVO && !!genero);
+  const [pideNombre, setPideNombre] = useState(false);
+  const elegirGenero = (g: Genero) => {
+    // Primero el nombre: con los dos listos, la pantalla avanza sola.
+    if (V2_ACTIVO && !nombre.trim()) { setPideNombre(true); document.getElementById("nombre-nino")?.focus(); return; }
+    if (g !== genero) setPersonaje((p) => ({ ...p, ropa: personajeInicial(g).ropa }));
+    setGenero(g);
+    if (V2_ACTIVO) partes.enUnMomento(() => partes.ir(0), 450);
+  };
+  const personajeElegido = V2_ACTIVO && genero ? personaje : undefined;
+  const [cantidad, setCantidad] = useState<5 | 10>(10);
   const [sticker, setSticker] = useState<StickerId>("estrella");
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -57,11 +76,13 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
   // Survive browser back / refresh: restore the draft when the page remounts.
   const persist = useWizardPersist(
     "wizard:recompensas",
-    { step, nombre, genero, cantidad, sticker },
+    { step, nombre, genero, cantidad, sticker, personaje, parte: partes.parte },
     (s) => {
+      partes.restaurar(s.parte, !!s.nombre?.trim() && !!s.genero);
       if (typeof s.nombre === "string") setNombre(s.nombre);
       if (s.genero === "nino" || s.genero === "nina") setGenero(s.genero);
-      if (s.cantidad === 10 || s.cantidad === 20) setCantidad(s.cantidad);
+      if (s.personaje) setPersonaje(leerPersonaje(s.personaje, s.genero === "nina" ? "nina" : "nino"));
+      if (s.cantidad === 5 || s.cantidad === 10) setCantidad(s.cantidad);
       if (s.sticker && STICKERS.some((st) => st.id === s.sticker)) setSticker(s.sticker);
       if (typeof s.step === "number") setStep(Math.min(Math.max(s.step, 0), PASOS.length - 1));
     },
@@ -82,6 +103,7 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
   }, [step]);
 
   const next = () => {
+    if (step === 0 && partes.avanzar()) return;
     track({
       evento:   "step_completed",
       producto: "recompensas",
@@ -95,6 +117,7 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
     setStep((s) => Math.min(s + 1, PASOS.length - 1));
   };
   const back = () => {
+    if (step === 0) { partes.retroceder(); return; }
     if (step === PASOS.length - 1) {
       setPdfUrl(null);
       generatedRef.current = false;
@@ -117,6 +140,7 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
           genero,
           cantidad,
           idioma,
+          personaje: personajeElegido,
         }),
       });
       if (!res.ok) throw new Error(t.errorPdf);
@@ -140,7 +164,7 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
       color_acento:    colorAcento,
       genero,
       // El idioma viaja con el tablero: con él se arma el PDF y el email.
-      personalizacion: { cantidad, genero, sticker, idioma },
+      personalizacion: { cantidad, genero, sticker, idioma, ...(personajeElegido ? { personaje: personajeElegido } : {}) },
     });
     track({
       evento:   "checkout_started",
@@ -161,6 +185,8 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
     { fondo: "#336aea", oscuro: true },
   ][step]!;
 
+  const enPersonaje = step === 0 && partes.parte !== null;
+
   return (
     <WizardShell
       idioma={idioma}
@@ -169,33 +195,49 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
       paso={step}
       total={PASOS.length}
       pasoDe={t.pasoDe}
-      titulo={STEPS_META[step]!.title}
-      bajada={STEPS_META[step]!.sub(nombre)}
+      pantalla={enPersonaje ? 1 : 0}
+      titulo={enPersonaje ? TITULO_PERSONAJE[idioma].titulo(nombre.trim()) : STEPS_META[step]!.title}
+      bajada={enPersonaje ? TITULO_PERSONAJE[idioma].bajada : STEPS_META[step]!.sub(nombre)}
       fondo={panel.fondo}
       oscuro={panel.oscuro}
       adorno={panel.adorno}
       atras={t.atras}
       onAtras={back}
+      sinSiguiente={V2_ACTIVO && step === 0 && partes.parte === null && !partes.volvio}
       siguiente={ultimo ? t.continuarPago : t.siguiente}
       onSiguiente={ultimo ? continuar : next}
       siguienteDisabled={ultimo ? pdfLoading : step === 0 && (!nombre.trim() || !genero)}
     >
-          {step === 0 && (
+          {step === 0 && partes.parte !== null && genero && (
+            <PersonajePicker
+              genero={genero}
+              value={personaje}
+              onChange={setPersonaje}
+              parte={partes.parte}
+              onParte={partes.ir}
+              onElegido={() => partes.enUnMomento(partes.avanzar, 700)}
+              idioma={idioma}
+            />
+          )}
+          {step === 0 && partes.parte === null && (
             <div>
               <Input
                 placeholder={t.placeholderNombre}
                 value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
+                id="nombre-nino"
+                onChange={(e) => { setNombre(e.target.value); setPideNombre(false); }}
+                aria-invalid={pideNombre}
                 className="h-14 px-5 rounded-2xl border-0 bg-white dark:bg-white text-lg md:text-lg mb-6 focus-visible:ring-[#22244e]"
                 aria-label={t.placeholderNombre}
                 autoFocus
               />
+              {pideNombre && <p role="alert" className="-mt-4 mb-4 px-2 text-sm font-semibold text-[#a3281f]">{t.primeroNombre}</p>}
               <h2 className="px-2 mb-3 text-xl font-medium tracking-tight">
                 {t.esNinoONina}
               </h2>
               <GenderPicker
                 value={genero}
-                onChange={setGenero}
+                onChange={elegirGenero}
                 idioma={idioma}
                 etiquetas={{ nino: t.nino, nina: t.nina }}
               />
@@ -212,17 +254,16 @@ export default function RecompensasWizard({ idioma = "es", logo }: { idioma?: Lo
                     type="button"
                     variant="ghost"
                     aria-pressed={cantidad === n}
-                    onClick={() => setCantidad(n)}
-                    className={cn(OPCION, "p-4 md:p-6 gap-4", cantidad === n ? "border-[#22244e]" : "border-transparent")}
+                    onClick={() => { setCantidad(n); partes.enUnMomento(next, 450); }}
+                    className={cn(OPCION, "p-3 pb-5 md:p-6 gap-0 justify-start", cantidad === n ? "border-[#22244e]" : "border-transparent")}
                   >
-                    <span className="grid grid-cols-5 gap-1.5 w-full max-w-44 content-start aspect-[5/4]" aria-hidden>
-                      {Array.from({ length: n }, (_, i) => (
-                        <span key={i} className="aspect-square rounded-full bg-[#ecbc5d]" />
-                      ))}
-                    </span>
-                    <span className="font-display text-4xl font-medium leading-none">
+                    <CaminoMini cantidad={n} className="size-auto w-full max-w-52" />
+                    <span className="mt-2 font-display text-3xl md:text-4xl font-medium leading-none">
                       {n} <span className="text-base font-sans">{t.recompensas.pasosUnidad}</span>
                     </span>
+                    <span className="mt-2 text-base font-semibold">{t.recompensas.largos[n].titulo}</span>
+                    <span className="mt-1 text-sm font-normal leading-snug text-pretty">{t.recompensas.largos[n].texto}</span>
+                    <span className="mt-3 px-3 py-1 rounded-full bg-[#f5d78e] text-xs font-semibold">{t.recompensas.largos[n].edad}</span>
                   </Button>
                 ))}
               </div>

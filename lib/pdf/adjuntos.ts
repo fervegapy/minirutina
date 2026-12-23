@@ -6,7 +6,7 @@ import { generateDigitalBuffer, generateInstructivoBuffer, type PdfData } from "
 import type { EmailAttachment } from "@/lib/email";
 import { archivoInstructivo } from "@/components/pdf/InstructivoPDF";
 import type { Genero } from "@/lib/iconAssets";
-import type {
+import type { FichaSemana,
   PersonalizacionRutinas,
   PersonalizacionRecompensas,
 } from "@/types/pedido";
@@ -45,7 +45,7 @@ export async function generarAdjuntosDigitales(pedidoId: string): Promise<EmailA
       const p = (it.personalizacion ?? {}) as
         & Partial<PersonalizacionRutinas>
         & Partial<PersonalizacionRecompensas>
-        & { genero?: Genero | null; idioma?: string };
+        & { genero?: Genero | null; idioma?: string; fichas?: FichaSemana[] };
 
       const data: PdfData = {
         nombreNino:  it.nombre_nino,
@@ -57,6 +57,7 @@ export async function generarAdjuntosDigitales(pedidoId: string): Promise<EmailA
         sticker:     p.sticker,
         idioma:      p.idioma,
         personaje:   p.personaje,
+        fichas:      p.fichas,
       };
 
       // Versión imprenta (frente y dorso, como el impreso que armamos acá)

@@ -4,6 +4,7 @@
 import React from "react";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import { RecompensaPage, type Genero } from "./RecompensaPDF";
+import Marca from "./Marca";
 import { getPdfTextos, type PdfTextos } from "@/lib/i18n/compra";
 
 const pt = (mm: number) => mm * 2.83465;
@@ -14,7 +15,7 @@ const PAGE_H_MM = 297;
 export interface ImprentaRecompensasPDFProps {
   nombreNino: string;
   genero: Genero;
-  cantidad: 10 | 20;
+  cantidad: 5 | 10 | 20;
   /** PNG dict already loaded server-side (circulo-{genero}, comienza-aqui, etc.) */
   images: Record<string, string>;
   /** Sticker PNG (data URL) — null if the customer's chosen sticker isn't uploaded yet */
@@ -45,13 +46,13 @@ const styles = StyleSheet.create({
     fontFamily: "Figtree",
     fontWeight: 700,
     fontSize:   16,
-    color:      "#3D5240",
+    color:      "#22244e",
   },
   pageHeaderSub: {
     fontFamily: "Nunito",
     fontWeight: 400,
     fontSize:   9,
-    color:      "#7A9080",
+    color:      "#6b6e8f",
     marginTop:  2,
   },
 });
@@ -62,10 +63,12 @@ const CUT_LINE_COLOR = "#B0B0B0";
 
 /**
  * Layout for the sticker sheet — sticker size = cut-circle diameter:
+ * - 5 cantidad: 5.0 cm circles. 2 cols × 3 rows.
  * - 10 cantidad: 4.0 cm circles. 3 cols × 4 rows.
  * - 20 cantidad: 2.6 cm circles. 4 cols × 5 rows.
  */
-function stickerGrid(cantidad: 10 | 20) {
+function stickerGrid(cantidad: 5 | 10 | 20) {
+  if (cantidad === 5) return { COLS: 2, ROWS: 3, CELL: 66, STICKER: 50 };
   if (cantidad === 10) {
     return { COLS: 3, ROWS: 4, CELL: 50, STICKER: 40 };
   }
@@ -80,7 +83,7 @@ function FichasStickersPage({
   textos,
 }: {
   nombreNino: string;
-  cantidad: 10 | 20;
+  cantidad: 5 | 10 | 20;
   stickerSrc: string | null;
   stickerId: string;
   textos: PdfTextos;
@@ -99,7 +102,7 @@ function FichasStickersPage({
           {textos.fichasTitulo(nombreNino)}
         </Text>
         <Text style={styles.pageHeaderSub}>
-          {textos.fichasSub(cantidad, cantidad === 10 ? "4 cm" : "2.6 cm")}
+          {textos.fichasSub(cantidad, `${STICKER / 10} cm`)}
         </Text>
       </View>
 
@@ -145,6 +148,9 @@ function FichasStickersPage({
           </View>
         );
       })}
+      <View style={{ position: "absolute", bottom: pt(9), left: 0, width: pt(PAGE_W_MM), alignItems: "center" }}>
+        <Marca color="#b4b5c6" alto={3} />
+      </View>
     </Page>
   );
 }

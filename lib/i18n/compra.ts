@@ -56,6 +56,7 @@ export interface CustomizerDict {
   pasoDe:            (n: number, total: number) => string;
   placeholderNombre: string;
   esNinoONina:       string;
+  primeroNombre: string;
   nino:              string;
   nina:              string;
   colores:           Record<string, string>;   // hex → nombre (aria-label)
@@ -79,6 +80,8 @@ export interface CustomizerDict {
     pasos:         string[];
     meta:          PasoMeta[];
     pasosUnidad:   string;
+    /** Qué se gana con cada largo. */
+    largos:        Record<5 | 10, { titulo: string; texto: string; edad: string }>;
     stickers:      Record<string, string>;
   };
 }
@@ -87,6 +90,7 @@ const CUSTOMIZER: Record<Locale, CustomizerDict> = {
   es: {
     pasoDe: (n, t) => `Paso ${n} de ${t}`,
     placeholderNombre: "Nombre del niño/a",
+    primeroNombre: "Primero escribí el nombre",
     esNinoONina: "¿Es niño o niña?",
     nino: "Niño",
     nina: "Niña",
@@ -117,17 +121,22 @@ const CUSTOMIZER: Record<Locale, CustomizerDict> = {
       pasos: ["Nombre", "Cantidad", "Sticker", "Vista previa"],
       meta: [
         { title: "Contanos el nombre", sub: () => "Y si es niño o niña, para personalizar los íconos" },
-        { title: "¿Cuántos pasos va a tener?", sub: () => "Es la cantidad de stickers que junta hasta llegar a la recompensa" },
+        { title: "¿Cuántos pasos hasta el premio?", sub: () => "Junta un sticker por cada logro. Cuando completa el camino, gana su recompensa." },
         { title: "Elegí el sticker", sub: () => "Es el que se pega cada vez que cumple un paso" },
         { title: "Mirá tu tablero", sub: (n) => `Así va a quedar el de ${n || "tu niño"} · si te gusta, seguís al pago` },
       ],
       pasosUnidad: "pasos",
+      largos: {
+        5:  { titulo: "Más corto",  texto: "El premio llega rápido. Ideal para arrancar y ver que funciona.", edad: "Menores de 5" },
+        10: { titulo: "Más largo", texto: "Más días de práctica, para que el hábito se quede.", edad: "5 años o más" },
+      },
       stickers: { estrella: "Estrella", check: "Check", corazon: "Corazón", brillante: "Estrella con carita" },
     },
   },
   en: {
     pasoDe: (n, t) => `Step ${n} of ${t}`,
     placeholderNombre: "Child's name",
+    primeroNombre: "Type the name first",
     esNinoONina: "Boy or girl?",
     nino: "Boy",
     nina: "Girl",
@@ -163,12 +172,17 @@ const CUSTOMIZER: Record<Locale, CustomizerDict> = {
         { title: "Here's your chart", sub: (n) => `This is how ${n ? `${n}'s` : "your child's"} chart will look · if you like it, continue to payment` },
       ],
       pasosUnidad: "steps",
+      largos: {
+        5:  { titulo: "Shorter", texto: "The reward comes quickly. Great for getting started.", edad: "Under 5" },
+        10: { titulo: "Longer",  texto: "More days of practice, so the habit sticks.", edad: "Age 5 and up" },
+      },
       stickers: { estrella: "Star", check: "Check", corazon: "Heart", brillante: "Smiling star" },
     },
   },
   pt: {
     pasoDe: (n, t) => `Passo ${n} de ${t}`,
     placeholderNombre: "Nome da criança",
+    primeroNombre: "Primeiro escreva o nome",
     esNinoONina: "É menino ou menina?",
     nino: "Menino",
     nina: "Menina",
@@ -204,6 +218,10 @@ const CUSTOMIZER: Record<Locale, CustomizerDict> = {
         { title: "Veja seu quadro", sub: (n) => `Assim vai ficar o quadro de ${n || "seu filho"} · se gostar, siga para o pagamento` },
       ],
       pasosUnidad: "passos",
+      largos: {
+        5:  { titulo: "Mais curto", texto: "O prêmio chega rápido. Ideal para começar e ver que funciona.", edad: "Menores de 5" },
+        10: { titulo: "Mais longo", texto: "Mais dias de prática, para o hábito ficar.", edad: "5 anos ou mais" },
+      },
       stickers: { estrella: "Estrela", check: "Check", corazon: "Coração", brillante: "Estrela sorridente" },
     },
   },
@@ -323,7 +341,7 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     rutinasCorto: "Rutinas",
     rutinasSub: "Día + noche",
     recompensasCorto: "Recompensas",
-    recompensasSub: "10 o 20 pasos",
+    recompensasSub: "5 o 10 pasos",
     cancelar: "Cancelar",
     pickupODelivery: "¿Pickup o delivery?",
     pickupDesc: "Retirás en Asunción — te pasamos la ubicación exacta por WhatsApp.",
@@ -401,7 +419,7 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     rutinasCorto: "Routines",
     rutinasSub: "Morning + bedtime",
     recompensasCorto: "Rewards",
-    recompensasSub: "10 or 20 steps",
+    recompensasSub: "5 or 10 steps",
     cancelar: "Cancel",
     pickupODelivery: "Pickup or delivery?",
     pickupDesc: "Pick it up in Asunción — we'll send you the exact location on WhatsApp.",
@@ -479,7 +497,7 @@ const CHECKOUT: Record<Locale, CheckoutDict> = {
     rutinasCorto: "Rotinas",
     rutinasSub: "Manhã + noite",
     recompensasCorto: "Recompensas",
-    recompensasSub: "10 ou 20 passos",
+    recompensasSub: "5 ou 10 passos",
     cancelar: "Cancelar",
     pickupODelivery: "Retirada ou entrega?",
     pickupDesc: "Retire em Assunção — enviamos a localização exata pelo WhatsApp.",
@@ -597,7 +615,7 @@ const PDF: Record<Locale, PdfTextos> = {
   es: {
     vistaPrevia: "VISTA PREVIA", manana: "rutina al despertar", noche: "rutina nocturna",
     tableroDe: "tablero de", ninoFallback: "tu niño", miRecompensa: "mi recompensa",
-    comienzaAqui: "comienza aquí  →", loLograste: "¡LO LOGRASTE!",
+    comienzaAqui: "comienza aquí  →", loLograste: "¡Lo lograste!",
     listo: "Listo",
     fichasTitulo: (n) => `Fichas de logrado — ${n}`,
     fichasSub: (c, d) => `Recortar por la línea gris. ${c} unidades · Ø ${d}.`,
@@ -605,7 +623,7 @@ const PDF: Record<Locale, PdfTextos> = {
   en: {
     vistaPrevia: "PREVIEW", manana: "morning routine", noche: "bedtime routine",
     tableroDe: "chart for", ninoFallback: "your child", miRecompensa: "my reward",
-    comienzaAqui: "start here  →", loLograste: "YOU DID IT!",
+    comienzaAqui: "start here  →", loLograste: "You did it!",
     listo: "Done",
     fichasTitulo: (n) => `Achievement stickers — ${n}`,
     fichasSub: (c, d) => `Cut along the gray line. ${c} pieces · Ø ${d}.`,
@@ -613,7 +631,7 @@ const PDF: Record<Locale, PdfTextos> = {
   pt: {
     vistaPrevia: "PRÉVIA", manana: "rotina da manhã", noche: "rotina da noite",
     tableroDe: "quadro de", ninoFallback: "seu filho", miRecompensa: "minha recompensa",
-    comienzaAqui: "comece aqui  →", loLograste: "VOCÊ CONSEGUIU!",
+    comienzaAqui: "comece aqui  →", loLograste: "Você conseguiu!",
     listo: "Pronto",
     fichasTitulo: (n) => `Fichas de conquista — ${n}`,
     fichasSub: (c, d) => `Recorte pela linha cinza. ${c} unidades · Ø ${d}.`,

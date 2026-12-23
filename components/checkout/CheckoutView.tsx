@@ -18,6 +18,7 @@ import { track, identify } from "@/lib/tracking";
 import { metaTrack } from "@/lib/meta-pixel";
 import { leerAtribucion } from "@/lib/atribucion";
 import { getPostHog } from "@/lib/posthog-client";
+import { SEMANA_VISIBLE } from "@/lib/productos";
 import { getCheckoutDict, nombreProducto, type CheckoutDict } from "@/lib/i18n/compra";
 import { prefijo, type Locale } from "@/lib/i18n";
 
@@ -582,7 +583,7 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
     return (
       <Marco logo={logo} pre={pre}>
         <div className="flex-1 rounded-[2.25rem] bg-[#a8c5a0] px-6 py-12 md:p-16 text-center flex flex-col items-center justify-center">
-          <Image src={`/home/dia-${idioma}.webp`} alt="" width={1400} height={990} sizes="260px" className="w-60 h-auto -rotate-4" />
+          <Image src={`/home/2b/dia-${idioma}.webp`} alt="" width={1400} height={990} sizes="260px" className="w-60 h-auto -rotate-4" />
           <h1 className={cn(s.titular, "mt-6 text-[2.25rem] md:text-6xl")}>{t.vacioTitulo}</h1>
           <p className="mt-3 text-base md:text-lg max-w-sm text-pretty">{t.vacioSub}</p>
           <div className="mt-7 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
@@ -680,6 +681,12 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
                 <span className="block font-display text-xl font-medium">{t.recompensasCorto}</span>
                 <span className="block text-sm">{t.recompensasSub}</span>
               </Link>
+              {SEMANA_VISIBLE && idioma === "es" && moneda === "PYG" && (
+                <Link href="/personalizar/semana" className="col-span-2 rounded-3xl border-2 border-[#22244e]/15 p-4">
+                  <span className="block font-display text-xl font-medium">Semanal</span>
+                  <span className="block text-sm">Su semana en fichas con velcro</span>
+                </Link>
+              )}
             </div>
             <Button type="button" variant="ghost" onClick={() => setShowAddPanel(false)} className="mt-1 w-full h-11 rounded-full text-base hover:bg-transparent dark:hover:bg-transparent underline underline-offset-4">
               {t.cancelar}
@@ -875,8 +882,9 @@ function StepTitle({ n, children }: { n: number; children: React.ReactNode }) {
 }
 
 const DIBUJO: Record<string, string> = {
-  rutinas: "/home/dia-es.webp",
-  recompensas: "/home/recompensas-es.webp",
+  rutinas: "/home/2b/dia-es.webp",
+  recompensas: "/home/2b/recompensas-es.webp",
+  semana: "/home/2b/semana-es.webp",
 };
 
 // ─── Cart item row ─────────────────────────────────────────────────────────
@@ -929,7 +937,7 @@ function CartItemRow({
     <div className="px-1 py-4 first:pt-0">
       <div className="flex gap-3">
         <div className="relative size-20 shrink-0 rounded-2xl bg-[#c6dbc0]">
-          <Image src={DIBUJO[item.producto] ?? `/productos/${item.producto}.png`} alt="" fill sizes="80px" className="object-contain p-1.5 -rotate-4" />
+          <Image src={DIBUJO[item.producto] ?? `/productos/${item.producto}.webp`} alt="" fill sizes="80px" className="object-contain p-1.5 -rotate-4" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-1">

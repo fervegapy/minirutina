@@ -25,7 +25,7 @@ export const maxDuration = 60;
 const NOMBRE_PRODUCTO: Record<string, string> = {
   rutinas:     "Tablero de Rutinas",
   recompensas: "Tablero de Recompensas",
-  semana:      "Plan de la Semana",
+  semana:      "Tablero Semanal",
 };
 
 function extractEmail(contacto?: string | null): string | null {

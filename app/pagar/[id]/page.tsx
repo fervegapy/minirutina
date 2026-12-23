@@ -29,6 +29,10 @@ function resumenPersonalizacion(producto: string, personalizacion: unknown): str
     const cantidad = (p as { cantidad?: number }).cantidad ?? 10;
     return `${cantidad} pasos`;
   }
+  if (producto === "semana") {
+    const fichas = Array.isArray(p.fichas) ? (p.fichas as { cantidad?: number }[]) : [];
+    return `${fichas.reduce((n, f) => n + (Number(f.cantidad) || 0), 0)} fichas`;
+  }
   return "";
 }
 
@@ -90,7 +94,7 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
           {items.map((it, i) => (
             <li key={i} className="flex gap-3 py-4 first:pt-0">
               <div className="relative size-20 shrink-0 rounded-2xl bg-[#c6dbc0]">
-                <Image src={DIBUJO[it.producto] ?? `/productos/${it.producto}.png`} alt="" fill sizes="80px" className="object-contain p-1.5 -rotate-4" />
+                <Image src={DIBUJO[it.producto] ?? `/productos/${it.producto}.webp`} alt="" fill sizes="80px" className="object-contain p-1.5 -rotate-4" />
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-xl font-medium leading-tight tracking-tight">{productoLabel(it.producto)}</h2>
@@ -138,8 +142,9 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
 }
 
 const DIBUJO: Record<string, string> = {
-  rutinas: "/home/dia-es.webp",
-  recompensas: "/home/recompensas-es.webp",
+  rutinas: "/home/2b/dia-es.webp",
+  recompensas: "/home/2b/recompensas-es.webp",
+  semana: "/home/2b/semana-es.webp",
 };
 
 function Shell({ children }: { children: React.ReactNode }) {

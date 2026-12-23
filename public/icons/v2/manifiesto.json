@@ -1,5 +1,14 @@
 {
- "abuelos": {},
+ "abuelos": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "acto": {},
  "agua-nina": {
   "accesorios": [
@@ -14,6 +23,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -36,6 +50,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -46,7 +65,16 @@
  "ajedrez": {},
  "almuerzo-casa": {},
  "almuerzo-cole": {},
- "almuerzo-familiar": {},
+ "almuerzo-familiar": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "amigos-nina": {
   "accesorios": [
    "anteojos",
@@ -56,6 +84,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -73,6 +106,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -98,9 +136,36 @@
  "biblioteca": {},
  "bici": {},
  "brillante": {},
- "busca-abuelos": {},
- "busca-mama": {},
- "busca-papa": {},
+ "busca-abuelos": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
+ "busca-mama": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
+ "busca-papa": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "calendario": {
   "idiomas": [
    "en",
@@ -117,6 +182,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -135,6 +205,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -165,6 +240,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -185,6 +265,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -207,6 +292,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -227,6 +317,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -264,6 +359,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -284,6 +384,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -321,6 +426,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -341,6 +451,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -369,6 +484,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": []
  },
  "disfraz-nino": {
@@ -379,6 +499,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": []
  },
@@ -394,6 +519,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": []
  },
  "dormir-nino": {
@@ -407,6 +537,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": []
  },
  "ed-fisica": {},
@@ -417,16 +552,68 @@
  "extension": {},
  "feria": {},
  "feriado": {},
+ "festejo-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "festejo-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
  "festival": {},
  "fiesta": {},
  "fono": {},
  "futbol": {},
  "gimnasia": {},
  "guarde": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
  "guitarra": {},
  "handball": {},
@@ -472,6 +659,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -493,6 +685,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -501,30 +698,152 @@
   ]
  },
  "luces": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
- "mama-viaja": {},
+ "luna-noche": {},
+ "mama-viaja": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "mamallega": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
  "manana-left": {},
  "manos": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
  "mascota": {},
  "mochila": {
   "idiomas": [
    "en",
    "pt"
+  ]
+ },
+ "muestra-nina-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "muestra-nina-yeso": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "muestra-nino-silla": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "muestra-nino-yeso": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
   ]
  },
  "museo": {},
@@ -545,6 +864,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -562,6 +886,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -578,6 +907,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -600,6 +934,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": []
  },
  "noche-left": {},
@@ -607,10 +946,18 @@
  "obra": {},
  "oculista": {},
  "orar": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
  "ordenar-casa": {},
  "ordenar-nina": {
@@ -626,6 +973,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -648,6 +1000,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -656,19 +1013,53 @@
   ]
  },
  "padel": {},
- "padrinos": {},
- "papa-viaja": {},
+ "padrinos": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
+ "papa-viaja": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "papallega": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
  "papamamallegan": {
+  "accesorios": [],
   "idiomas": [
    "en",
    "pt"
-  ]
+  ],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
  },
  "parque": {},
  "parque-diversiones": {},
@@ -690,6 +1081,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -710,6 +1106,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -738,7 +1139,16 @@
    "pt"
   ]
  },
- "primos": {},
+ "primos": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "psicologia": {},
  "psicopedagogia": {},
  "quinta": {},
@@ -760,6 +1170,7 @@
   ]
  },
  "sin-clases": {},
+ "sol-feliz": {},
  "super": {},
  "taekwondo": {},
  "tarea": {
@@ -772,7 +1183,16 @@
  "tenis": {},
  "terapia": {},
  "terapia-ocupacional": {},
- "tios": {},
+ "tios": {
+  "accesorios": [],
+  "pelo": [],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
+  "ropa": []
+ },
  "torneo": {},
  "transporte": {},
  "turno-tarde": {},
@@ -786,6 +1206,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -803,6 +1228,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -825,6 +1255,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -845,6 +1280,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",
@@ -873,6 +1313,11 @@
    "pelirrojo",
    "rubio"
   ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
+  ],
   "ropa": [
    "amarillo",
    "celeste",
@@ -893,6 +1338,11 @@
    "negro",
    "pelirrojo",
    "rubio"
+  ],
+  "piel": [
+   "morena",
+   "oscura",
+   "triguena"
   ],
   "ropa": [
    "amarillo",

@@ -13,11 +13,9 @@ export interface Producto {
   customizerHref: string;
 }
 
-// El Tablero Semanal todavía no se vende: en producción sus páginas dan 404.
-// Se ve en desarrollo y en el sitio de prueba (pagos bloqueados). Para
-// lanzarlo, poner esto en true y sumarlo a la home.
-export const SEMANA_VISIBLE =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_PAGOS_BLOQUEADOS === "1";
+// El Tablero Semanal se vende solo en Paraguay (variante es-py): es impreso y
+// está solo en español. Para sacarlo de la venta, poner esto en false.
+export const SEMANA_VISIBLE: boolean = true;
 
 export const productos: Record<string, Producto> = {
   rutinas: {
@@ -92,7 +90,7 @@ export const productos: Record<string, Producto> = {
     accentColor: "#f5d78e",
     precioDesde:          "Gs. 149.000",
     descripcion:
-      "Un tablero visual con 10 o 20 pasos (vos elegís cuántos), donde tu hijo va juntando figuritas hasta llegar a la recompensa que vos definís. Las figuritas vienen incluidas y elegís la ilustración al personalizar. Funciona mucho mejor que los castigos — los chicos se enganchan, quieren llenar el tablero y los hábitos se instalan solos.",
+      "Un tablero visual con 5 o 10 pasos (vos elegís cuántos), donde tu hijo va juntando figuritas hasta llegar a la recompensa que vos definís. Las figuritas vienen incluidas y elegís la ilustración al personalizar. Funciona mucho mejor que los castigos — los chicos se enganchan, quieren llenar el tablero y los hábitos se instalan solos.",
     paraQuien:
       "Para niños de 3 a 9 años. Ideal para instalar un hábito nuevo, atravesar un momento difícil (destete, mudanza, hermano nuevo) o simplemente como sistema de motivación cotidiano.",
     incluye: [
@@ -130,7 +128,7 @@ export const productos: Record<string, Producto> = {
     faqs: [
       {
         q: "¿Cuántos pasos recomiendan?",
-        a: "Para niños menores de 5 años, 10 pasos. Para mayores de 5, 20. La idea es que el premio no tarde demasiado en llegar.",
+        a: "Para empezar, o con niños menores de 5 años, 5 pasos. Para mayores de 5, 10. La idea es que el premio no tarde demasiado en llegar.",
       },
       {
         q: "¿Cómo marcan los pasos?",
@@ -153,19 +151,16 @@ export const productos: Record<string, Producto> = {
     tagline: "Para que sepa qué pasa cada día: cuándo hay cole, cuándo fútbol, cuándo va a lo de los abuelos.",
     emoji: "🗓️",
     accentColor: "#a8c8e8",
-    precioDesde:          "Gs. 149.000",
+    precioDesde:          "Gs. 199.000",
     descripcion:
-      "Un tablero A3 con el nombre de tu hijo y una fila para cada día de la semana. Las actividades vienen en fichas sueltas con velcro: el domingo arman la semana juntos y cada mañana mueven el cartel HOY. Muestra las actividades grandes de cada día (cole, deporte, visitas, salidas), no la rutina paso a paso: para eso está el Tablero de Rutinas.",
+      "Un tablero A3 con su nombre y una fila por día. Las actividades son fichas con velcro: arman la semana juntos y cada mañana mueven la flecha HOY.",
     paraQuien:
-      "Para niños de 3 a 9 años a los que les da tranquilidad saber qué viene. Ideal si la semana cambia mucho de un día a otro, si alternan casas o si tienen varias actividades.",
+      "Para chicos de 3 a 9 años.",
     incluye: [
-      "1 tablero A3 impreso en papel 300g con plastificado mate",
-      "Nombre de tu niño y color a elección",
-      "7 filas (lunes a domingo) con 8 lugares por día",
-      "Fichas de las actividades que elijas, con velcro",
-      "Cartel HOY para marcar el día",
+      "Tablero A3 con su nombre, plastificado mate",
+      "Las fichas que elijas, hasta 42, con velcro",
+      "Flecha HOY",
       "Bolsita para guardar las fichas",
-      "Tiempo de entrega: 48 horas hábiles",
     ],
     beneficios: [
       {

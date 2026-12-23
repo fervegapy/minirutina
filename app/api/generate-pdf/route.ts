@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Genero } from "@/lib/iconAssets";
 import { generateBuffer, type PdfMode } from "@/lib/pdf/render";
-import type {
+import type { FichaSemana,
   PersonalizacionRutinas,
   PersonalizacionRecompensas,
 } from "@/types/pedido";
@@ -43,6 +43,8 @@ export async function POST(req: NextRequest) {
         cantidad:    body.cantidad,
         idioma:      body.idioma,
         personaje:   body.personaje,
+        fichas:      body.fichas,
+        armado:      true, // Semanal: la vista previa muestra un ejemplo con las fichas puestas
       },
       true,
     );
@@ -107,7 +109,7 @@ export async function POST(req: NextRequest) {
   const p = pedido.personalizacion as
     & Partial<PersonalizacionRutinas>
     & Partial<PersonalizacionRecompensas>
-    & { genero?: Genero | null; idioma?: string };
+    & { genero?: Genero | null; idioma?: string; fichas?: FichaSemana[] };
 
   const mode: PdfMode = body.mode === "imprenta" ? "imprenta" : "cliente";
 
@@ -125,6 +127,7 @@ export async function POST(req: NextRequest) {
       sticker:     p.sticker,
       idioma:      p.idioma,
       personaje:   p.personaje,
+      fichas:      p.fichas,
     },
     false,
     mode,
