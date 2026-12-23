@@ -8,7 +8,8 @@ import MetaPageView from "./MetaPageView";
  * fired from the first page's effects (e.g. ViewContent when landing straight
  * from an ad) get queued instead of dropped.
  * The initial PageView is sent here; <MetaPageView /> covers client-side
- * navigations. Admin routes are not tracked.
+ * navigations. /admin y /pagar (lleva el id
+ * del pedido en la URL) no se miden.
  */
 export default function MetaPixel() {
   if (!META_PIXEL_ID) return null;
@@ -18,7 +19,7 @@ n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','${META_PIXEL_ID}');
-if(!location.pathname.startsWith('/admin'))fbq('track','PageView');`;
+if(!/^\\/(admin|pagar)/.test(location.pathname))fbq('track','PageView');`;
   return (
     <>
       <script id="meta-pixel" dangerouslySetInnerHTML={{ __html: snippet }} />

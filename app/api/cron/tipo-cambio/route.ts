@@ -9,6 +9,7 @@
 // mientras alguien está en el checkout, vería un monto y pagaría otro.
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { limitar } from "@/lib/limites";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
@@ -21,12 +22,16 @@ const FUENTE = "https://open.er-api.com/v6/latest/USD";
 const SALTO_MAXIMO = 0.25;
 
 export async function GET(req: NextRequest) {
-  // Vercel manda el CRON_SECRET del proyecto como Bearer. Sin la variable
-  // configurada la ruta queda abierta, pero lo único que hace es refrescar
-  // la tasa desde la fuente pública.
+  // Vercel manda el CRON_SECRET del proyecto como Bearer. Sin la variable la
+  // ruta queda abierta (solo refresca la tasa desde la fuente pública), pero
+  // con un tope para que nadie la use de martillo.
   const secret = process.env.CRON_SECRET;
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  }
+  if (!secret) {
+    const freno = await limitar(req, "cron", 5, 60);
+    if (freno) return freno;
   }
 
   let rates: Record<string, number>;

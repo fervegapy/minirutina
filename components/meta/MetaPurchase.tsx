@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { metaTrack } from "@/lib/meta-pixel";
+import type { Moneda } from "@/lib/mercado";
 
 const STORAGE_PREFIX = "mr_meta_purchase_";
 
@@ -11,8 +12,8 @@ const STORAGE_PREFIX = "mr_meta_purchase_";
  * re-sending it at all.
  */
 export default function MetaPurchase({
-  pedidoId, value, productos,
-}: { pedidoId: string; value: number; productos: string[] }) {
+  pedidoId, value, moneda, productos,
+}: { pedidoId: string; value: number; moneda: Moneda; productos: string[] }) {
   useEffect(() => {
     const key = STORAGE_PREFIX + pedidoId;
     try {
@@ -21,12 +22,13 @@ export default function MetaPurchase({
 
     metaTrack("Purchase", {
       value,
+      currency:     moneda,
       content_ids:  Array.from(new Set(productos)),
       content_type: "product",
       num_items:    productos.length,
     }, pedidoId);
 
     try { window.localStorage.setItem(key, "1"); } catch { /* noop */ }
-  }, [pedidoId, value, productos]);
+  }, [pedidoId, value, moneda, productos]);
   return null;
 }

@@ -13,19 +13,21 @@ export function generateStaticParams() {
   return [{ locale: "en" }, { locale: "pt" }];
 }
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+export async function generateMetadata({ params: p }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const params = await p;
   if (params.locale !== "en" && params.locale !== "pt") return {};
   const d = getHomeDict(params.locale);
   return { title: { absolute: d.metaTitle }, description: d.metaDescription, ...compartirInicio(params.locale) };
 }
 
-export default function LocaleLayout({
+export default async function LocaleLayout({
   children,
-  params,
+  params: p,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const params = await p;
   if (!isLocale(params.locale) || params.locale === "es") notFound();
   return (
     <>

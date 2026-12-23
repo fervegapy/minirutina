@@ -3,17 +3,16 @@
 // WITHOUT creating a new order (reuses the same pedidoId via create-session).
 import Link from "next/link";
 import Image from "next/image";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { cotizarPedido } from "@/lib/pedido-servidor";
+import { UUID_RE } from "@/lib/validar-pedido";
+import { formatPrecio } from "@/lib/mercado";
 import { productoLabel } from "@/lib/emails/pedido-emails";
-import { extraerEmail, extraerNombre } from "@/lib/contacto";
 import Logo from "@/components/landing/Logo";
 import { cn } from "@/lib/utils";
 import s from "@/components/customizer/wizard.module.css";
 import ResumePayButton from "./ResumePayButton";
 
 export const dynamic = "force-dynamic";
-
-const fmt = (n: number) => "Gs. " + Math.round(n).toLocaleString("es-PY");
 
 // Same summary shown in the checkout cart — activity counts for rutinas,
 // step count for recompensas.
@@ -36,25 +35,15 @@ function resumenPersonalizacion(producto: string, personalizacion: unknown): str
   return "";
 }
 
-export default async function PagarPedidoPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default async function PagarPedidoPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
 
-  const { data: pedido } = await supabaseAdmin
-    .from("pedidos")
-    .select("id, estado, contacto, costo_envio, cupon_codigo, cupon_descuento, producto, nombre_nino, tipo_entrega")
-    .eq("id", id)
-    .maybeSingle();
-
-  const { data: itemRows } = await supabaseAdmin
-    .from("pedido_items")
-    .select("producto, nombre_nino, tipo_entrega, precio_pyg, orden, color_acento, personalizacion")
-    .eq("pedido_id", id)
-    .order("orden", { ascending: true });
-
-  const items = itemRows ?? [];
+  const c = UUID_RE.test(id) ? await cotizarPedido(id) : null;
+  const pedido = c?.pedido;
+  const items = c?.items ?? [];
 
   // ─── Guard states ─────────────────────────────────────────────────────────
-  if (!pedido) return <Shell><Estado titulo="No encontramos este pedido" texto="El enlace puede estar incompleto o vencido. Escribinos y te ayudamos." /></Shell>;
+  if (!c || !pedido) return <Shell><Estado titulo="No encontramos este pedido" texto="El enlace puede estar incompleto o vencido. Escribinos y te ayudamos." /></Shell>;
 
   if (pedido.estado !== "pendiente") {
     const yaPago = ["pagado", "en_produccion", "enviado", "entregado"].includes(pedido.estado);
@@ -73,14 +62,10 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
   }
 
   // ─── Amounts ──────────────────────────────────────────────────────────────
-  const subtotal = items.reduce((s, it) => s + (Number(it.precio_pyg) || 0), 0);
-  const envio    = Number(pedido.costo_envio) || 0;
-  const descuento = Number(pedido.cupon_descuento) || 0;
-  const total    = Math.max(0, subtotal - descuento) + envio;
-
-  const first = items[0];
-  const esFisico = first.tipo_entrega !== "digital";
-  const modalidad = esFisico ? (envio > 0 ? "delivery" : "pickup") : null;
+  // Los mismos números que usa el cobro (lib/pedido-servidor.ts).
+  const { subtotal, envio, descuento, total, moneda } = c;
+  const fmt = (n: number) => formatPrecio(n, moneda);
+  const esFisico = items.some((it) => it.tipo_entrega !== "digital");
 
   return (
     <Shell>
@@ -103,7 +88,7 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
                   {resumenPersonalizacion(it.producto, it.personalizacion)}
                   {" · "}{it.tipo_entrega === "digital" ? "Digital" : "Impreso"}
                 </p>
-                <p className="mt-1 font-display text-lg font-medium tabular-nums">{fmt(Number(it.precio_pyg) || 0)}</p>
+                <p className="mt-1 font-display text-lg font-medium tabular-nums">{fmt(Number(moneda === "PYG" ? it.precio_pyg : it.precio_moneda) || 0)}</p>
               </div>
             </li>
           ))}
@@ -120,19 +105,10 @@ export default async function PagarPedidoPage({ params }: { params: { id: string
         </dl>
       </div>
 
-      <ResumePayButton
-        pedidoId={pedido.id}
-        productoPyg={subtotal}
-        envioPyg={envio}
-        cuponCodigo={pedido.cupon_codigo ?? null}
-        email={extraerEmail(pedido.contacto)}
-        nombreComprador={extraerNombre(pedido.contacto)}
-        nombreNino={first.nombre_nino}
-        producto={first.producto}
-        tipoEntrega={first.tipo_entrega === "digital" ? "digital" : "fisico"}
-        modalidad={modalidad}
-        total={total}
-      />
+      {c.cuponVencido && (
+        <p className="mb-4 px-5 py-4 rounded-3xl bg-white text-base text-pretty">El cupón que habías usado ya no está disponible, por eso el total no lleva descuento.</p>
+      )}
+      <ResumePayButton pedidoId={pedido.id} total={total} etiqueta={fmt(total)} />
 
       <p className="text-center text-sm mt-4">
         Pago seguro procesado por dLocal.

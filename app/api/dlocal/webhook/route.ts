@@ -6,7 +6,7 @@
 // customer / admin notification emails (same as the old Stripe webhook).
 import { formatPrecio, isMoneda, type Moneda } from "@/lib/mercado";
 import { NextRequest, NextResponse } from "next/server";
-import { getPayment, verifyWebhookSignature, pedidoIdFromOrderId } from "@/lib/dlocal";
+import { getPayment, verifyWebhookSignature, pedidoIdFromOrderId, type DlocalPayment } from "@/lib/dlocal";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { sendEmail } from "@/lib/email";
 import { enviarPedidoConfirmado, idiomaDePedido, productoLabel } from "@/lib/emails/pedido-emails";
@@ -15,7 +15,10 @@ import { generarAdjuntosDigitales } from "@/lib/pdf/adjuntos";
 import { extraerNombre } from "@/lib/contacto";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { propiedadesDeAtribucion, type Atribucion } from "@/lib/atribucion";
-import { notificarPagoTelegram, telegramConfigurado } from "@/lib/telegram";
+import { escaparHtml, notificarPagoTelegram, sendTelegram, telegramConfigurado } from "@/lib/telegram";
+import { getAdminEmails } from "@/lib/admin-emails";
+import { cotizarPedido } from "@/lib/pedido-servidor";
+import { SITIO } from "@/lib/sitio";
 
 export const runtime = "nodejs";
 // Generar PDFs en una función "fría" tarda ~30 s. Sin este techo explícito,
@@ -30,6 +33,23 @@ function extractEmail(contacto?: string | null): string | null {
   // el email en minúsculas (lib/tracking.ts). Si difieren, la venta queda en
   // otra persona y pierde la visita que la originó.
   return m?.[1]?.toLowerCase() ?? null;
+}
+
+/** Llegó plata que no cierra con el pedido: lo revisa una persona. */
+async function avisarPagoRaro(pedidoId: string, payment: DlocalPayment, motivo: string) {
+  const nro = pedidoId.slice(0, 8).toUpperCase();
+  const monto = `${payment.currency ?? "?"} ${Number(payment.amount) || 0}`;
+  console.error("[dlocal/webhook] pago para revisar", { pedidoId, pago: payment.id, monto, motivo });
+  const html = avisoInterno({
+    titulo: "Pago para revisar", destacado: monto,
+    filas: [["Pedido", nro], ["Pago en dLocal", payment.id]],
+    mensaje: motivo,
+    boton: { href: `${SITIO}/admin/pedidos/${pedidoId}`, label: "Ver el pedido" },
+  });
+  await Promise.all([
+    sendTelegram(`⚠️ <b>Pago para revisar</b>\nPedido #${nro} · ${escaparHtml(monto)}\n${escaparHtml(motivo)}`),
+    ...getAdminEmails().map((to) => sendEmail({ to, subject: `Pago para revisar: pedido #${nro}`, html })),
+  ]).catch((e) => console.error("[dlocal/webhook] aviso de pago raro falló:", e));
 }
 
 export async function POST(req: NextRequest) {
@@ -84,6 +104,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
+    // ¿Pagaron lo que vale el pedido? Sin esto, cualquier cobro aprobado a
+    // nombre del pedido lo daba por pagado.
+    const cotizacion = await cotizarPedido(pedidoId);
+    if (!cotizacion) {
+      console.warn("[dlocal/webhook] no existe el pedido", pedidoId);
+      return NextResponse.json({ received: true });
+    }
+    if (cotizacion.pedido.estado === "pendiente" &&
+        (payment.currency !== cotizacion.moneda || !(Number(payment.amount) + 0.01 >= cotizacion.total))) {
+      await avisarPagoRaro(pedidoId, payment, `No coincide con el pedido, que vale ${formatPrecio(cotizacion.total, cotizacion.moneda)}. Quedó pendiente.`);
+      return NextResponse.json({ received: true });
+    }
+
+    // Solo pasa de pendiente a pagado, y una vez: dLocal puede repetir el aviso
+    // y no hay que reenviar emails ni volver atrás un pedido ya entregado.
     const { data: updated, error: updErr } = await supabaseAdmin
       .from("pedidos")
       .update({
@@ -93,6 +128,7 @@ export async function POST(req: NextRequest) {
         moneda_pago:       payment.currency ?? "PYG",
       })
       .eq("id", pedidoId)
+      .eq("estado", "pendiente")
       .select("id, nombre_nino, producto, contacto, costo_envio, cupon_descuento");
 
     if (updErr) {
@@ -100,7 +136,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "db update failed" }, { status: 500 });
     }
     if (!updated || updated.length === 0) {
-      console.warn("[dlocal/webhook] 0 rows for pedido", pedidoId);
+      const { data: previo } = await supabaseAdmin
+        .from("pedidos").select("dlocal_payment_id").eq("id", pedidoId).maybeSingle();
+      if (previo?.dlocal_payment_id !== payment.id) {
+        await avisarPagoRaro(pedidoId, payment, "El pedido ya estaba pagado: puede ser un pago repetido para devolver.");
+      }
       return NextResponse.json({ received: true });
     }
 

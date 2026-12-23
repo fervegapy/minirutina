@@ -22,7 +22,7 @@ import type { EstadoPedido } from "@/types/pedido";
 // since signed URLs expire — the email link gets a long-lived one at send
 // time, the admin's "Ver factura actual" preview gets a short one on demand.
 const FACTURA_BUCKET = "pdfs";
-const FACTURA_LINK_EXPIRY_SECONDS  = 60 * 60 * 24 * 400; // ~400 días, para el link del mail
+const FACTURA_LINK_EXPIRY_SECONDS  = 60 * 60 * 24 * 90; // 90 días, para el link del mail
 const FACTURA_VIEW_EXPIRY_SECONDS  = 60 * 60;            // 1h, solo para previsualizar en el admin
 
 const FACTURA_MIME_EXT: Record<string, string> = {
@@ -34,7 +34,7 @@ const FACTURA_MIME_EXT: Record<string, string> = {
 // Re-check admin status server-side. The middleware already protects /admin
 // but server actions can be called from anywhere — defense in depth.
 async function asegurarAdmin() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || !isAdminEmail(user.email)) {
     throw new Error("No autorizado.");

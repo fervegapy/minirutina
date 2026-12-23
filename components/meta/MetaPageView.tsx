@@ -14,7 +14,7 @@ export default function MetaPageView() {
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (pathname?.startsWith("/admin")) return;
+    if (/^\/(admin|pagar)/.test(pathname ?? "")) return;
     metaTrack("PageView");
   }, [pathname, search]);
   return null;

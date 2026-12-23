@@ -4,7 +4,7 @@ import CuponesView, { type Cupon, type CuponUso } from "@/components/admin/Cupon
 export const dynamic = "force-dynamic";
 
 export default async function CuponesPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const [{ data: cupones }, { data: usos }] = await Promise.all([
     supabase.from("cupones").select("*").order("created_at", { ascending: false }),
     supabase.from("cupon_usos").select("*").order("created_at", { ascending: false }).limit(500),

@@ -43,7 +43,7 @@ export async function sendTelegram(html: string): Promise<boolean> {
   }
 }
 
-function esc(s: string): string {
+export function escaparHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
@@ -68,14 +68,14 @@ export async function notificarPagoTelegram(args: {
   const fmt = (n: number) => formatPrecio(n, args.moneda ?? "PYG");
 
   const lineas = args.items.map((it) =>
-    `• ${esc(it.producto)} — <b>${esc(it.nombreNino)}</b> (${it.tipoEntrega === "digital" ? "Digital" : "Impreso"}) · ${fmt(it.precioPyg)}`,
+    `• ${escaparHtml(it.producto)} — <b>${escaparHtml(it.nombreNino)}</b> (${it.tipoEntrega === "digital" ? "Digital" : "Impreso"}) · ${fmt(it.precioPyg)}`,
   ).join("\n");
 
   const msg =
     `💸 <b>Pedido pagado</b> — #${nro}\n` +
     `${lineas}\n` +
-    `Total: <b>${fmt(args.totalPyg)}</b> · ${esc(args.metodo)}\n` +
-    (args.contacto ? `${esc(args.contacto)}\n` : "") +
+    `Total: <b>${fmt(args.totalPyg)}</b> · ${escaparHtml(args.metodo)}\n` +
+    (args.contacto ? `${escaparHtml(args.contacto)}\n` : "") +
     `https://www.minirutina.com/admin/pedidos/${args.pedidoId}`;
 
   return sendTelegram(msg);

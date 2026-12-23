@@ -5,7 +5,7 @@ import PedidosList from "@/components/admin/PedidosList";
 export const dynamic = "force-dynamic";
 
 export default async function PedidosPage() {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("pedidos")
     .select("*")

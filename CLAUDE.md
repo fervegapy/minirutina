@@ -10,7 +10,7 @@ Minirutina is a Paraguayan e-commerce for personalized printed routine boards fo
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Framework | Next.js 15 (App Router; `params`, `searchParams` y `cookies()` son promesas) + React 19 |
 | Styling | Tailwind CSS v4 with `@theme inline` in `globals.css` |
 | Components | shadcn/ui v4 (base-ui primitives) |
 | Database | Supabase (Postgres, Auth via magic link, Storage) |
@@ -40,7 +40,7 @@ app/
     login/page.tsx                  # Admin magic-link login
     (dashboard)/                    # pedidos, ventas, intenciones, mensajes, cupones, pagos, cms, tipo-cambio, delivery, branding
   api/
-    checkout/                       # create-session, pay-with-token
+    checkout/                       # pedido (crea el pedido), create-session, pay-with-token
     dlocal/                         # public-config, webhook
   envios-y-devoluciones/, terminos/, contacto/
 
@@ -64,6 +64,9 @@ lib/
   precios.ts                        # Revenue helpers, PRECIO_DELIVERY fallback constant, esCobrado/esDelivery
   delivery.ts                       # Zone-based delivery cost (reads `delivery_zonas` table)
   dlocal.ts, dlocal-config.ts       # Payment gateway
+  pedido-servidor.ts                # Server-only pricing: every amount charged is computed here from the DB
+  validar-pedido.ts, limites.ts     # Input validation + per-visitor rate limits for public API routes
+  sitio.ts                          # Base URL for links (never use the Origin header)
   cupones.ts                        # Discount codes (can bypass dLocal entirely at 100% off)
   estado-pedido.ts                  # EstadoPedido labels/colors/next-state helper — single source of truth
   admin-emails.ts                   # ADMIN_EMAILS allowlist check for /admin
@@ -192,6 +195,15 @@ WhatsApp contact elements use `#25D366`.
 - **Real illustrations**: several customizer activities still fall back to emoji in `lib/iconAssets.ts` instead of a custom illustration.
 
 ---
+
+## Seguridad
+
+- **El navegador nunca decide plata.** Manda qué quiere y el total que ve; `lib/pedido-servidor.ts` calcula y, si no coincide, responde 409 sin cobrar.
+- **El navegador no escribe en la base.** Todo insert pasa por una ruta de `app/api/` con `limitar()` y validación. La clave anon solo lee datos públicos (precios, zonas, textos).
+- **El webhook de dLocal compara monto y moneda** antes de marcar `pagado`, y procesa cada pago una vez.
+- **PDF final solo con pedido pagado o sesión de admin.** `/api/generate-pdf` para clientes es solo vista previa.
+- **El repo es público**: ni claves (tampoco de prueba) ni correos personales en `supabase/*.sql`.
+- Reglas de la base: `supabase/es_admin.sql`, `seguridad_1.sql` (antes de publicar) y `seguridad_2.sql` (después).
 
 ## Rules
 

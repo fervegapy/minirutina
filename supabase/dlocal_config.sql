@@ -34,13 +34,7 @@ create policy "dlocal_config auth write"
   using (auth.role() = 'authenticated')
   with check (auth.role() = 'authenticated');
 
--- Seed the singleton row with current sandbox credentials.
-insert into public.dlocal_config (
-  id, ambiente, checkout_mode,
-  sandbox_api_key, sandbox_secret_key, sandbox_smartfields_key
-) values (
-  1, 'sandbox', 'embedded',
-  'PsGBmkCcetIoEewWPXUyrdaHIfTSzFJC',
-  'LSyriwHreF4R91DlXIkOipkpUy8a1Uyi7QZfhOcf',
-  '0cc6880c-1f11-472c-b06a-95c7053a1a24'
-) on conflict (id) do nothing;
+-- Fila única, vacía. Las claves se cargan desde /admin/pagos y nunca se
+-- escriben acá: este repositorio es público.
+insert into public.dlocal_config (id, ambiente, checkout_mode)
+values (1, 'sandbox', 'redirect') on conflict (id) do nothing;

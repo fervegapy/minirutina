@@ -151,7 +151,7 @@ export function formatPrecio(n: number, moneda: Moneda): string {
 // Server-only: lee la cookie desde un Server Component / route handler.
 export async function getMoneda(): Promise<Moneda> {
   const { cookies } = await import("next/headers");
-  const value = cookies().get(MONEDA_COOKIE)?.value;
+  const value = (await cookies()).get(MONEDA_COOKIE)?.value;
   return isMoneda(value) ? value : "PYG";
 }
 

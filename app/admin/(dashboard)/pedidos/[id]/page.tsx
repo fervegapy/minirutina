@@ -8,11 +8,12 @@ import PedidoDetail from "@/components/admin/PedidoDetail";
 export const dynamic = "force-dynamic";
 
 export default async function PedidoDetailPage({
-  params,
+  params: p,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createSupabaseServerClient();
+  const params = await p;
+  const supabase = await createSupabaseServerClient();
   const [{ data: pedidoRow, error: pErr }, { data: itemsRows }] = await Promise.all([
     supabase.from("pedidos").select("*").eq("id", params.id).single(),
     supabase.from("pedido_items").select("*").eq("pedido_id", params.id).order("orden", { ascending: true }),

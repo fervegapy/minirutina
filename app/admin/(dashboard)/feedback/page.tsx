@@ -4,7 +4,7 @@ import FeedbackView, { type FilaFeedback } from "@/components/admin/FeedbackView
 export const dynamic = "force-dynamic";
 
 export default async function FeedbackPage() {
-  const { data, error } = await createSupabaseServerClient()
+  const { data, error } = await (await createSupabaseServerClient())
     .from("feedback")
     .select("id, created_at, tipo, motivo, puntaje, texto, pantalla, pedido_id")
     .order("created_at", { ascending: false })

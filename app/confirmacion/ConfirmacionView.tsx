@@ -10,13 +10,12 @@ import s from "@/components/customizer/wizard.module.css";
 import { getConfirmacionDict } from "@/lib/i18n/compra";
 import { prefijo, type Locale } from "@/lib/i18n";
 
-interface Props { idioma: Locale; soloDigital: boolean; logo: React.ReactNode }
+interface Props { idioma: Locale; soloDigital: boolean; logo: React.ReactNode; nombreNino: string | null }
 
-function ConfirmacionInner({ idioma, soloDigital, logo }: Props) {
+function ConfirmacionInner({ idioma, soloDigital, logo, nombreNino }: Props) {
   const t = getConfirmacionDict(idioma);
   const inicio = prefijo(idioma) || "/";
   const params = useSearchParams();
-  const nombreNino = params.get("nombre_nino") || null;
   const pagado     = params.get("pagado")    === "1";
   const fallback   = params.get("fallback")  === "1";
 
