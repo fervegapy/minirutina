@@ -647,10 +647,7 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
               soloDigital={soloDigital}
               t={t}
               idioma={idioma}
-              onRemove={() => {
-                track({ evento: "checkout_filled", data: { _removed: it.producto } });
-                removeItem(it.id);
-              }}
+              onRemove={() => removeItem(it.id)}
               onChangeFormato={(f) => setFormato(it.id, f)}
             />
           ))}

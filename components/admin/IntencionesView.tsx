@@ -286,6 +286,13 @@ function labelEvento(evento: string): string {
     case "checkout_started":   return "Llegó al checkout";
     case "checkout_filled":    return "Llenó contacto";
     case "pedido_created":     return "Creó el pedido";
+    case "add_to_cart":        return "Agregó al carrito";
+    case "remove_from_cart":   return "Quitó del carrito";
+    case "cart_viewed":        return "Vio el carrito";
+    case "cupon_aplicado":     return "Aplicó un cupón";
+    case "cupon_invalido":     return "Probó un cupón inválido";
+    case "pago_iniciado":      return "Empezó a pagar";
+    case "pago_fallido_cliente": return "Falló el pago";
     default:                   return evento;
   }
 }
