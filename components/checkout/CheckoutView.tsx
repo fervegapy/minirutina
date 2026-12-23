@@ -49,6 +49,8 @@ type CheckoutMode = "redirect" | "embedded";
 const CHECKOUT_MODE_FALLBACK = (process.env.NEXT_PUBLIC_CHECKOUT_MODE ?? "redirect") as CheckoutMode;
 
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const esEmailCompleto = (v: string) => EMAIL_RX.test(v.trim());
+const esWhatsappCompleto = (v: string) => v.replace(/\D/g, "").length >= 7;
 
 // ─── Pricing ─────────────────────────────────────────────────────────────────
 // Precios row from Supabase. We fetch once for BOTH products and resolve
@@ -216,17 +218,24 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // checkout_filled — first time the user types contact info
-  const [filledFired, setFilledFired] = useState(false);
+  // checkout_filled — cuando el email o el WhatsApp están completos y la
+  // persona deja de escribir. Si después completa o corrige uno, se vuelve a
+  // mandar: el admin usa el último de cada sesión. Un dato ya válido no se
+  // pierde si lo borra a medias.
+  const contactoEnviado = useRef<{ email: string | null; whatsapp: string | null }>({ email: null, whatsapp: null });
   useEffect(() => {
-    if (filledFired) return;
-    if (!email.trim() && !whatsapp.trim()) return;
-    setFilledFired(true);
-    track({
-      evento: "checkout_filled",
-      data: { email: email.trim() || null, whatsapp: whatsapp.trim() || null },
-    });
-  }, [email, whatsapp, filledFired]);
+    const espera = setTimeout(() => {
+      const previo = contactoEnviado.current;
+      const data = {
+        email:    esEmailCompleto(email) ? email.trim() : previo.email,
+        whatsapp: esWhatsappCompleto(whatsapp) ? whatsapp.trim() : previo.whatsapp,
+      };
+      if (data.email === previo.email && data.whatsapp === previo.whatsapp) return;
+      contactoEnviado.current = data;
+      track({ evento: "checkout_filled", data });
+    }, 1200);
+    return () => clearTimeout(espera);
+  }, [email, whatsapp]);
 
   // ─── Derived ────────────────────────────────────────────────────────────
   const itemsConPrecio = useMemo(
@@ -306,8 +315,8 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
   };
 
   // ─── Validation ──────────────────────────────────────────────────────────
-  const emailValido = EMAIL_RX.test(email.trim());
-  const whatsappValido = whatsapp.replace(/\D/g, "").length >= 7;
+  const emailValido = esEmailCompleto(email);
+  const whatsappValido = esWhatsappCompleto(whatsapp);
   const datosEntregaOk =
     !(anyFisico && modalidad === "delivery") ||
     !!(location.departamento && location.ciudad && calle.trim() && numero.trim());
