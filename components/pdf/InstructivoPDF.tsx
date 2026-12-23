@@ -124,13 +124,100 @@ export const TEXTOS_PT: TextosInstructivo = {
   pie: "minirutina.com",
 };
 
+// El Semanal se arma distinto: el tablero es A3 y las fichas van sueltas.
+const SEMANA_ES: TextosInstructivo = {
+  titulo: "Cómo armar tu Tablero Semanal",
+  bajada: "Cuatro pasos y ya pueden armar la semana.",
+  pasos: [
+    {
+      titulo: "Imprimí",
+      texto:
+        "En una imprenta: la página 1, en hoja A3. En casa: las páginas 2 y 3, en A4. En los dos casos sumá la página 4, con las fichas. Todo en cartulina y con la misma escala.",
+    },
+    {
+      titulo: "Uní y plastificá",
+      texto: "Si lo imprimiste en casa, cortá por la línea punteada y uní las dos hojas por detrás. Después plastificá el tablero y las fichas.",
+    },
+    { titulo: "Recortá las fichas", texto: "Por la línea gris de cada una. Recortá también la flecha HOY." },
+    { titulo: "Pegá el velcro", texto: "Una parte en cada círculo del tablero y la otra detrás de cada ficha y de la flecha." },
+  ],
+  consejosTitulo: "Para que funcione",
+  consejos: [
+    "Armen la semana juntos el domingo: es un buen momento para hablar de lo que viene.",
+    "Cada mañana, que mueva la flecha HOY al día que toca.",
+    "Guardá las fichas que no usan en un sobre, cerca del tablero.",
+  ],
+  pie: "minirutina.com",
+};
+
+const SEMANA_EN: TextosInstructivo = {
+  titulo: "How to assemble your Weekly Chart",
+  bajada: "Four steps and you can set up the week.",
+  pasos: [
+    {
+      titulo: "Print",
+      texto:
+        "At a print shop: page 1, on A3 or Tabloid. At home: pages 2 and 3, on A4 or Letter. Either way, add page 4 with the cards. Use cardstock and the same scale for every page.",
+    },
+    {
+      titulo: "Join and laminate",
+      texto: "If you printed at home, cut along the dotted line and join both sheets from behind. Then laminate the chart and the cards.",
+    },
+    { titulo: "Cut out the cards", texto: "Along the gray line of each one. Cut out the TODAY arrow too." },
+    { titulo: "Stick on the velcro", texto: "One side on each circle of the chart, the other on the back of each card and the arrow." },
+  ],
+  consejosTitulo: "To make it work",
+  consejos: [
+    "Set up the week together on Sunday: it's a good moment to talk about what's coming.",
+    "Every morning, let your child move the TODAY arrow to the right day.",
+    "Keep the cards you aren't using in an envelope near the chart.",
+  ],
+  pie: "minirutina.com",
+};
+
+const SEMANA_PT: TextosInstructivo = {
+  titulo: "Como montar seu Quadro Semanal",
+  bajada: "Quatro passos e vocês já podem montar a semana.",
+  pasos: [
+    {
+      titulo: "Imprima",
+      texto:
+        "Na gráfica: a página 1, em folha A3. Em casa: as páginas 2 e 3, em A4. Nos dois casos, inclua a página 4, com as fichas. Tudo em cartolina e com a mesma escala.",
+    },
+    {
+      titulo: "Una e plastifique",
+      texto: "Se você imprimiu em casa, corte na linha pontilhada e una as duas folhas por trás. Depois plastifique o quadro e as fichas.",
+    },
+    { titulo: "Recorte as fichas", texto: "Pela linha cinza de cada uma. Recorte também a seta HOJE." },
+    { titulo: "Cole o velcro", texto: "Um lado em cada círculo do quadro e o outro atrás de cada ficha e da seta." },
+  ],
+  consejosTitulo: "Para funcionar",
+  consejos: [
+    "Montem a semana juntos no domingo: é um bom momento para conversar sobre o que vem.",
+    "Toda manhã, deixe a criança mover a seta HOJE para o dia certo.",
+    "Guarde as fichas que não estão em uso em um envelope, perto do quadro.",
+  ],
+  pie: "minirutina.com",
+};
+
 /** Textos del idioma de la compra; español si no es en ni pt. */
-export function textosInstructivo(idioma?: string | null): TextosInstructivo {
+export function textosInstructivo(idioma?: string | null, producto?: string | null): TextosInstructivo {
+  if (producto === "semana") return idioma === "en" ? SEMANA_EN : idioma === "pt" ? SEMANA_PT : SEMANA_ES;
   return idioma === "en" ? TEXTOS_EN : idioma === "pt" ? TEXTOS_PT : TEXTOS_ES;
 }
 
+/** Qué instructivos lleva un pedido: el del Semanal, el de los demás, o los dos. */
+export function instructivosDe(items: { producto: string }[]): ("semana" | null)[] {
+  const semana = items.some((i) => i.producto === "semana");
+  const otros = items.some((i) => i.producto !== "semana");
+  return [...(otros ? [null] : []), ...(semana ? ["semana" as const] : [])];
+}
+
 /** Nombre del archivo descargado/adjunto. */
-export function archivoInstructivo(idioma?: string | null): string {
+export function archivoInstructivo(idioma?: string | null, producto?: string | null): string {
+  if (producto === "semana") {
+    return idioma === "en" ? "how-to-assemble-your-weekly-chart.pdf" : idioma === "pt" ? "como-montar-seu-quadro-semanal.pdf" : "como-armar-tu-tablero-semanal.pdf";
+  }
   return idioma === "en"
     ? "how-to-assemble-your-chart.pdf"
     : idioma === "pt"

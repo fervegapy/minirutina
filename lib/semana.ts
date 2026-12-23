@@ -5,9 +5,12 @@
 // viaja como ficha suelta con velcro; los días que se eligen solo sirven para
 // calcular cuántas fichas imprimir, no fijan dónde se pegan.
 import type { FichaSemana, GrupoSemana } from "@/types/pedido";
+import type { Locale } from "@/lib/i18n";
+import { nombreActividad } from "@/lib/i18n/semana";
 
-export const DIAS_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
-export const DIAS_LARGOS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;
+// Los textos (días, nombres traducidos, filtros…) están en lib/i18n/semana.ts.
+/** 0 = lunes … 6 = domingo. */
+export const DIAS = [0, 1, 2, 3, 4, 5, 6] as const;
 export const LUNES_A_VIERNES = [0, 1, 2, 3, 4];
 
 // Lugares por día en el tablero impreso. Son 6 para que las fichas sean grandes (33 mm).
@@ -28,10 +31,10 @@ export const MAX_FICHAS = 7 * LUGARES_POR_DIA;
 // son los lindos en todos los tableros: por eso no hay semana verde.
 export const COLOR_FINDE = "#a5d39a";
 export const COLORES_SEMANA = [
-  { id: "celeste", label: "Celeste", hex: "#a9c9e8" },
-  { id: "rosa",    label: "Rosa",    hex: "#efb9bd" },
-  { id: "amarillo", label: "Amarillo", hex: "#f3cf73" },
-  { id: "lila",    label: "Lila",    hex: "#c3b1e0" },
+  { id: "celeste", hex: "#a9c9e8" },
+  { id: "rosa", hex: "#efb9bd" },
+  { id: "amarillo", hex: "#f3cf73" },
+  { id: "lila", hex: "#c3b1e0" },
 ] as const;
 const COLOR_DE_ROPA: Record<string, string> = { coral: "rosa", amarillo: "amarillo", lila: "lila" };
 export function colorDeRopa(ropa: string): string {
@@ -63,9 +66,6 @@ export interface ActividadCatalogo {
 
 export interface GrupoCatalogo {
   id:     GrupoSemana;
-  icono:  string;
-  titulo: string;
-  ayuda:  string;
   modo:   ModoGrupo;
   actividades: ActividadCatalogo[];
 }
@@ -78,10 +78,7 @@ export const VISIBLES_POR_GRUPO = 9;
 
 /** Filtros del paso de actividades. "vacaciones" cruza grupos: junta lo de tiempo libre. */
 export type FiltroSemana = "todas" | GrupoSemana | "vacaciones";
-export const FILTROS: { id: FiltroSemana; label: string }[] = [
-  { id: "todas", label: "Todas" }, { id: "fijas", label: "Colegio" }, { id: "extras", label: "Deportes y clases" },
-  { id: "familia", label: "Familia" }, { id: "ocasionales", label: "Ocasionales" }, { id: "vacaciones", label: "Vacaciones" },
-];
+export const FILTROS: FiltroSemana[] = ["todas", "fijas", "extras", "familia", "ocasionales", "vacaciones"];
 const DE_VACACIONES = new Set([
   "sin-clases", "vacaciones", "viaje", "playa", "pileta", "campamento", "pijamada", "quinta", "campo", "plaza", "parque", "paseo", "bici",
   "pesca", "heladeria", "peli", "cine", "zoo", "museo", "circo", "parque-diversiones", "abuelos", "primos", "amigos", "juegos-mesa",
@@ -96,8 +93,7 @@ export const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u0
 
 export const GRUPOS: GrupoCatalogo[] = [
   {
-    id: "fijas", icono: "🏫", titulo: "Colegio y actividades fijas", modo: "lv",
-    ayuda: "Lo de casi todos los días. Un toque y van 5 fichas, de lunes a viernes.",
+    id: "fijas", modo: "lv",
     actividades: [
       a("cole", "Ir al cole", "🏫"), a("guarde", "Guardería", "🧸"), a("jardin", "Jardín", "🌼"),
       a("almuerzo-cole", "Almuerzo en el cole", "🥪"), a("almuerzo-casa", "Almuerzo en casa", "🍽️"), a("transporte", "Transporte escolar", "🚌"),
@@ -109,8 +105,7 @@ export const GRUPOS: GrupoCatalogo[] = [
     ],
   },
   {
-    id: "extras", icono: "⚽", titulo: "Actividades extras", modo: "dias",
-    ayuda: "Deportes, clases y talleres. Marcás los días y va una ficha por cada uno.",
+    id: "extras", modo: "dias",
     actividades: [
       a("futbol", "Fútbol", "⚽"), a("natacion", "Natación", "🏊"), a("danza", "Danza", "🩰"),
       a("ingles", "Inglés", "🔤"), a("musica", "Música", "🎵"), a("arte", "Arte", "🎨"),
@@ -130,8 +125,7 @@ export const GRUPOS: GrupoCatalogo[] = [
     ],
   },
   {
-    id: "familia", icono: "👨‍👩‍👧", titulo: "Actividades familiares", modo: "dias",
-    ayuda: "Con quién está y qué hacen juntos.",
+    id: "familia", modo: "dias",
     actividades: [
       a("abuelos", "Abuelos", "👵"), a("casa-papa", "Casa de papá", "🏡"), a("casa-mama", "Casa de mamá", "🏠"),
       a("primos", "Primos", "👧"), a("iglesia", "Iglesia", "⛪"), a("asado", "Asado", "🍖"),
@@ -146,8 +140,7 @@ export const GRUPOS: GrupoCatalogo[] = [
     ],
   },
   {
-    id: "ocasionales", icono: "🎂", titulo: "Ocasionales", modo: "una",
-    ayuda: "Lo que pasa algunas semanas: una ficha de cada una, para cuando toque.",
+    id: "ocasionales", modo: "una",
     actividades: [
       a("cumple", "Cumpleaños", "🎂"), a("doctor", "Doctor", "🩺"), a("dentista", "Dentista", "🦷"),
       a("sin-clases", "No hay clases", "🚫"), a("feriado", "Feriado", "📅"), a("amigos", "Jugar con amigos", "🤝"),
@@ -175,24 +168,24 @@ export const GRUPOS: GrupoCatalogo[] = [
  * Puntos de partida: la familia toca lo que hace y el tablero arranca armado.
  * Cole y guardería no van juntos (`excluye`), así ningún día pasa de 6 fichas.
  */
-export interface Plantilla { id: string; label: string; dibujo: string; excluye?: string; fichas: [GrupoSemana, string, number[]][] }
+export interface Plantilla { id: string; dibujo: string; excluye?: string; fichas: [GrupoSemana, string, number[]][] }
 export const PLANTILLAS: Plantilla[] = [
-  { id: "cole", label: "Va al cole", dibujo: "cole", excluye: "guarde", fichas: [["fijas", "cole", LUNES_A_VIERNES], ["fijas", "almuerzo-casa", LUNES_A_VIERNES]] },
-  { id: "guarde", label: "Va a la guardería", dibujo: "guarde", excluye: "cole", fichas: [["fijas", "guarde", LUNES_A_VIERNES], ["fijas", "siesta", LUNES_A_VIERNES]] },
-  { id: "abuelos", label: "Visita a los abuelos", dibujo: "abuelos", fichas: [["familia", "abuelos", [6]]] },
-  { id: "futbol", label: "Hace fútbol", dibujo: "futbol", fichas: [["extras", "futbol", [1, 3]]] },
-  { id: "natacion", label: "Hace natación", dibujo: "natacion", fichas: [["extras", "natacion", [0, 2]]] },
-  { id: "danza", label: "Hace danza", dibujo: "danza", fichas: [["extras", "danza", [1, 3]]] },
-  { id: "ingles", label: "Estudia inglés", dibujo: "ingles", fichas: [["extras", "ingles", [4]]] },
-  { id: "casas", label: "Vive en dos casas", dibujo: "casa-mama", fichas: [["familia", "casa-mama", [0, 1, 2, 3]], ["familia", "casa-papa", [4, 5, 6]]] },
-  { id: "finde", label: "Finde en familia", dibujo: "plaza", fichas: [["familia", "plaza", [5]], ["familia", "almuerzo-familiar", [6]]] },
+  { id: "cole", dibujo: "cole", excluye: "guarde", fichas: [["fijas", "cole", LUNES_A_VIERNES], ["fijas", "almuerzo-casa", LUNES_A_VIERNES]] },
+  { id: "guarde", dibujo: "guarde", excluye: "cole", fichas: [["fijas", "guarde", LUNES_A_VIERNES], ["fijas", "siesta", LUNES_A_VIERNES]] },
+  { id: "abuelos", dibujo: "abuelos", fichas: [["familia", "abuelos", [6]]] },
+  { id: "futbol", dibujo: "futbol", fichas: [["extras", "futbol", [1, 3]]] },
+  { id: "natacion", dibujo: "natacion", fichas: [["extras", "natacion", [0, 2]]] },
+  { id: "danza", dibujo: "danza", fichas: [["extras", "danza", [1, 3]]] },
+  { id: "ingles", dibujo: "ingles", fichas: [["extras", "ingles", [4]]] },
+  { id: "casas", dibujo: "casa-mama", fichas: [["familia", "casa-mama", [0, 1, 2, 3]], ["familia", "casa-papa", [4, 5, 6]]] },
+  { id: "finde", dibujo: "plaza", fichas: [["familia", "plaza", [5]], ["familia", "almuerzo-familiar", [6]]] },
 ];
 
 /** Las fichas de los puntos de partida elegidos. */
-export function fichasDePlantillas(ids: string[]): FichaSemana[] {
+export function fichasDePlantillas(ids: string[], idioma: Locale = "es"): FichaSemana[] {
   return PLANTILLAS.filter((p) => ids.includes(p.id)).flatMap((p) => p.fichas.map(([g, id, dias]) => {
     const act = grupo(g).actividades.find((x) => x.id === id)!;
-    return { id, nombre: act.nombre, emoji: act.emoji, grupo: g, dias: [...dias], cantidad: dias.length };
+    return { id, nombre: nombreActividad(act, idioma), emoji: act.emoji, grupo: g, dias: [...dias], cantidad: dias.length };
   }));
 }
 
@@ -208,17 +201,6 @@ export function totalFichas(fichas: FichaSemana[]): number {
   return fichas.reduce((n, f) => n + f.cantidad, 0);
 }
 
-/** "Lun a Vie", "Todos los días" o "Mar · Jue". */
-export function textoDias(dias: number[]): string {
-  const d = [...dias].sort((a, b) => a - b);
-  if (d.length === 7) return "Todos los días";
-  // 3 o más días seguidos se leen como rango: "Lun a Jue".
-  if (d.length >= 3 && d.every((x, i) => i === 0 || x === d[i - 1]! + 1)) {
-    return `${DIAS_CORTOS[d[0]!]} a ${DIAS_CORTOS[d[d.length - 1]!]}`;
-  }
-  return d.map((x) => DIAS_CORTOS[x]).join(" · ");
-}
-
 /**
  * Días en que suele ir cada ficha. Las fijas con cantidad editada no tienen
  * días marcados: se reparten desde el lunes. Las ocasionales no tienen día.
@@ -232,19 +214,12 @@ export function diasDe(f: FichaSemana): number[] {
 /** Días sin ninguna ficha (sin contar ocasionales, que no tienen día). */
 export function diasVacios(fichas: FichaSemana[]): number[] {
   const usados = new Set(fichas.flatMap(diasDe));
-  return DIAS_LARGOS.map((_, i) => i).filter((i) => !usados.has(i));
-}
-
-/** "Lun · Mar", "el fin de semana", "el domingo"… para avisar qué días quedan vacíos. */
-export function textoDiasVacios(dias: number[]): string {
-  if (dias.length === 2 && dias[0] === 5 && dias[1] === 6) return "el fin de semana";
-  if (dias.length === 1) return `el ${DIAS_LARGOS[dias[0]!]!.toLowerCase()}`;
-  return dias.map((d) => DIAS_CORTOS[d]).join(", ");
+  return DIAS.filter((i) => !usados.has(i));
 }
 
 /** Reparte las fichas por sus días: un ejemplo de cómo podría quedar armado. */
 export function ejemploArmado(fichas: FichaSemana[]): { id: string; emoji: string }[][] {
-  const filas: { id: string; emoji: string }[][] = DIAS_LARGOS.map(() => []);
+  const filas: { id: string; emoji: string }[][] = DIAS.map(() => []);
   for (const g of GRUPOS) {
     for (const f of fichas) {
       if (f.grupo !== g.id) continue;

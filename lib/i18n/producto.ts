@@ -94,6 +94,20 @@ const COPY: Record<Exclude<Variante, "es-py">, Record<string, CopyProducto>> = {
         "Lo recibís por email en minutos",
       ],
     },
+    semana: {
+      nombre: productos.semana!.nombre,
+      tagline: productos.semana!.tagline,
+      descripcion:
+        "Un tablero con su nombre y una fila por día. Las actividades son fichas sueltas: arman la semana juntos y cada mañana mueven la flecha HOY.",
+      paraQuien: productos.semana!.paraQuien,
+      incluye: [
+        "Tablero semanal en PDF de alta resolución, con su nombre",
+        "Las fichas que elijas, hasta 42, y la flecha HOY",
+        "Para imprimir en A3 en una imprenta o en dos hojas A4 en casa",
+        "Guía para armarlo; el velcro se consigue aparte",
+        "Lo recibís por email en minutos",
+      ],
+    },
   },
   en: {
     rutinas: {
@@ -128,6 +142,20 @@ const COPY: Record<Exclude<Variante, "es-py">, Record<string, CopyProducto>> = {
         "Delivered by email in minutes",
       ],
     },
+    semana: {
+      nombre: "Weekly chart",
+      tagline: "So they know what's happening each day: when there's school, when there's soccer, when they see their grandparents.",
+      descripcion:
+        "A chart with your child's name and a row for each day. The activities are loose cards: you set up the week together and move the TODAY arrow every morning.",
+      paraQuien: "For kids aged 3 to 9.",
+      incluye: [
+        "High-resolution PDF weekly chart with your child's name",
+        "The cards you choose, up to 42, plus the TODAY arrow",
+        "Print it on A3 or Tabloid at a print shop, or on two A4 or Letter sheets at home",
+        "Assembly guide; velcro is not included",
+        "Delivered by email in minutes",
+      ],
+    },
   },
   pt: {
     rutinas: {
@@ -159,6 +187,20 @@ const COPY: Record<Exclude<Variante, "es-py">, Record<string, CopyProducto>> = {
         "Quantidade de passos à escolha (5 ou 10)",
         "Cor à escolha",
         "Tamanho A4, ajusta para Carta ou outros tamanhos ao imprimir",
+        "Chega no seu e-mail em minutos",
+      ],
+    },
+    semana: {
+      nombre: "Quadro semanal",
+      tagline: "Para saber o que acontece em cada dia: quando tem escola, quando tem futebol, quando é dia de ver os avós.",
+      descripcion:
+        "Um quadro com o nome da criança e uma linha para cada dia. As atividades são fichas soltas: vocês montam a semana juntos e toda manhã movem a seta HOJE.",
+      paraQuien: "Para crianças de 3 a 9 anos.",
+      incluye: [
+        "Quadro semanal em PDF de alta resolução, com o nome da criança",
+        "As fichas que você escolher, até 42, e a seta HOJE",
+        "Para imprimir em A3 na gráfica ou em duas folhas A4 em casa",
+        "Guia de montagem; o velcro é comprado à parte",
         "Chega no seu e-mail em minutos",
       ],
     },

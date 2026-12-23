@@ -18,7 +18,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { fetchCupon, evaluarCupon } from "@/lib/cupones";
 import { enviarPedidoConfirmado, labelDescarga, productoLabel } from "@/lib/emails/pedido-emails";
 import { isLocale, prefijo, type Locale } from "@/lib/i18n";
-import { textosInstructivo } from "@/components/pdf/InstructivoPDF";
+import { instructivosDe, textosInstructivo } from "@/components/pdf/InstructivoPDF";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { notificarPagoTelegram, telegramConfigurado } from "@/lib/telegram";
 import { isMoneda, PAIS_DLOCAL, precioEn, type Moneda, type PreciosProducto } from "@/lib/mercado";
@@ -259,10 +259,11 @@ export async function POST(req: NextRequest) {
             href:  `${origin}/api/pdf/${it.id}`,
           }));
         // Instructivo de armado: uno por email, como en el flujo con adjuntos.
-        if (downloadButtons.length > 0) {
+        for (const prod of instructivosDe(rows.filter((it) => it.tipo_entrega === "digital"))) {
+          const q = new URLSearchParams({ ...(idioma === "es" ? {} : { idioma }), ...(prod ? { producto: prod } : {}) }).toString();
           downloadButtons.push({
-            label: textosInstructivo(idioma).titulo,
-            href:  `${origin}/api/pdf/instructivo${idioma === "es" ? "" : `?idioma=${idioma}`}`,
+            label: textosInstructivo(idioma, prod).titulo,
+            href:  `${origin}/api/pdf/instructivo${q ? `?${q}` : ""}`,
           });
         }
         // Await + inspect the result. sendEmail RESOLVES with { ok:false } on

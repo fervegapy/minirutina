@@ -344,8 +344,7 @@ function ProductoRow({
         </p>
       </div>
 
-      {/* El semanal no se vende afuera. */}
-      {producto !== "semana" && <PreciosExterior producto={producto} fila={fila} />}
+      <PreciosExterior producto={producto} fila={fila} />
     </div>
   );
 }

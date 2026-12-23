@@ -4,7 +4,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { generateDigitalBuffer, generateInstructivoBuffer, type PdfData } from "@/lib/pdf/render";
 import type { EmailAttachment } from "@/lib/email";
-import { archivoInstructivo } from "@/components/pdf/InstructivoPDF";
+import { archivoInstructivo, instructivosDe } from "@/components/pdf/InstructivoPDF";
 import type { Genero } from "@/lib/iconAssets";
 import type { FichaSemana,
   PersonalizacionRutinas,
@@ -69,10 +69,11 @@ export async function generarAdjuntosDigitales(pedidoId: string): Promise<EmailA
     }
   }
 
-  // Una sola vez por email, aunque el pedido traiga varios tableros.
-  if (attachments.length > 0) {
+  // Una sola vez por email, aunque el pedido traiga varios tableros. El Semanal tiene el suyo.
+  const hayPdf = attachments.length > 0;
+  for (const producto of hayPdf ? instructivosDe(items) : []) {
     try {
-      attachments.push({ filename: archivoInstructivo(idioma), content: await generateInstructivoBuffer(idioma) });
+      attachments.push({ filename: archivoInstructivo(idioma, producto), content: await generateInstructivoBuffer(idioma, producto) });
     } catch (e) {
       console.error("[adjuntos] no se pudo generar el instructivo para", pedidoId, e);
     }

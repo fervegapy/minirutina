@@ -12,7 +12,7 @@ import ProductGallery from "@/components/ProductGallery";
 import MetaViewContent from "@/components/meta/MetaViewContent";
 import PrecioProducto from "@/components/producto/PrecioProducto";
 import SemanaExplicacion from "@/components/producto/SemanaExplicacion";
-import { isVariante, localeDeVariante, prefijo, HTML_LANG, VARIANTES, type Variante } from "@/lib/i18n";
+import { isVariante, localeDeVariante, prefijo, varianteImpresa, HTML_LANG, VARIANTES, type Locale, type Variante } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
 import { compartirProducto } from "@/lib/compartir";
 import { getProducto, getProductoUI } from "@/lib/i18n/producto";
@@ -30,7 +30,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return VARIANTES.flatMap((variante) =>
-    ["rutinas", "recompensas", ...(SEMANA_VISIBLE && variante === "es-py" ? ["semana"] : [])].map((slug) => ({ variante, slug })),
+    ["rutinas", "recompensas", ...(SEMANA_VISIBLE ? ["semana"] : [])].map((slug) => ({ variante, slug })),
   );
 }
 
@@ -60,7 +60,7 @@ export default async function ProductoPage({
 }) {
   if (!isVariante(params.variante)) notFound();
   const variante: Variante = params.variante;
-  if (params.slug === "semana" && !(SEMANA_VISIBLE && variante === "es-py")) notFound();
+  if (params.slug === "semana" && !SEMANA_VISIBLE) notFound();
   const locale = localeDeVariante(variante);
   const producto = getProducto(params.slug, variante);
   if (!producto) notFound();
@@ -134,7 +134,7 @@ export default async function ProductoPage({
           {/* 3 fotos por producto: /public/productos/{slug}-{1,2,3}.webp. Al cambiarlas, subir ?v= para que no quede la vieja en caché. */}
           <div className="min-w-0 md:col-start-1 md:row-start-1 md:row-span-3 md:self-center">
             <ProductGallery
-              images={[1, 2, 3].map((n) => `/productos/${params.slug}-${n}.webp?v=2`)}
+              images={fotosProducto(params.slug, locale)}
               alt={nombre}
             />
           </div>
@@ -146,8 +146,8 @@ export default async function ProductoPage({
           </div>
         </section>
 
-        {/* Qué es y qué incluye. El Tablero Semanal (solo en español por ahora) lo cuenta con dibujos. */}
-        {params.slug === "semana" ? <SemanaExplicacion incluye={producto.incluye} fondo={producto.accentColor} /> : <section className="max-w-5xl mx-auto px-3 md:px-6 pt-3 pb-16 md:pb-24 grid gap-3 md:gap-5 md:grid-cols-2">
+        {/* Qué es y qué incluye. El Tablero Semanal lo cuenta con dibujos. */}
+        {params.slug === "semana" ? <SemanaExplicacion idioma={locale} digital={!varianteImpresa(variante)} incluye={producto.incluye} fondo={producto.accentColor} /> : <section className="max-w-5xl mx-auto px-3 md:px-6 pt-3 pb-16 md:pb-24 grid gap-3 md:gap-5 md:grid-cols-2">
           <div className="rounded-[2.25rem] bg-white px-6 py-8 md:p-10">
             <h2 className={TITULO}>{ui.queEs}</h2>
             <p className="mt-4 text-base leading-relaxed text-pretty">{producto.descripcion}</p>
@@ -168,7 +168,7 @@ export default async function ProductoPage({
         </section>}
       </main>
 
-      <Footer d={d} locale={locale} semana={SEMANA_VISIBLE && variante === "es-py"} />
+      <Footer d={d} locale={locale} />
 
       {/* Precio y botón siempre a la vista en el celular. Es sticky y va al
           final para no tapar el footer. */}
@@ -181,6 +181,12 @@ export default async function ProductoPage({
       </div>
     </div>
   );
+}
+
+/** El Semanal tiene la foto de cada idioma: el tablero lleva mucho texto. */
+function fotosProducto(slug: string, locale: Locale): string[] {
+  if (slug === "semana" && locale !== "es") return [`/productos/semana-1-${locale}.webp`];
+  return [1, 2, 3].map((n) => `/productos/${slug}-${n}.webp?v=2`);
 }
 
 const BOTON =

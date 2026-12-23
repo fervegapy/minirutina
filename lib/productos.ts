@@ -13,8 +13,8 @@ export interface Producto {
   customizerHref: string;
 }
 
-// El Tablero Semanal se vende solo en Paraguay (variante es-py): es impreso y
-// está solo en español. Para sacarlo de la venta, poner esto en false.
+// El Tablero Semanal se vende como los demás: impreso en Paraguay y digital en
+// todos los países e idiomas. Para sacarlo de la venta, poner esto en false.
 export const SEMANA_VISIBLE: boolean = true;
 
 export const productos: Record<string, Producto> = {

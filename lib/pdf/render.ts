@@ -131,7 +131,8 @@ async function buildImprentaRecompensasBuffer(
   return renderToBuffer(element as any);
 }
 
-export type PdfMode = "cliente" | "imprenta";
+/** "casa": solo el Semanal, que en el digital suma el tablero en dos hojas A4. */
+export type PdfMode = "cliente" | "imprenta" | "casa";
 
 export interface PdfData {
   nombreNino: string;
@@ -181,7 +182,7 @@ export async function generateBuffer(
     const element = React.createElement(SemanaPDF, {
       nombreNino: data.nombreNino, colorAcento: data.colorAcento ?? "#a8c8e8", genero, fichas,
       images: watermark ? await degradar(originales) : originales,
-      subtitleFont: SUBTITLE_FONT, watermark, imprenta: mode === "imprenta",
+      subtitleFont: SUBTITLE_FONT, watermark, imprenta: mode === "imprenta", casa: mode === "casa", idioma,
       armado: data.armado ? ejemploArmado(fichas).map((dia) => dia.map((f) => ({ id: f.id, nombre: nombres.get(f.id) ?? "" }))) : undefined,
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -219,19 +220,24 @@ export async function generateBuffer(
  * imprenta (frente y dorso) con línea de corte redondeada alrededor de cada
  * tablero. En recompensas solo el tablero lleva contorno: la hoja de fichas
  * ya trae su propia línea de corte en cada círculo.
+ *
+ * El semanal trae: 1) el tablero en A3, para una imprenta; 2 y 3) el mismo
+ * tablero en dos hojas A4, para la impresora de casa; 4) las fichas en A4. Solo
+ * se le agrega contorno a la primera: las demás ya traen su corte, y achicar las
+ * fichas las dejaría de otro tamaño que sus lugares.
  */
 export async function generateDigitalBuffer(producto: string, data: PdfData): Promise<Buffer> {
-  const imprenta = await generateBuffer(producto, data, false, "imprenta");
-  return agregarLineaDeCorte(imprenta, producto === "recompensas" ? [0] : undefined);
+  const original = await generateBuffer(producto, data, false, producto === "semana" ? "casa" : "imprenta");
+  return agregarLineaDeCorte(original, producto === "rutinas" ? undefined : [0]);
 }
 
-/** Instructivo de armado (una hoja A4), igual para todos los productos.
+/** Instructivo de armado (una hoja A4). El Semanal tiene el suyo; los demás comparten uno.
  *  En el idioma de la compra; español si no es en ni pt. */
-export async function generateInstructivoBuffer(idioma?: string | null): Promise<Buffer> {
+export async function generateInstructivoBuffer(idioma?: string | null, producto?: string | null): Promise<Buffer> {
   const logoPath = path.join(process.cwd(), "public", "logo.png");
   const element = React.createElement(InstructivoPDF, {
     logoSrc: fs.existsSync(logoPath) ? logoPath : null,
-    textos: textosInstructivo(idioma),
+    textos: textosInstructivo(idioma, producto),
   });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return renderToBuffer(element as any);

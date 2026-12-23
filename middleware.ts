@@ -15,7 +15,7 @@ const COOKIE_OPTS = { maxAge: MONEDA_COOKIE_MAX_AGE, path: "/" };
 
 // Los robots que arman la vista previa de un link (Facebook, Instagram,
 // WhatsApp, Telegram…) suelen entrar desde Estados Unidos: sin esto verían la
-// versión de afuera, donde el Tablero Semanal no existe (404).
+// versión de afuera (solo digital) en links compartidos en Paraguay.
 const ROBOT_COMPARTIR = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|pinterest/i;
 
 // ─── Sitio público: idioma + moneda ──────────────────────────────────────────

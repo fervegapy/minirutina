@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import FlechaHoy from "./FlechaHoy";
 import s from "./wizard.module.css";
-import { COLOR_FINDE, DIAS_LARGOS, LUGARES_POR_DIA, esFinde } from "@/lib/semana";
+import type { Locale } from "@/lib/i18n";
+import { getSemanaDict } from "@/lib/i18n/semana";
+import { getPdfTextos } from "@/lib/i18n/compra";
+import { COLOR_FINDE, LUGARES_POR_DIA, esFinde } from "@/lib/semana";
 
 // Las mismas tipografías que el PDF de los tableros.
 const figtree = localFont({ src: "../../public/fonts/Figtree-Bold.woff", weight: "700", display: "swap" });
@@ -12,6 +15,7 @@ const kg = localFont({ src: "../../public/fonts/KGPrimaryPenmanship.ttf", displa
 // vacío, con un velcro en cada lugar. Si se pasan `filas`, muestra un ejemplo de
 // cómo podría quedar armado. `ancho` (en px) escala todo.
 export default function TableroSemanaPreview({
+  idioma = "es",
   nombre,
   color,
   filas,
@@ -21,6 +25,7 @@ export default function TableroSemanaPreview({
   marca = false,
   animado = false,
 }: {
+  idioma?: Locale;
   nombre: string;
   color: string;
   filas?: { id: string; emoji: string }[][];
@@ -34,6 +39,7 @@ export default function TableroSemanaPreview({
   /** Cada ficha nueva entra con un saltito. */
   animado?: boolean;
 }) {
+  const t = getSemanaDict(idioma);
   const mm = ancho / 297;
   const velcro = { width: 11.5 * mm, height: 11.5 * mm };
   const largo = Math.max(nombre.trim().length, 1);
@@ -45,14 +51,14 @@ export default function TableroSemanaPreview({
       <div className="flex items-center justify-center shrink-0" style={{ height: 84 * mm, gap: 9 * mm }}>
         {carita && <span className="block shrink-0" style={{ width: 56 * mm, height: 56 * mm }}>{carita}</span>}
         <div className="min-w-0">
-          <p className={`${kg.className} leading-none`} style={{ fontSize: 13.4 * mm, color: `color-mix(in srgb, ${color} 62%, black)` }}>La semana de</p>
+          <p className={`${kg.className} leading-none`} style={{ fontSize: 13.4 * mm, color: `color-mix(in srgb, ${color} 62%, black)` }}>{t.semanaDe}</p>
           <p className={`${figtree.className} leading-tight tracking-tight text-[#22244e] truncate`} style={{ fontSize: Math.min(32, 110 / (largo * 0.58)) * mm }}>
             {nombre.trim() || "…"}
           </p>
         </div>
       </div>
       <div className="flex-1 flex flex-col min-h-0" style={{ gap: 3.2 * mm }}>
-        {DIAS_LARGOS.map((dia, i) => (
+        {t.diasLargos.map((dia, i) => (
           <div
             key={dia}
             className="flex-1 min-h-0 flex items-center"
@@ -64,7 +70,7 @@ export default function TableroSemanaPreview({
             >
               {dia}
               <span className="absolute rounded-full bg-white" style={{ ...velcro, top: 21.5 * mm, left: 16.25 * mm }} />
-              {filas && i === 1 && <span className="absolute" style={{ top: 18.5 * mm, left: 4 * mm }}><FlechaHoy ancho={36 * mm} /></span>}
+              {filas && i === 1 && <span className="absolute" style={{ top: 18.5 * mm, left: 4 * mm }}><FlechaHoy idioma={idioma} ancho={36 * mm} /></span>}
             </span>
             <span className="flex-1 flex items-center justify-evenly">
               {Array.from({ length: LUGARES_POR_DIA }, (_, j) => {
@@ -87,7 +93,7 @@ export default function TableroSemanaPreview({
         <span aria-hidden className={`${figtree.className} absolute inset-0 overflow-hidden pointer-events-none flex flex-col justify-around`}>
           {Array.from({ length: 9 }, (_, i) => (
             <span key={i} className="block whitespace-nowrap -ml-[30%] -rotate-[18deg] tracking-widest" style={{ fontSize: 10 * mm, color: i % 2 ? "rgb(34 36 78 / 0.24)" : "rgb(34 36 78 / 0.16)" }}>
-              {"VISTA PREVIA · mini rutina · ".repeat(5)}
+              {`${getPdfTextos(idioma).vistaPrevia} · mini rutina · `.repeat(5)}
             </span>
           ))}
         </span>

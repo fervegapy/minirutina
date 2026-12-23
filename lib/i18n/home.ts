@@ -35,6 +35,7 @@ export interface HomeDict {
     productos: string;
     rutinas: string;
     recompensas: string;
+    semana: string;
     ayuda: string;
     contacto: string;
     envios: string;
@@ -172,6 +173,7 @@ const esPy: HomeDict = {
     productos: "Productos",
     rutinas: "Tablero de Rutinas",
     recompensas: "Tablero de Recompensas",
+    semana: "Tablero Semanal",
     ayuda: "Ayuda",
     contacto: "Contacto",
     envios: "Envíos y devoluciones",
@@ -379,6 +381,7 @@ const en: HomeDict = {
     productos: "Products",
     rutinas: "Routine chart",
     recompensas: "Reward chart",
+    semana: "Weekly chart",
     ayuda: "Help",
     contacto: "Contact",
     envios: "Shipping & returns",
@@ -519,6 +522,7 @@ const pt: HomeDict = {
     productos: "Produtos",
     rutinas: "Quadro de rotinas",
     recompensas: "Quadro de recompensas",
+    semana: "Quadro semanal",
     ayuda: "Ajuda",
     contacto: "Contato",
     envios: "Envios e devoluções",

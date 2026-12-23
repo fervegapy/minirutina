@@ -3,7 +3,7 @@ import { SEMANA_VISIBLE } from "@/lib/productos";
 import Logo from "@/components/landing/Logo";
 import SemanaWizard from "@/components/customizer/SemanaWizard";
 
-// Solo en español por ahora: el Tablero Semanal todavía no tiene /en ni /pt.
+// En español. /en y /pt están en app/[locale]/personalizar/semana.
 export default function Page() {
   if (!SEMANA_VISIBLE) notFound();
   return <SemanaWizard logo={<Logo priority />} />;

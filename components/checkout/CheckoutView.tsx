@@ -20,6 +20,7 @@ import { leerAtribucion } from "@/lib/atribucion";
 import { getPostHog } from "@/lib/posthog-client";
 import { SEMANA_VISIBLE } from "@/lib/productos";
 import { getCheckoutDict, nombreProducto, type CheckoutDict } from "@/lib/i18n/compra";
+import { getSemanaDict } from "@/lib/i18n/semana";
 import { prefijo, type Locale } from "@/lib/i18n";
 
 // Se sirve en /checkout (español) y en /en/checkout y /pt/checkout (ver
@@ -673,17 +674,17 @@ function CheckoutInner({ idioma, logo }: { idioma: Locale; logo: React.ReactNode
             <p className="px-2 mb-2.5 text-base font-semibold">{t.queAgregar}</p>
             <div className="grid grid-cols-2 gap-2.5">
               <Link href={`${pre}/personalizar/rutinas`} className="rounded-3xl border-2 border-[#22244e]/15 p-4">
-                <span className="block font-display text-xl font-medium">{t.rutinasCorto}</span>
+                <span className="block font-display text-lg font-medium">{t.rutinasCorto}</span>
                 <span className="block text-sm">{t.rutinasSub}</span>
               </Link>
               <Link href={`${pre}/personalizar/recompensas`} className="rounded-3xl border-2 border-[#22244e]/15 p-4">
-                <span className="block font-display text-xl font-medium">{t.recompensasCorto}</span>
+                <span className="block font-display text-lg font-medium">{t.recompensasCorto}</span>
                 <span className="block text-sm">{t.recompensasSub}</span>
               </Link>
-              {SEMANA_VISIBLE && idioma === "es" && moneda === "PYG" && (
-                <Link href="/personalizar/semana" className="col-span-2 rounded-3xl border-2 border-[#22244e]/15 p-4">
-                  <span className="block font-display text-xl font-medium">Semanal</span>
-                  <span className="block text-sm">Su semana en fichas con velcro</span>
+              {SEMANA_VISIBLE && (
+                <Link href={`${pre}/personalizar/semana`} className="col-span-2 rounded-3xl border-2 border-[#22244e]/15 p-4">
+                  <span className="block font-display text-lg font-medium">{getSemanaDict(idioma).corto}</span>
+                  <span className="block text-sm">{getSemanaDict(idioma).cortoSub}</span>
                 </Link>
               )}
             </div>
@@ -924,7 +925,7 @@ function CartItemRow({
     if (item.producto === "semana") {
       const fichas = Array.isArray((p as { fichas?: unknown }).fichas) ? (p as { fichas: { cantidad?: number }[] }).fichas : [];
       const total = fichas.reduce((n, f) => n + (Number(f.cantidad) || 0), 0);
-      return `Tablero A3 + ${total} fichas`;
+      return getSemanaDict(idioma).resumen(total);
     }
     return "";
   })();
@@ -959,8 +960,7 @@ function CartItemRow({
           </span>
         ) : (
           <div className="inline-flex rounded-full bg-[#22244e]/8 p-1">
-            {/* El Tablero Semanal se vende solo impreso. */}
-            {([["fisico", t.impreso], ["digital", t.digital]] as const).filter(([id]) => id === "fisico" || item.producto !== "semana").map(([id, rotulo]) => (
+            {([["fisico", t.impreso], ["digital", t.digital]] as const).map(([id, rotulo]) => (
               <Button
                 key={id}
                 type="button"

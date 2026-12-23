@@ -21,15 +21,18 @@ import { metaTrack } from "@/lib/meta-pixel";
 import { useCarrito } from "@/lib/carrito";
 import { waMeUrl } from "@/lib/contacto";
 import { supabase } from "@/lib/supabase";
-import { formatPrecio, precioEn, type PreciosProducto } from "@/lib/mercado";
+import { formatPrecio, getMonedaClient, precioEn, vendeImpreso, type Moneda, type PreciosProducto } from "@/lib/mercado";
+import { leerTasas } from "@/lib/tasas";
+import { prefijo, type Locale } from "@/lib/i18n";
+import { getSemanaDict, nombreActividad, textoDias, textoDiasVacios, traducirFichas } from "@/lib/i18n/semana";
 import { useWizardPersist } from "@/lib/useWizardPersist";
 import { getCustomizerDict } from "@/lib/i18n/compra";
 import { cn } from "@/lib/utils";
 import s from "./wizard.module.css";
 import {
-  COLOR_FINDE, COLORES_SEMANA, DIAS_CORTOS, DIAS_LARGOS, FILTROS, GRUPOS, LUGARES_POR_DIA, LUNES_A_VIERNES,
+  COLOR_FINDE, COLORES_SEMANA, FILTROS, GRUPOS, LUGARES_POR_DIA, LUNES_A_VIERNES,
   MAX_FICHAS, MAX_POR_ACTIVIDAD, MIN_FICHAS, PLANTILLAS, VISIBLES_POR_GRUPO,
-  colorDeRopa, diasDe, diasVacios, ejemploArmado, esFinde, fichasDePlantillas, grupo, normalizar, pasaFiltro, textoDias, textoDiasVacios, totalFichas,
+  colorDeRopa, diasDe, diasVacios, ejemploArmado, esFinde, fichasDePlantillas, grupo, normalizar, pasaFiltro, totalFichas,
   type ActividadCatalogo, type FiltroSemana,
 } from "@/lib/semana";
 import type { FichaSemana, GrupoSemana } from "@/types/pedido";
@@ -37,19 +40,19 @@ import type { FichaSemana, GrupoSemana } from "@/types/pedido";
 // react-pdf necesita el DOM al cargar: solo en el navegador.
 const PdfPagesPreview = dynamic(() => import("@/components/customizer/PdfPagesPreview"), { ssr: false });
 
-// Por ahora solo en español: no hay ruta /en ni /pt para este producto.
-// PASOS también es lo que va al tracking.
+// Lo que va al tracking, igual en todos los idiomas.
 const PASOS = ["Nombre", "Actividades", "Tu pedido"];
 const COLUMNAS = 3; // de la grilla de actividades: el panel de días se abre debajo de la fila tocada
 
 const clave = (g: GrupoSemana, id: string) => `${g}:${id}`;
 /** Las que agregaba la familia con "Otra" (hasta el 2026-12-23): ya no se pueden, no tienen dibujo. */
 const esCreada = (id: string) => id.startsWith("mia-");
-const FALTA = "¡Hola! Estoy armando el Tablero Semanal y me falta una actividad: ";
 const TARJETA = cn(s.tocable, "h-auto flex-col rounded-3xl bg-white hover:bg-white dark:hover:bg-white aria-expanded:bg-white whitespace-normal border-4 text-[#22244e] hover:text-[#22244e]");
 
-export default function SemanaWizard({ logo }: { logo: ReactNode }) {
-  const t = getCustomizerDict("es");
+export default function SemanaWizard({ logo, idioma = "es" }: { logo: ReactNode; idioma?: Locale }) {
+  const t = getCustomizerDict(idioma);
+  const tx = getSemanaDict(idioma);
+  const nombreDe = (act: ActividadCatalogo) => nombreActividad(act, idioma);
   const router = useRouter();
   const { addItem } = useCarrito();
   useIlustracionesV2(); // redibuja cuando llega la lista de ilustraciones nuevas
@@ -99,15 +102,25 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
     return () => clearTimeout(espera);
   }, [aviso]);
 
+  // En Paraguay se ve el precio del impreso (en el checkout se puede pasar a
+  // digital); afuera se vende solo el digital, en la moneda del visitante.
+  const [moneda, setMoneda] = useState<Moneda | null>(null);
   const [precio, setPrecio] = useState<string | null>(null);
+  const impreso = moneda === null || vendeImpreso(moneda);
   useEffect(() => {
-    supabase.from("precios").select("*").eq("producto", "semana").maybeSingle().then(({ data }) => {
-      const v = precioEn(data as PreciosProducto | null, "PYG", "fisico");
-      if (v !== null) setPrecio(formatPrecio(v, "PYG"));
+    const m = getMonedaClient();
+    setMoneda(m);
+    const enGs = m === "PYG";
+    Promise.all([
+      supabase.from("precios").select("*").eq("producto", "semana").maybeSingle(),
+      enGs ? {} : leerTasas(supabase),
+    ]).then(([{ data }, tasas]) => {
+      const v = precioEn(data as PreciosProducto | null, m, vendeImpreso(m) ? "fisico" : "digital", false, tasas);
+      setPrecio(v !== null ? formatPrecio(v, m) : "");
     });
   }, []);
 
-  // Evita el doble toque: el botón de abajo cambia de "Ver mi tablero" a
+  // Evita el doble toque: el botón de abajo cambia de tx.verTablero a
   // "Continuar al pago" en el mismo lugar, y un segundo toque rápido lo apretaba.
   const bloqueo = useRef(0);
   const unaVez = (fn: () => void) => () => {
@@ -127,7 +140,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
       // Un borrador viejo puede traer actividades propias: se sacan y se vuelve a Actividades.
       const guardadas = Array.isArray(d.fichas) ? d.fichas : [];
       const deCatalogo = guardadas.filter((f) => !esCreada(f.id));
-      setFichas(deCatalogo);
+      setFichas(traducirFichas(deCatalogo, (f) => grupo(f.grupo)?.actividades.find((x) => x.id === f.id), idioma));
       if (Array.isArray(d.partida)) setPartida(d.partida);
       if (d.empezo === true) setEmpezo(true);
       if (d.personaje) setPersonaje(leerPersonaje(d.personaje, d.genero === "nina" ? "nina" : "nino"));
@@ -137,7 +150,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
 
   useEffect(() => { track({ evento: "customizer_started", producto: "semana" }); }, []);
 
-  const escribinos = waMeUrl(process.env.NEXT_PUBLIC_WHATSAPP ?? null, FALTA + busqueda.trim());
+  const escribinos = waMeUrl(process.env.NEXT_PUBLIC_WHATSAPP ?? null, tx.mensajeWhatsapp + busqueda.trim());
 
   // ─── Fichas ────────────────────────────────────────────────────────────────
   const total = totalFichas(fichas);
@@ -157,12 +170,12 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
     // Un día lleno no recibe más: en el tablero entran 6.
     const llenos = dias.filter((d) => !previos.includes(d) && enElDia(d) >= LUGARES_POR_DIA);
     const entran = dias.filter((d) => !llenos.includes(d));
-    if (llenos.length) setAviso(`${llenos.length > 1 ? textoDias(llenos) : DIAS_LARGOS[llenos[0]!]} ya ${llenos.length > 1 ? "tienen" : "tiene"} ${LUGARES_POR_DIA} fichas, que es lo que entra.`);
+    if (llenos.length) setAviso(tx.diasLlenos(llenos.length > 1 ? textoDias(llenos, idioma) : tx.diasLargos[llenos[0]!]!, llenos.length > 1, LUGARES_POR_DIA));
     if (cantidad === undefined && !entran.length) return;
     const n = cantidad ?? entran.length;
-    if (total - (actual?.cantidad ?? 0) + n > MAX_FICHAS) { setAviso(`Llegaste a ${MAX_FICHAS} fichas, una por cada lugar del tablero. Sacá alguna para sumar otra.`); return; }
+    if (total - (actual?.cantidad ?? 0) + n > MAX_FICHAS) { setAviso(tx.tope(MAX_FICHAS)); return; }
     const nueva: FichaSemana = {
-      id: act.id, nombre: act.nombre, emoji: act.emoji, grupo: g,
+      id: act.id, nombre: nombreDe(act), emoji: act.emoji, grupo: g,
       dias: [...entran].sort((a, b) => a - b), cantidad: n,
     };
     setFichas((fs) => {
@@ -189,7 +202,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
 
   const next = () => {
     if (step === 0 && partes.avanzar()) return;
-    if (enPartida) { setFichas(fichasDePlantillas(partida)); setEmpezo(true); return; }
+    if (enPartida) { setFichas(fichasDePlantillas(partida, idioma)); setEmpezo(true); return; }
     track({ evento: "step_completed", producto: "semana", paso: PASOS[step] });
     if (step === 0) metaTrack("CustomizeProduct", { content_name: "semana", content_ids: ["semana"], content_type: "product" });
     setAbierta(null);
@@ -210,11 +223,11 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
       nombre_nino:     nombre.trim(),
       color_acento:    color,
       genero,
-      personalizacion: { genero: genero ?? undefined, fichas, idioma: "es", ...(personajeElegido ? { personaje: personajeElegido } : {}) },
+      personalizacion: { genero: genero ?? undefined, fichas, idioma, ...(personajeElegido ? { personaje: personajeElegido } : {}) },
     });
     track({ evento: "checkout_started", producto: "semana", data: { cart_item_id: item.id, formato: item.formato, fichas: total } });
     persist.clear();
-    router.push("/checkout");
+    router.push(`${prefijo(idioma)}/checkout`);
   };
 
   // ─── Vista previa: el PDF con marca de agua y dibujos degradados ───────────
@@ -231,7 +244,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
       const res = await fetch("/api/generate-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preview: true, producto: "semana", nombreNino: nombre.trim(), colorAcento: c, genero, fichas, personaje: personajeElegido }),
+        body: JSON.stringify({ preview: true, producto: "semana", nombreNino: nombre.trim(), colorAcento: c, genero, fichas, idioma, personaje: personajeElegido }),
       });
       if (!res.ok) throw new Error();
       const url = URL.createObjectURL(await res.blob());
@@ -242,7 +255,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
     } catch {
       if (n === pedido.current) setPdfError(true);
     }
-  }, [nombre, genero, fichas, personajeElegido]);
+  }, [nombre, genero, fichas, idioma, personajeElegido]);
   // Se arma al entrar y al cambiar de color. Los datos no cambian dentro de esta pantalla.
   useEffect(() => {
     if (!ultimo) return;
@@ -261,7 +274,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
   const q = normalizar(busqueda);
   const secciones = GRUPOS.map((g) => {
     const todas = g.actividades.filter(
-      (x) => pasaFiltro(q ? "todas" : filtro, g.id, x.id) && (!q || normalizar(x.nombre).includes(q)),
+      (x) => pasaFiltro(q ? "todas" : filtro, g.id, x.id) && (!q || normalizar(nombreDe(x)).includes(q)),
     );
     const corta = !q && filtro === "todas" && !completos.includes(g.id);
     const acts = corta ? todas.filter((x, i) => i < VISIBLES_POR_GRUPO || !!fichaDe(g.id, x.id)) : todas;
@@ -271,19 +284,19 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
   const vacios = diasVacios(fichas);
   const n = nombre.trim();
   const pantalla = [
-    { titulo: t.recompensas.meta[0]!.title, bajada: "Va grande arriba del tablero: “La semana de…”.", fondo: "#f5d78e" },
+    { ...tx.nombre, fondo: "#f5d78e" },
     enPartida
-      ? { titulo: `¿Cómo es la semana de ${n}?`, bajada: "Tocá lo que haga y te la dejamos armada. Después la ajustás.", fondo: "#a8c5a0" }
-      : { titulo: "Ajustá su semana", bajada: "Tocá una actividad para sumarla y elegir sus días.", fondo: "#9cc3f5" },
-    { titulo: `La semana de ${n}`, bajada: "Un ejemplo con sus fichas. En casa las pegan donde quieran.", fondo: "#336aea", oscuro: true },
+      ? { ...tx.partida(n), fondo: "#a8c5a0" }
+      : { ...tx.ajustar, fondo: "#9cc3f5" },
+    { titulo: tx.tituloTablero(n), bajada: tx.finalBajada, fondo: "#336aea", oscuro: true },
   ][step]!;
 
   const resumen = (
     <p className="mb-2 px-1 flex items-baseline justify-between gap-3 text-sm" role="status">
       <span className="leading-snug">
-        {total < MIN_FICHAS ? `Elegí al menos ${MIN_FICHAS} fichas: ${MIN_FICHAS - total === 1 ? "te falta 1" : `te faltan ${MIN_FICHAS - total}`}.`
-          : !ultimo && vacios.length ? `Falta llenar ${textoDiasVacios(vacios)}.`
-          : `Tablero A3 y ${total} fichas`}
+        {total < MIN_FICHAS ? tx.faltanFichas(MIN_FICHAS, MIN_FICHAS - total)
+          : !ultimo && vacios.length ? tx.faltaLlenar(textoDiasVacios(vacios, idioma))
+          : tx.resumen(total)}
       </span>
       <span className="font-semibold whitespace-nowrap">{precio ?? "…"}</span>
     </p>
@@ -291,34 +304,35 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
 
   return (
     <WizardShell
-      idioma="es"
+      idioma={idioma}
       logo={logo}
-      tablero={n ? `La semana de ${n}` : "Tablero semanal"}
+      tablero={tx.tituloTablero(n)}
       paso={step}
       pantalla={enPersonaje || (step === 1 && empezo) ? 1 : 0}
       total={PASOS.length}
       pasoDe={t.pasoDe}
-      titulo={enPersonaje ? TITULO_PERSONAJE.es.titulo(n) : pantalla.titulo}
-      bajada={enPersonaje ? TITULO_PERSONAJE.es.bajada : pantalla.bajada}
+      titulo={enPersonaje ? TITULO_PERSONAJE[idioma].titulo(n) : pantalla.titulo}
+      bajada={enPersonaje ? TITULO_PERSONAJE[idioma].bajada : pantalla.bajada}
       fondo={pantalla.fondo}
       oscuro={"oscuro" in pantalla && pantalla.oscuro}
       aviso={aviso}
       bandeja={step === 0 || enPartida ? undefined : (
         <>
-          {step === 1 && <SemanaMini filas={filas} color={color} dibujo={dibujo} onVer={() => setVerGrande(true)} />}
+          {step === 1 && <SemanaMini idioma={idioma} filas={filas} color={color} dibujo={dibujo} onVer={() => setVerGrande(true)} />}
           {resumen}
         </>
       )}
       atras={t.atras}
       onAtras={back}
       sinSiguiente={V2_ACTIVO && step === 0 && partes.parte === null && !partes.volvio}
-      siguiente={ultimo ? t.continuarPago : enPartida ? (partida.length ? "Armar su semana" : "Empezar de cero") : step === 1 ? "Ver mi tablero" : t.siguiente}
+      siguiente={ultimo ? t.continuarPago : enPartida ? (partida.length ? tx.armarSemana : tx.desdeCero) : step === 1 ? tx.verTablero : t.siguiente}
       onSiguiente={unaVez(ultimo ? continuar : next)}
       siguienteDisabled={step === 0 ? !n || !genero : step === 1 ? empezo && total < MIN_FICHAS : total < MIN_FICHAS}
     >
       {/* Paso 0: nombre, género y personaje */}
       {enPersonaje && genero && (
         <PersonajePicker
+          idioma={idioma}
           genero={genero}
           value={personaje}
           onChange={setPersonaje}
@@ -342,7 +356,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
           />
           {pideNombre && <p role="alert" className="-mt-4 mb-4 px-2 text-sm font-semibold text-[#a3281f]">{t.primeroNombre}</p>}
           <h2 className="px-2 mb-3 text-xl font-medium tracking-tight">{t.esNinoONina}</h2>
-          <GenderPicker value={genero} onChange={elegirGenero} idioma="es" etiquetas={{ nino: t.nino, nina: t.nina }} />
+          <GenderPicker value={genero} onChange={elegirGenero} idioma={idioma} etiquetas={{ nino: t.nino, nina: t.nina }} />
         </div>
       )}
 
@@ -362,7 +376,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
               >
                 {on && <span className="absolute top-1.5 right-1.5 grid place-items-center size-6 rounded-full bg-[#22244e] text-white"><Check className="size-4" aria-hidden /></span>}
                 <span className="grid place-items-center size-18 md:size-24 text-4xl">{icono(p.dibujo, "⭐", "size-full")}</span>
-                <span className="text-sm font-semibold leading-tight text-balance">{p.label}</span>
+                <span className="text-sm font-semibold leading-tight text-balance">{tx.plantillas[p.id]}</span>
               </Button>
             );
           })}
@@ -377,25 +391,25 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
               type="search"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar una actividad"
-              aria-label="Buscar una actividad"
+              placeholder={tx.buscar}
+              aria-label={tx.buscar}
               className="h-12 px-5 rounded-2xl border-0 bg-white dark:bg-white text-base md:text-base focus-visible:ring-[#22244e]"
             />
-            <div className="sticky top-0 z-10 -mx-4 px-4 md:mx-0 md:px-0 py-2.5 flex gap-2 overflow-x-auto [scrollbar-width:none]" style={{ backgroundColor: pantalla.fondo }} role="group" aria-label="Filtrar actividades">
+            <div className="sticky top-0 z-10 -mx-4 px-4 md:mx-0 md:px-0 py-2.5 flex gap-2 overflow-x-auto [scrollbar-width:none]" style={{ backgroundColor: pantalla.fondo }} role="group" aria-label={tx.filtrar}>
               {FILTROS.map((o) => {
-                const activo = filtro === o.id;
+                const activo = filtro === o;
                 return (
                   <Button
-                    key={o.id}
+                    key={o}
                     type="button"
                     variant="ghost"
                     aria-pressed={activo}
-                    onClick={() => { setFiltro(o.id); setAbierta(null); }}
+                    onClick={() => { setFiltro(o); setAbierta(null); }}
                     className="h-10 px-4 rounded-full shrink-0 text-sm font-semibold"
                     // Por style: en modo oscuro las clases dark: del botón le ganan al fondo.
                     style={activo ? { backgroundColor: "#22244e", color: "#ffffff" } : { backgroundColor: "#ffffff", color: "#22244e" }}
                   >
-                    {o.label}
+                    {tx.filtros[o]}
                   </Button>
                 );
               })}
@@ -410,6 +424,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                   key={acts[i]!.id}
                   columna={i % COLUMNAS}
                   act={acts[i]!}
+                  idioma={idioma}
                   ficha={fichaDe(g.id, acts[i]!.id)}
                   porCantidad={g.modo === "una"}
                   onDias={(dias) => poner(g.id, acts[i]!, dias)}
@@ -419,7 +434,7 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
               );
               return (
                 <section key={g.id} className="mt-4">
-                  <h2 className="px-1 mb-2.5 text-xl font-medium tracking-tight">{g.titulo}</h2>
+                  <h2 className="px-1 mb-2.5 text-xl font-medium tracking-tight">{tx.grupos[g.id]}</h2>
                   <div className="grid grid-cols-3 gap-2">
                     {acts.map((act, j) => {
                       const f = fichaDe(g.id, act.id);
@@ -436,8 +451,8 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                           >
                             {f && <span className="absolute top-1.5 right-1.5 min-w-6 h-6 px-1.5 grid place-items-center rounded-full bg-[#22244e] text-white text-xs font-semibold tabular-nums">{f.cantidad}</span>}
                             <span className="grid place-items-center size-16 text-4xl">{icono(act.id, act.emoji, "size-full")}</span>
-                            <span className="text-xs font-semibold leading-tight text-balance">{act.nombre}</span>
-                            {f && g.modo !== "una" && <span className="text-xs font-normal leading-tight">{textoDias(diasDe(f))}</span>}
+                            <span className="text-xs font-semibold leading-tight text-balance">{nombreDe(act)}</span>
+                            {f && g.modo !== "una" && <span className="text-xs font-normal leading-tight">{textoDias(diasDe(f), idioma)}</span>}
                           </Button>
                           {j === finDeFila && panel}
                         </Fragment>
@@ -446,23 +461,23 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                   </div>
                   {ocultas > 0 && (
                     <Button variant="ghost" onClick={() => setCompletos((c) => [...c, g.id])} className="w-full h-11 mt-2 rounded-full bg-white/50 hover:bg-white dark:hover:bg-white text-[#22244e] hover:text-[#22244e] font-semibold">
-                      Ver {ocultas} más
+                      {tx.verMas(ocultas)}
                     </Button>
                   )}
                 </section>
               );
             })}
             <div className="mt-5 px-2 py-3 text-center">
-              <p className="text-base leading-snug">{secciones.length === 0 ? `No encontramos “${busqueda.trim()}”.` : "¿Falta alguna actividad?"}</p>
+              <p className="text-base leading-snug">{secciones.length === 0 ? tx.noEncontramos(busqueda.trim()) : tx.faltaActividad}</p>
               {escribinos && (
                 <a href={escribinos} target="_blank" rel="noopener noreferrer" className="inline-flex items-center h-11 px-2 text-base font-semibold underline underline-offset-4">
-                  Escribinos por WhatsApp
+                  {tx.escribinos}
                 </a>
               )}
             </div>
           </div>
           <div className="hidden md:block sticky top-6">
-            <TableroSemanaPreview nombre={nombre} color={color} carita={carita} filas={filas} dibujo={dibujo} ancho={290} animado marca />
+            <TableroSemanaPreview idioma={idioma} nombre={nombre} color={color} carita={carita} filas={filas} dibujo={dibujo} ancho={290} animado marca />
           </div>
         </div>
       )}
@@ -490,14 +505,14 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
                 <p className="text-center text-sm">{t.marcaDeAgua}</p>
               </>
             )}
-            <div className="mt-5 flex items-center justify-center gap-3" role="group" aria-label="Color de lunes a viernes">
-              <span className="text-sm font-medium">Color de la semana</span>
+            <div className="mt-5 flex items-center justify-center gap-3" role="group" aria-label={tx.colorSemanaAria}>
+              <span className="text-sm font-medium">{tx.colorSemana}</span>
               {COLORES_SEMANA.map((c) => (
                 <Button
                   key={c.id}
                   type="button"
                   variant="ghost"
-                  aria-label={c.label}
+                  aria-label={tx.colores[c.id]}
                   aria-pressed={color === c.hex}
                   onClick={() => setColorElegido(c.hex)}
                   className={cn(s.tocable, "size-11 p-0 rounded-full border-4 text-[#22244e] hover:text-[#22244e]", color === c.hex ? "border-white" : "border-transparent")}
@@ -509,28 +524,28 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
             </div>
           </div>
 
-          <h2 className="mt-10 mb-3 px-2 text-2xl font-medium tracking-tight">Lo arman juntos</h2>
+          <h2 className="mt-10 mb-3 px-2 text-2xl font-medium tracking-tight">{tx.loArman}</h2>
           <ol className="grid md:grid-cols-3 gap-3 text-[#22244e]">
-            <Paso texto="Te llegan el tablero, las fichas y la flecha HOY, con su velcro y una bolsita para guardarlas.">
-              <TableroSemanaPreview nombre={nombre} color={color} carita={carita} ancho={62} />
-              <FlechaHoy className="w-14" />
+            <Paso texto={impreso ? tx.armarImpreso : tx.armarDigital}>
+              <TableroSemanaPreview idioma={idioma} nombre={nombre} color={color} carita={carita} ancho={62} />
+              <FlechaHoy idioma={idioma} className="w-14" />
             </Paso>
-            <Paso texto="El domingo pegan las fichas de cada día.">
+            <Paso texto={tx.armarDomingo}>
               <span className="flex gap-1.5 p-1.5 rounded-xl" style={{ backgroundColor: `color-mix(in srgb, ${color} 40%, white)` }}>
                 {fichas.slice(0, 2).map((f) => <span key={clave(f.grupo, f.id)} className="grid place-items-center size-12 rounded-lg bg-white text-2xl">{icono(f.id, f.emoji, "size-10")}</span>)}
               </span>
             </Paso>
-            <Paso texto="Cada mañana mueven la flecha al día que toca."><FlechaHoy className="w-28" /></Paso>
+            <Paso texto={tx.armarManana}><FlechaHoy idioma={idioma} className="w-28" /></Paso>
           </ol>
 
-          <h2 className="mt-10 mb-3 px-2 text-2xl font-medium tracking-tight">Sus {total} fichas</h2>
+          <h2 className="mt-10 mb-3 px-2 text-2xl font-medium tracking-tight">{tx.susFichas(total)}</h2>
           <ul className="grid grid-cols-3 md:grid-cols-6 gap-2 text-[#22244e]">
             {GRUPOS.flatMap((g) => fichas.filter((f) => f.grupo === g.id)).map((f) => (
               <li key={clave(f.grupo, f.id)} className="relative flex flex-col items-center gap-1 rounded-2xl bg-white px-1 pt-2.5 pb-3 text-center">
                 <span className="absolute top-1.5 right-1.5 min-w-6 h-6 px-1 grid place-items-center rounded-full bg-[#22244e] text-white text-xs font-semibold">×{f.cantidad}</span>
                 <span className="grid place-items-center size-14 text-3xl">{icono(f.id, f.emoji, "size-full")}</span>
                 <span className="text-xs font-semibold leading-tight">{f.nombre}</span>
-                <span className="text-xs leading-tight">{f.grupo === "ocasionales" ? "Para cuando toque" : textoDias(diasDe(f))}</span>
+                <span className="text-xs leading-tight">{f.grupo === "ocasionales" ? tx.paraCuandoToque : textoDias(diasDe(f), idioma)}</span>
               </li>
             ))}
           </ul>
@@ -540,10 +555,10 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
       {/* El tablero en grande, desde la miniatura del celular */}
       <Dialog open={verGrande} onOpenChange={setVerGrande}>
         <DialogContent>
-          <DialogTitle className="text-lg font-medium pr-8">Así va su semana</DialogTitle>
-          <DialogDescription className="text-sm text-[#22244e]/75">Es un ejemplo: las fichas se despegan y se cambian cuando quieran.</DialogDescription>
+          <DialogTitle className="text-lg font-medium pr-8">{tx.asiVa}</DialogTitle>
+          <DialogDescription className="text-sm text-[#22244e]/75">{tx.asiVaBajada}</DialogDescription>
           <div className="flex justify-center">
-            <TableroSemanaPreview nombre={nombre} color={color} carita={carita} filas={filas} dibujo={dibujo} ancho={290} marca />
+            <TableroSemanaPreview idioma={idioma} nombre={nombre} color={color} carita={carita} filas={filas} dibujo={dibujo} ancho={290} marca />
           </div>
         </DialogContent>
       </Dialog>
@@ -554,15 +569,17 @@ export default function SemanaWizard({ logo }: { logo: ReactNode }) {
 // ─── Piezas ───────────────────────────────────────────────────────────────────
 
 /** La semana en miniatura, siempre a la vista en el celular: cada ficha cae en su día. */
-function SemanaMini({ filas, color, dibujo, onVer }: {
+function SemanaMini({ idioma, filas, color, dibujo, onVer }: {
+  idioma: Locale;
   filas: { id: string; emoji: string }[][];
   color: string;
   dibujo: (id: string) => ReactNode;
   onVer: () => void;
 }) {
+  const tx = getSemanaDict(idioma);
   return (
-    <Button type="button" variant="ghost" onClick={onVer} aria-label="Ver el tablero en grande" className="md:hidden w-full h-auto p-0 mb-2 grid grid-cols-7 gap-1 hover:bg-transparent dark:hover:bg-transparent text-[#22244e] hover:text-[#22244e]">
-      {DIAS_CORTOS.map((d, i) => {
+    <Button type="button" variant="ghost" onClick={onVer} aria-label={tx.verGrande} className="md:hidden w-full h-auto p-0 mb-2 grid grid-cols-7 gap-1 hover:bg-transparent dark:hover:bg-transparent text-[#22244e] hover:text-[#22244e]">
+      {tx.diasCortos.map((d, i) => {
         const tono = esFinde(i) ? COLOR_FINDE : color;
         return (
           <span key={d} className="block rounded-xl pb-1" style={{ backgroundColor: `color-mix(in srgb, ${tono} 45%, white)` }}>
@@ -585,7 +602,8 @@ function SemanaMini({ filas, color, dibujo, onVer }: {
 }
 
 /** Se abre debajo de la actividad tocada: los días en que pasa, o cuántas fichas si es ocasional. */
-function PanelDias({ columna, act, ficha, porCantidad, onDias, onCantidad, onQuitar }: {
+function PanelDias({ idioma, columna, act, ficha, porCantidad, onDias, onCantidad, onQuitar }: {
+  idioma: Locale;
   columna: number;
   act: ActividadCatalogo;
   ficha?: FichaSemana;
@@ -594,28 +612,30 @@ function PanelDias({ columna, act, ficha, porCantidad, onDias, onCantidad, onQui
   onCantidad: (n: number) => void;
   onQuitar: () => void;
 }) {
+  const tx = getSemanaDict(idioma);
+  const nombre = nombreActividad(act, idioma);
   const dias = ficha ? diasDe(ficha) : [];
   const n = ficha?.cantidad ?? 0;
   // Que no quede tapado por la miniatura y los botones de abajo.
   const caja = useRef<HTMLDivElement>(null);
   useEffect(() => { caja.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, []);
   return (
-    <div ref={caja} className="scroll-mb-68 md:scroll-mb-32 relative col-span-3 rounded-3xl bg-[#22244e] text-white p-3 mt-1" role="group" aria-label={act.nombre}>
+    <div ref={caja} className="scroll-mb-68 md:scroll-mb-32 relative col-span-3 rounded-3xl bg-[#22244e] text-white p-3 mt-1" role="group" aria-label={nombre}>
       <span aria-hidden className="absolute -top-1.5 size-4 rotate-45 rounded-[3px] bg-[#22244e]" style={{ left: `calc(${((columna + 0.5) * 100) / COLUMNAS}% - 8px)` }} />
       <div className="relative flex items-center justify-between gap-2 pl-1 min-h-10">
-        <p className="text-base font-medium leading-tight">{porCantidad ? "¿Cuántas fichas?" : `¿Qué días? · ${act.nombre}`}</p>
-        {ficha && <Button type="button" variant="ghost" onClick={onQuitar} className="h-10 px-3 rounded-full text-sm font-semibold text-white hover:text-white hover:bg-white/15 dark:hover:bg-white/15">Quitar</Button>}
+        <p className="text-base font-medium leading-tight">{porCantidad ? tx.cuantas : tx.queDias(nombre)}</p>
+        {ficha && <Button type="button" variant="ghost" onClick={onQuitar} className="h-10 px-3 rounded-full text-sm font-semibold text-white hover:text-white hover:bg-white/15 dark:hover:bg-white/15">{tx.quitar}</Button>}
       </div>
       {porCantidad ? (
         <div className="flex items-center gap-4 pl-1 pt-1">
-          <Button type="button" variant="ghost" aria-label="Una ficha menos" disabled={n <= 1} onClick={() => onCantidad(n - 1)} className="size-11 p-0 rounded-full bg-white text-[#22244e] hover:bg-white dark:hover:bg-white hover:text-[#22244e]"><Minus className="size-5" /></Button>
+          <Button type="button" variant="ghost" aria-label={tx.unaMenos} disabled={n <= 1} onClick={() => onCantidad(n - 1)} className="size-11 p-0 rounded-full bg-white text-[#22244e] hover:bg-white dark:hover:bg-white hover:text-[#22244e]"><Minus className="size-5" /></Button>
           <span className="w-6 text-center text-xl font-semibold tabular-nums" aria-live="polite">{n}</span>
-          <Button type="button" variant="ghost" aria-label="Una ficha más" disabled={n >= MAX_POR_ACTIVIDAD} onClick={() => onCantidad(n + 1)} className="size-11 p-0 rounded-full bg-white text-[#22244e] hover:bg-white dark:hover:bg-white hover:text-[#22244e]"><Plus className="size-5" /></Button>
-          <span className="text-sm leading-snug">La pegan cuando toque.</span>
+          <Button type="button" variant="ghost" aria-label={tx.unaMas} disabled={n >= MAX_POR_ACTIVIDAD} onClick={() => onCantidad(n + 1)} className="size-11 p-0 rounded-full bg-white text-[#22244e] hover:bg-white dark:hover:bg-white hover:text-[#22244e]"><Plus className="size-5" /></Button>
+          <span className="text-sm leading-snug">{tx.laPegan}</span>
         </div>
       ) : (
         <div className="grid grid-cols-7 gap-1 pt-1">
-          {DIAS_CORTOS.map((d, i) => {
+          {tx.diasCortos.map((d, i) => {
             const on = dias.includes(i);
             return (
               <Button
@@ -623,7 +643,7 @@ function PanelDias({ columna, act, ficha, porCantidad, onDias, onCantidad, onQui
                 type="button"
                 variant="ghost"
                 aria-pressed={on}
-                aria-label={DIAS_LARGOS[i]}
+                aria-label={tx.diasLargos[i]}
                 onClick={() => onDias(on ? dias.filter((x) => x !== i) : [...dias, i])}
                 className={cn(s.tocable, "h-12 p-0 rounded-xl text-sm font-semibold")}
                 style={on ? { backgroundColor: "#ffffff", color: "#22244e" } : { backgroundColor: "rgb(255 255 255 / 0.16)", color: "#ffffff" }}

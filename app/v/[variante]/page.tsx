@@ -149,15 +149,15 @@ export default function Home({ params }: { params: { variante: string } }) {
             </div>
           </Link>
 
-          {SEMANA_VISIBLE && variante === "es-py" && (
-            <Link href="/productos/semana" className={cn(s.producto, "overflow-hidden rounded-[2.25rem] bg-[#a8c8e8] md:grid md:grid-cols-[1fr_1.2fr] md:items-center")}>
+          {SEMANA_VISIBLE && (
+            <Link href={`${pre}/productos/semana`} className={cn(s.producto, "overflow-hidden rounded-[2.25rem] bg-[#a8c8e8] md:grid md:grid-cols-[1fr_1.2fr] md:items-center")}>
               <div className="p-7 pb-0 md:p-12 md:pr-0">
                 <h2 className={cn(s.titular, "text-[2.5rem] md:text-6xl")}>{d.cards.semana.titulo}</h2>
                 <p className="mt-3 text-base md:text-lg max-w-sm">{d.cards.semana.bajada}</p>
                 <span className={cn(BOTON, "mt-6 bg-[#22244e] text-white")}>{d.cta}</span>
               </div>
               <div className="p-4 pt-7 md:p-6 md:pl-0">
-                <Image src="/home/foto-semana-es.webp" alt="" width={1400} height={1050} sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 92vw" quality={85} className="w-full h-auto rounded-[1.75rem]" />
+                <Image src={`/home/foto-semana-${locale}.webp`} alt="" width={1400} height={1050} sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 92vw" quality={85} className="w-full h-auto rounded-[1.75rem]" />
               </div>
             </Link>
           )}
@@ -240,7 +240,7 @@ export default function Home({ params }: { params: { variante: string } }) {
       </main>
 
       {/* El footer envuelve el cierre: un solo bloque azul con el panel claro adentro. */}
-      <Footer d={d} locale={locale} semana={SEMANA_VISIBLE && variante === "es-py"}>
+      <Footer d={d} locale={locale}>
         <div className="max-w-3xl mx-auto text-center text-white pt-14 md:pt-20">
           <h2 className={cn(s.titular, "text-[2.6rem] md:text-7xl px-3")}>{d.cierre}</h2>
           <Link href="#productos" className={cn(BOTON, "mt-7 bg-[#faf6e7] text-[#22244e] hover:bg-white")}>{d.cta}</Link>

@@ -10,8 +10,8 @@ import type { Locale } from "@/lib/i18n";
 // ─── Nombres de producto ─────────────────────────────────────────────────────
 const PRODUCTO: Record<Locale, Record<string, string>> = {
   es: { rutinas: "Tablero de Rutinas", recompensas: "Tablero de Recompensas", semana: "Tablero Semanal" },
-  en: { rutinas: "Routine Chart", recompensas: "Reward Chart", semana: "Weekly Plan" },
-  pt: { rutinas: "Quadro de Rotinas", recompensas: "Quadro de Recompensas", semana: "Plano da Semana" },
+  en: { rutinas: "Routine Chart", recompensas: "Reward Chart", semana: "Weekly Chart" },
+  pt: { rutinas: "Quadro de Rotinas", recompensas: "Quadro de Recompensas", semana: "Quadro Semanal" },
 };
 
 export function nombreProducto(producto: string, locale: Locale = "es"): string {
@@ -195,7 +195,7 @@ const CUSTOMIZER: Record<Locale, CustomizerDict> = {
     marcaDeAgua: "🔒 Prévia com marca d'água. A versão final, sem marca, fica disponível para download depois do pagamento.",
     atras: "Voltar",
     siguiente: "Próximo",
-    continuarPago: "Continuar para o pagamento",
+    continuarPago: "Ir para o pagamento",
     rutinas: {
       tituloTablero: (n) => `Quadro de Rotinas de ${n || "seu filho"}`,
       pasos: ["Nome", "Cor", "Manhã", "Noite", "Prévia"],
