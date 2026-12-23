@@ -13,11 +13,11 @@ import s from "./wizard.module.css";
 type Idioma = "es" | "en" | "pt";
 const T = {
   es: { partes: ["Piel", "Pelo", "Ropa", "Accesorios"], accSub: "Opcional: podés elegir más de uno, o seguir sin ninguno.",
-        whatsapp: "Antes de imprimir te mandamos los dibujos por WhatsApp para que los confirmes.", dibujo: "Así se ve en los dibujos" },
+        dibujo: "Así se ve en los dibujos" },
   en: { partes: ["Skin", "Hair", "Clothes", "Accessories"], accSub: "Optional: pick more than one, or continue without any.",
-        whatsapp: "Before printing we'll send you the drawings on WhatsApp to confirm.", dibujo: "How they look in the drawings" },
+        dibujo: "How they look in the drawings" },
   pt: { partes: ["Pele", "Cabelo", "Roupa", "Acessórios"], accSub: "Opcional: escolha mais de um ou continue sem nenhum.",
-        whatsapp: "Antes de imprimir enviamos os desenhos pelo WhatsApp para você confirmar.", dibujo: "Como aparece nos desenhos" },
+        dibujo: "Como aparece nos desenhos" },
 };
 
 /** Título y bajada de esta pantalla, para el marco del personalizador. */
@@ -91,7 +91,9 @@ export default function PersonajePicker({ genero, value, onChange, parte, onPart
           {id === "accesorios" ? (
             <>
               <div className="flex flex-wrap justify-center gap-2">
-                {ACCESORIOS.map((acc) => {
+                {/* Yeso y silla de ruedas no se ofrecen hasta tener sus dibujos; si un
+                    borrador viejo los trae, se muestran para poder quitarlos. */}
+                {ACCESORIOS.filter((a) => a.tipo === "capa" || value.accesorios.includes(a.id)).map((acc) => {
                   const activo = value.accesorios.includes(acc.id);
                   return (
                     <Button
@@ -110,7 +112,7 @@ export default function PersonajePicker({ genero, value, onChange, parte, onPart
                 })}
               </div>
               <p className="mt-3 text-sm text-center text-[#22244e]/75">
-                {ACCESORIOS.some((a) => a.tipo === "variante" && value.accesorios.includes(a.id)) ? t.whatsapp : t.accSub}
+                {t.accSub}
               </p>
             </>
           ) : (

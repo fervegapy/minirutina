@@ -37,7 +37,8 @@ export const ROPAS = [
  * Accesorios del personaje. `tipo` dice cómo llega al dibujo:
  * - "capa": publicar.py la dibuja sola sobre cada ilustración (anteojos, audífono).
  * - "variante": cambia la pose, así que es otra ilustración generada con Gemini
- *   ({escena}-{genero}-{id}). Mientras no esté, se confirma por WhatsApp.
+ *   ({escena}-{genero}-{id}). Mientras no estén, no se ofrecen
+ *   en el selector (PersonajePicker).
  */
 export const ACCESORIOS = [
   { id: "anteojos", label: "Anteojos",        en: "Glasses",     pt: "Óculos",          emoji: "👓", tipo: "capa" },
