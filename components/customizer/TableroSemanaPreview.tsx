@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { DIAS_LARGOS, LUGARES_POR_DIA } from "@/lib/semana";
 
@@ -13,11 +14,14 @@ export default function TableroSemanaPreview({
   color,
   filas,
   ancho = 288,
+  dibujo,
 }: {
   nombre: string;
   color: string;
-  filas?: string[][];
+  filas?: { id: string; emoji: string }[][];
   ancho?: number;
+  /** Dibuja una ficha (la ilustración del personaje elegido). Sin esto, o si devuelve null, va el emoji. */
+  dibujo?: (id: string) => ReactNode;
 }) {
   const tinte = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, white)`;
   const u = ancho / 288; // 1 = tamaño de referencia
@@ -44,7 +48,7 @@ export default function TableroSemanaPreview({
               {dia}
             </span>
             {Array.from({ length: LUGARES_POR_DIA }, (_, j) => {
-              const emoji = filas?.[i]?.[j];
+              const ficha = filas?.[i]?.[j];
               return (
                 <span
                   key={j}
@@ -52,12 +56,12 @@ export default function TableroSemanaPreview({
                   style={{
                     borderRadius: 3 * u,
                     fontSize: 17 * u,
-                    ...(emoji
+                    ...(ficha
                       ? { backgroundColor: "#fff", border: "1px solid #ddd" }
                       : { backgroundColor: tinte(8), border: `1px dashed ${tinte(70)}` }),
                   }}
                 >
-                  {emoji ?? <span className="w-[30%] aspect-square rounded-full bg-white border border-[#e2e2e2]" />}
+                  {ficha ? dibujo?.(ficha.id) ?? ficha.emoji : <span className="w-[30%] aspect-square rounded-full bg-white border border-[#e2e2e2]" />}
                 </span>
               );
             })}

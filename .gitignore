@@ -46,3 +46,6 @@ ilustraciones/prueba/
 ilustraciones/indice.png
 ilustraciones/revision-capas.png
 ilustraciones/nuevas/referencias/
+ilustraciones/nuevas/pruebas-api/
+# Intermedios de publicar.py: se rehacen solos desde generadas/.
+ilustraciones/nuevas/listas/

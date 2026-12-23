@@ -1,8 +1,782 @@
 {
  "abuelos": {},
+ "acto": {},
+ "agua-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "agua-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "ajedrez": {},
+ "almuerzo-casa": {},
+ "almuerzo-cole": {},
+ "almuerzo-familiar": {},
+ "amigos-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "amigos-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "analisis": {},
+ "ano-nuevo": {},
+ "apoyo": {},
+ "arte": {},
+ "asado": {},
+ "atletismo": {},
+ "bano": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "basquet": {},
+ "bateria": {},
+ "biblioteca": {},
+ "bici": {},
+ "brillante": {},
+ "busca-abuelos": {},
+ "busca-mama": {},
+ "busca-papa": {},
+ "calendario": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "calma-nina": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "calma-nino": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "cama": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "campamento": {},
+ "campo": {},
+ "cancion-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "cancion-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "cara-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "cara-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
  "casa-mama": {},
+ "casa-papa": {},
+ "casamiento": {},
+ "cena": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "cepillarse": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "charla-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "charla-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "check": {},
+ "cine": {},
+ "circo": {},
+ "cocina": {},
+ "cocinar-juntos": {},
+ "cole": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "comer-afuera": {},
+ "computacion": {},
+ "corazon": {},
+ "coro": {},
+ "cuento-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "cuento-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
  "cumple": {},
+ "danza": {},
+ "dentista": {},
+ "desayunar": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "dia-casa": {},
+ "dia-nino": {},
+ "disfraz-nina": {
+  "accesorios": [
+   "anteojos"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": []
+ },
+ "disfraz-nino": {
+  "accesorios": [
+   "anteojos"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": []
+ },
+ "doctor": {},
+ "dormir-nina": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": []
+ },
+ "dormir-nino": {
+  "accesorios": [],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": []
+ },
+ "ed-fisica": {},
+ "equitacion": {},
+ "estrella": {},
+ "examen": {},
+ "excursion": {},
+ "extension": {},
+ "feria": {},
+ "feriado": {},
+ "festival": {},
+ "fiesta": {},
+ "fono": {},
  "futbol": {},
+ "gimnasia": {},
+ "guarde": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "guitarra": {},
+ "handball": {},
+ "heladeria": {},
+ "hockey": {},
+ "iglesia": {},
+ "ingles": {},
+ "ir_bano": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "jardin": {},
+ "judo": {},
+ "juego-libre": {},
+ "juegos-mesa": {},
+ "karate": {},
+ "kinesiologia": {},
+ "leche": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "leer": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "levantarse-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "levantarse-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "luces": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "mama-viaja": {},
+ "mamallega": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "manana-left": {},
+ "manos": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "mascota": {},
+ "mochila": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "museo": {},
+ "musica": {},
+ "natacion": {},
+ "navidad": {},
+ "nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "ninera-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "ninera-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": []
+ },
+ "noche-left": {},
+ "noche-pizza": {},
+ "obra": {},
+ "oculista": {},
+ "orar": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "ordenar-casa": {},
+ "ordenar-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "ordenar-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "padel": {},
+ "padrinos": {},
+ "papa-viaja": {},
+ "papallega": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "papamamallegan": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "parque": {},
+ "parque-diversiones": {},
+ "particular": {},
+ "pascua": {},
+ "paseo": {},
+ "patin": {},
+ "peinarse-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "peinarse-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "peli": {},
+ "peluqueria": {},
+ "pesca": {},
+ "piano": {},
+ "pijama": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "pijamada": {},
+ "pileta": {},
+ "playa": {},
+ "plaza": {},
+ "preparar": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "primos": {},
+ "psicologia": {},
+ "psicopedagogia": {},
+ "quinta": {},
+ "remedios": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "reyes": {},
+ "robotica": {},
+ "rugby": {},
+ "scouts": {},
+ "shopping": {},
+ "siesta": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "sin-clases": {},
+ "super": {},
+ "taekwondo": {},
+ "tarea": {
+  "idiomas": [
+   "en",
+   "pt"
+  ]
+ },
+ "teatro": {},
+ "tenis": {},
+ "terapia": {},
+ "terapia-ocupacional": {},
+ "tios": {},
+ "torneo": {},
+ "transporte": {},
+ "turno-tarde": {},
+ "vacaciones": {},
  "vacuna-nina": {
   "accesorios": [
    "anteojos",
@@ -32,9 +806,100 @@
   ],
   "ropa": [
    "amarillo",
+   "celeste",
    "coral",
+   "lila"
+  ]
+ },
+ "vestirse-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
    "lila",
    "verde"
   ]
- }
+ },
+ "vestirse-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "veterinario": {},
+ "viaje": {},
+ "violin": {},
+ "visita": {},
+ "voley": {},
+ "yoga": {},
+ "zapatos-nina": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "lila",
+   "verde"
+  ]
+ },
+ "zapatos-nino": {
+  "accesorios": [
+   "anteojos",
+   "audifono"
+  ],
+  "idiomas": [
+   "en",
+   "pt"
+  ],
+  "pelo": [
+   "negro",
+   "pelirrojo",
+   "rubio"
+  ],
+  "ropa": [
+   "amarillo",
+   "celeste",
+   "coral",
+   "lila"
+  ]
+ },
+ "zoo": {}
 }

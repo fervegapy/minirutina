@@ -1,17 +1,28 @@
+import { V2_ACTIVO } from "@/lib/iconAssets";
 import TableroSemanaPreview from "@/components/customizer/TableroSemanaPreview";
 
 // Qué es / qué no es / cómo se usa el Tablero Semanal. Vive en la página del
 // producto (antes era una pantalla previa en el wizard): así "Personalizar"
 // arranca directo a personalizar.
-const EJEMPLO: string[][] = [
-  ["🏫", "🍽️", "⚽"],
-  ["🏫", "🥪", "🎨"],
-  ["🏫", "🍽️", "⚽"],
-  ["🏫", "🥪", "👵"],
-  ["🏫", "🍽️", "🎂"],
-  ["🛝", "🍖"],
-  ["⛪", "👵", "🍿"],
-];
+const FICHAS: Record<string, string> = {
+  cole: "🏫", "almuerzo-casa": "🍽️", "almuerzo-cole": "🥪", futbol: "⚽", arte: "🎨", abuelos: "👵",
+  cumple: "🎂", plaza: "🛝", asado: "🍖", iglesia: "⛪", peli: "🍿",
+};
+const EJEMPLO = [
+  ["cole", "almuerzo-casa", "futbol"],
+  ["cole", "almuerzo-cole", "arte"],
+  ["cole", "almuerzo-casa", "futbol"],
+  ["cole", "almuerzo-cole", "abuelos"],
+  ["cole", "almuerzo-casa", "cumple"],
+  ["plaza", "asado"],
+  ["iglesia", "abuelos", "peli"],
+].map((dia) => dia.map((id) => ({ id, emoji: FICHAS[id]! })));
+
+const dibujo = (id: string) =>
+  V2_ACTIVO ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/icons/v2/sin/${id}.png`} alt="" className="w-[92%] h-[92%] object-contain" />
+  ) : null;
 
 export default function SemanaExplicacion() {
   return (
@@ -19,7 +30,7 @@ export default function SemanaExplicacion() {
       <div className="max-w-5xl mx-auto">
         <div className="grid md:grid-cols-[220px_1fr] gap-10 md:gap-14 items-start">
           <div className="w-52 mx-auto md:w-full">
-            <TableroSemanaPreview nombre="Sofía" color="#a8c8e8" filas={EJEMPLO} ancho={208} />
+            <TableroSemanaPreview nombre="Sofía" color="#a8c8e8" filas={EJEMPLO} dibujo={dibujo} ancho={208} />
             <p className="text-center text-xs text-[#22244e]/50 mt-2">
               Las fichas se pegan y se despegan: cada semana se arma distinta.
             </p>

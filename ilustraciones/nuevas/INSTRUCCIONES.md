@@ -151,51 +151,51 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 
 | | id (nombre del archivo) | Etiqueta | Mensaje para Gemini |
 |---|---|---|---|
-| 👦 | `levantarse-nino` | Levantarse | ESCENA: EL NENE sentado en la cama desperezándose con los brazos arriba, con un sol y un despertador al lado. |
-| 👧 | `levantarse-nina` | Levantarse | ESCENA: LA NENA sentada en la cama desperezándose con los brazos arriba, con un sol y un despertador al lado. |
+| 👦 | `levantarse-nino` | Levantarse | ESCENA: EL NENE con su remera verde, sentado en la cama, visto de frente, desperezándose con los brazos arriba. Las piernas van tapadas por una frazada celeste. Un sol chico arriba. Sin mesa de luz; la cama entera, sin cortes. |
+| 👧 | `levantarse-nina` | Levantarse | ESCENA: LA NENA con su vestido, sentada en la cama, vista de frente, desperezándose con los brazos arriba. Las piernas van tapadas por una frazada celeste. Un sol chico arriba. Sin mesa de luz; la cama entera, sin cortes. |
 |  | `cama` | Hacer la cama | ESCENA: Una cama de madera tendida y prolija, con almohada y acolchado azul con lunas. |
 |  | `ir_bano` | Ir al baño | ESCENA: Un inodoro con carita sonriente y un rollo de papel higiénico al lado. |
-|  | `bano` | Bañarse | ESCENA: Una bañera con espuma, una ducha con cortina y un patito de goma. |
+|  | `bano` | Bañarse | ESCENA: Una bañera blanca con espuma, una ducha con cortina celeste y un patito de goma amarillo chico, mucho más chico que la bañera. La bañera es lo más grande y ocupa casi toda la imagen. |
 |  | `cepillarse` | Cepillarse | ESCENA: Un cepillo de dientes con pasta junto a un tubo de pasta dental. |
 | 👦 | `peinarse-nino` | Peinarse | ESCENA: EL NENE de pie peinándose con un cepillo de pelo. |
 | 👧 | `peinarse-nina` | Peinarse | ESCENA: LA NENA de pie peinándose con un cepillo de pelo. |
 | 👦 | `vestirse-nino` | Vestirse | ESCENA: EL NENE de pie poniéndose una campera amarilla, con un brazo ya en la manga. |
 | 👧 | `vestirse-nina` | Vestirse | ESCENA: LA NENA de pie poniéndose una campera amarilla, con un brazo ya en la manga. |
-| 👦 | `zapatos-nino` | Ponerse los zapatos | ESCENA: EL NENE sentado en el piso atándose los cordones de una zapatilla. |
-| 👧 | `zapatos-nina` | Ponerse los zapatos | ESCENA: LA NENA sentada en el piso atándose los cordones de una zapatilla. |
+| 👦 | `zapatos-nino` | Ponerse los zapatos | ESCENA: EL NENE sentado en el piso atándose los cordones de una zapatilla azul marino con cordones blancos. |
+| 👧 | `zapatos-nina` | Ponerse los zapatos | ESCENA: LA NENA sentada en el piso atándose los cordones de una zapatilla azul marino con cordones blancos. |
 |  | `desayunar` | Desayunar | ESCENA: Un bol de cereal con cuchara y un vaso de leche al lado. |
 |  | `manos` | Lavarse las manos | ESCENA: Dos manos de niño con espuma bajo el chorro de una canilla. |
-| 👦 | `agua-nino` | Tomar agua | ESCENA: EL NENE de medio cuerpo tomando agua de un vaso, con una botella de agua al lado. |
-| 👧 | `agua-nina` | Tomar agua | ESCENA: LA NENA de medio cuerpo tomando agua de un vaso, con una botella de agua al lado. |
-|  | `remedios` | Tomar remedios | ESCENA: Un frasco de jarabe con una cuchara medidora y un frasco de vitaminas. |
+| 👦 | `agua-nino` | Tomar agua | ESCENA: EL NENE de pie, de cuerpo entero, sonriendo, con un vaso de agua en una mano y una botella de agua en la otra. Sin mesa. |
+| 👧 | `agua-nina` | Tomar agua | ESCENA: LA NENA de pie, de cuerpo entero, sonriendo, con un vaso de agua en una mano y una botella de agua en la otra. Sin mesa. |
+|  | `remedios` | Tomar remedios | ESCENA: Un frasco de jarabe con etiqueta blanca lisa, una cuchara medidora y un frasco de vitaminas con etiqueta lisa con una estrella. Ninguna letra en las etiquetas. |
 | 👦 | `ordenar-nino` | Ordenar las cosas | ESCENA: EL NENE sentado en el piso guardando bloques de colores en una caja de juguetes. |
 | 👧 | `ordenar-nina` | Ordenar las cosas | ESCENA: LA NENA sentada en el piso guardando bloques de colores en una caja de juguetes. |
-|  | `calendario` | Revisar calendario | ESCENA: Un calendario de pared de hojas, con un sol dibujado en la hoja, sin números. |
+|  | `calendario` | Revisar calendario | ESCENA: Un calendario mensual de pared con espiral arriba, visto de frente: encabezado azul liso y una grilla de cuadraditos blancos vacíos, uno con un sol chiquito y otro con una estrella. Sin números ni letras. |
 |  | `mochila` | Preparar mochila | ESCENA: Una mochila escolar cerrada, de pie, con bolsillo adelante. |
-|  | `leer` | Leer | ESCENA: Dos libros apilados y un libro abierto adelante. |
+|  | `leer` | Leer | ESCENA: Dos libros apilados y un libro abierto adelante. Páginas lisas en blanco, sin garabatos. Solo los libros sobre el fondo blanco, sin mesa ni superficie. |
 |  | `orar` | Orar | ESCENA: Dos manos de niño juntas en oración, con un corazón chico abajo. |
 | 👤 | `guarde` | Ir a la guarde | ESCENA: Una maestra joven sentada en el piso junto a dos nenes chiquitos que juegan con bloques. |
-|  | `cole` | Ir al cole | ESCENA: Un edificio de escuela de ladrillo con reloj arriba de la puerta y una bandera. |
+|  | `cole` | Ir al cole | ESCENA: Un edificio de escuela de ladrillo con reloj arriba de la puerta, sin bandera ni mástil. |
 | 👤 | `mamallega` | Mamá llega a casa | ESCENA: Una mamá sonriente entrando por la puerta de casa con una cartera al hombro. |
 | 👤 | `papallega` | Papá llega a casa | ESCENA: Un papá sonriente entrando por la puerta de casa con una mochila al hombro. |
-| 👤 | `papamamallegan` | Llegan papá y mamá | ESCENA: Una mamá y un papá sonrientes entrando juntos por la puerta de casa. |
+| 👤 | `papamamallegan` | Llegan papá y mamá | ESCENA: Una mamá y un papá sonrientes entrando juntos por la puerta de casa: una puerta de madera clara abierta con su marco, sin paredes ni fondo. |
 |  | `cena` | Cena | ESCENA: Un plato de fideos con un tenedor y un cuchillo a los costados. |
 | 👦 | `cara-nino` | Lavarse la cara | ESCENA: EL NENE de pie frente a un lavatorio, lavándose la cara con las dos manos. |
 | 👧 | `cara-nina` | Lavarse la cara | ESCENA: LA NENA de pie frente a un lavatorio, lavándose la cara con las dos manos. |
 |  | `pijama` | Poner pijama | ESCENA: Un pijama amarillo a cuadros doblado: camisa y pantalón corto. |
 |  | `leche` | Tomar leche | ESCENA: Un vaso alto lleno de leche. |
-| 👦 | `calma-nino` | Relajarse y respirar | ESCENA: EL NENE acostado boca arriba sobre una alfombra, con los ojos cerrados y las manos sobre la panza, tranquilo. |
-| 👧 | `calma-nina` | Relajarse y respirar | ESCENA: LA NENA acostada boca arriba sobre una alfombra, con los ojos cerrados y las manos sobre la panza, tranquila. |
-| 👦 | `cuento-nino` | Leer un cuento | ESCENA: EL NENE acostado en la cama, tapado, escuchando un cuento que le lee su mamá sentada al lado con un libro abierto. |
-| 👧 | `cuento-nina` | Leer un cuento | ESCENA: LA NENA acostada en la cama, tapada, escuchando un cuento que le lee su mamá sentada al lado con un libro abierto. |
-| 👦 | `cancion-nino` | Cantar una canción | ESCENA: EL NENE de pie cantando con los brazos arriba y la boca abierta, con notas musicales alrededor. |
-| 👧 | `cancion-nina` | Cantar una canción | ESCENA: LA NENA de pie cantando con los brazos arriba y la boca abierta, con notas musicales alrededor. |
-| 👦 | `charla-nino` | Conversar | ESCENA: EL NENE sentado en el piso, sonriendo, con un globo de diálogo vacío al lado. |
-| 👧 | `charla-nina` | Conversar | ESCENA: LA NENA sentada en el piso, sonriendo, con un globo de diálogo vacío al lado. |
+| 👦 | `calma-nino` | Relajarse y respirar | ESCENA: EL NENE acostado boca arriba sobre una alfombra celeste lisa, visto desde arriba, con la cabeza hacia arriba de la imagen y los pies hacia abajo, los ojos cerrados y las manos sobre la panza, tranquilo. |
+| 👧 | `calma-nina` | Relajarse y respirar | ESCENA: LA NENA acostada boca arriba sobre una alfombra celeste lisa, vista desde arriba, con la cabeza hacia arriba de la imagen y los pies hacia abajo, los ojos cerrados y las manos sobre la panza, tranquila. |
+| 👦 | `cuento-nino` | Leer un cuento | ESCENA: EL NENE acostado en la cama, tapado, escuchando un cuento que le lee su mamá sentada al lado con un libro abierto. Está recostado contra la almohada, con la cabeza derecha y los ojos abiertos, mirando el libro. Las dos figuras enteras, sin cortes; frazada azul. |
+| 👧 | `cuento-nina` | Leer un cuento | ESCENA: LA NENA acostada en la cama, tapada, escuchando un cuento que le lee su mamá sentada al lado con un libro abierto. Está recostado contra la almohada, con la cabeza derecha y los ojos abiertos, mirando el libro. Las dos figuras enteras, sin cortes; frazada azul. |
+| 👦 | `cancion-nino` | Cantar una canción | ESCENA: EL NENE de pie cantando con los brazos arriba y una sonrisa abierta y contenta, ojos de punto, mirando al frente, con notas musicales azules y amarillas alrededor. |
+| 👧 | `cancion-nina` | Cantar una canción | ESCENA: LA NENA de pie cantando con los brazos arriba y una sonrisa abierta y contenta, ojos de punto, mirando al frente, con notas musicales azules y amarillas alrededor. |
+| 👦 | `charla-nino` | Conversar | ESCENA: EL NENE sentado en el piso, sonriendo, con un globo de diálogo vacío celeste #A9D3E6 al lado. |
+| 👧 | `charla-nina` | Conversar | ESCENA: LA NENA sentada en el piso, sonriendo, con un globo de diálogo vacío celeste #A9D3E6 al lado. |
 |  | `preparar` | Preparar mis cosas | ESCENA: Una mochila abierta con ropa doblada y un cuaderno asomando. |
 |  | `luces` | Apagamos las luces | ESCENA: Una lámpara colgante encendida y una mano apagando un interruptor de pared. |
-| 👦 | `dormir-nino` | Dormir | ESCENA: EL NENE dormido en su cama, tapado con un acolchado a cuadros, con una luna y estrellas arriba. |
-| 👧 | `dormir-nina` | Dormir | ESCENA: LA NENA dormida en su cama, tapada con un acolchado a cuadros, con una luna y estrellas arriba. |
+| 👦 | `dormir-nino` | Dormir | ESCENA: EL NENE dormido en su cama con una sonrisa chica, tapado con un acolchado a cuadros azules, celestes y amarillos, con una luna y estrellas amarillas arriba. La cama entera, sin cortes. |
+| 👧 | `dormir-nina` | Dormir | ESCENA: LA NENA dormida en su cama con una sonrisa chica, tapada con un acolchado a cuadros azules, celestes y amarillos, con una luna y estrellas amarillas arriba. La cama entera, sin cortes. |
 
 ### Personaje (selector niño o niña) (2 actividades, 2 imágenes)
 
@@ -209,7 +209,7 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 | | id (nombre del archivo) | Etiqueta | Mensaje para Gemini |
 |---|---|---|---|
 |  | `estrella` | (sin etiqueta) | ESCENA: Una estrella amarilla de cinco puntas redondeadas, lisa, sin cara. |
-|  | `brillante` | (sin etiqueta) | ESCENA: Una estrella amarilla de cinco puntas redondeadas con carita: dos ojitos, sonrisa y mejillas rosadas. |
+|  | `brillante` | (sin etiqueta) | ESCENA: Una estrella amarilla de cinco puntas redondeadas con carita: dos ojitos y sonrisa chica, sin mejillas. |
 |  | `corazon` | (sin etiqueta) | ESCENA: Un corazón coral, liso, pintado con trazo de crayón. |
 |  | `check` | (sin etiqueta) | ESCENA: Un tilde de verificación grueso, verde salvia, pintado con trazo de crayón. |
 |  | `manana-left` | (sin etiqueta) | ESCENA: Un sol amarillo redondo con rayos cortos alrededor, sin cara. |
@@ -222,7 +222,7 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `jardin` | Jardín | ESCENA: Un edificio chico de jardín de infantes con puerta redondeada, una ventana y flores adelante. |
 |  | `almuerzo-cole` | Almuerzo en el cole | ESCENA: Una lonchera abierta con un sándwich, una manzana y una botellita de agua. |
 |  | `almuerzo-casa` | Almuerzo en casa | ESCENA: Un plato con comida casera (arroz, pollo y verduras), con tenedor y vaso al lado. |
-|  | `transporte` | Transporte escolar | ESCENA: Un ómnibus escolar amarillo visto de costado, con ventanitas. |
+|  | `transporte` | Transporte escolar | ESCENA: Un ómnibus escolar amarillo entero visto de costado, con ventanitas y sus dos ruedas visibles, una adelante y otra atrás. |
 |  | `tarea` | Tarea | ESCENA: Un cuaderno abierto con un lápiz y una goma de borrar. |
 |  | `siesta` | Siesta | ESCENA: Una almohada con carita dormida y unas zetas flotando. |
 | 👦 | `ninera-nino` | Niñera | ESCENA: Una mujer joven sonriente agachada, de la mano de EL NENE. |
@@ -241,7 +241,7 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 
 | | id (nombre del archivo) | Etiqueta | Mensaje para Gemini |
 |---|---|---|---|
-| ✅  | `futbol` | Fútbol | ESCENA: Una pelota de fútbol junto a un par de botines y un arco chico. |
+| ✅  | `futbol` | Fútbol | ESCENA: Una pelota de fútbol clásica, blanco puro #FFFFFF (no crema) con pentágonos negros #26262B, junto a un par de botines y un arco chico de caños blancos. |
 |  | `natacion` | Natación | ESCENA: Unas antiparras de natación, una gorra de baño y un flotador sobre agua celeste. |
 |  | `danza` | Danza | ESCENA: Un par de zapatillas de ballet rosadas con cintas y un tutú. |
 |  | `ingles` | Inglés | ESCENA: Un libro abierto con un globo de diálogo que tiene adentro un globo terráqueo simple. |
@@ -253,7 +253,7 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `tenis` | Tenis | ESCENA: Una raqueta de tenis con una pelota amarilla. |
 |  | `particular` | Clase particular | ESCENA: Una mesa chica con un cuaderno, un lápiz y una lámpara de escritorio. |
 |  | `terapia` | Terapia | ESCENA: Dos sillones chicos enfrentados, con una alfombra y una caja de juguetes en el medio. |
-|  | `voley` | Vóley | ESCENA: Una pelota de vóley sobre una red de vóley. |
+|  | `voley` | Vóley | ESCENA: Una pelota de vóley blanca, azul y amarilla delante de una red de vóley chica y entera, con sus dos postes. |
 |  | `handball` | Handball | ESCENA: Una pelota de handball chica frente a un arco con red. |
 |  | `hockey` | Hockey | ESCENA: Un palo de hockey sobre césped con una bocha y una canillera. |
 |  | `rugby` | Rugby | ESCENA: Una pelota ovalada de rugby frente a unos postes en forma de H. |
@@ -261,7 +261,7 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `patin` | Patín | ESCENA: Un par de patines de cuatro ruedas con cordones. |
 |  | `taekwondo` | Taekwondo | ESCENA: Un uniforme blanco de artes marciales con cuello en V oscuro y un protector de pecho. |
 |  | `judo` | Judo | ESCENA: Un uniforme azul de judo doblado con un cinturón, sobre una colchoneta. |
-|  | `atletismo` | Atletismo | ESCENA: Un par de zapatillas de correr sobre una pista con carriles y una medalla. |
+|  | `atletismo` | Atletismo | ESCENA: Un par de zapatillas de correr y una medalla dorada con cinta azul. Solo esos objetos sobre blanco, sin pista ni piso. |
 |  | `equitacion` | Equitación | ESCENA: Un caballo marrón amigable con montura, visto de costado. |
 |  | `yoga` | Yoga | ESCENA: Una colchoneta de yoga a medio enrollar con una flor de loto al lado. |
 |  | `ajedrez` | Ajedrez | ESCENA: Un tablero de ajedrez chico con un caballo, una torre y un peón. |
@@ -297,8 +297,8 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `peli` | Peli en casa | ESCENA: Un balde de pochoclo y un control remoto sobre una manta. |
 |  | `dia-casa` | Día en casa | ESCENA: Un sillón mullido con almohadones y una manta. |
 |  | `almuerzo-familiar` | Almuerzo familiar | ESCENA: Una mesa grande con mantel, una fuente de comida en el centro y varios platos alrededor. |
-| 👤 | `tios` | Tíos | ESCENA: Una tía y un tío jóvenes y sonrientes, de medio cuerpo, saludando. |
-| 👤 | `padrinos` | Padrinos | ESCENA: Una madrina y un padrino sonrientes, de medio cuerpo, con un regalo chico en las manos. |
+| 👤 | `tios` | Tíos | ESCENA: Una tía y un tío jóvenes y sonrientes, de pie, de cuerpo entero, saludando. Distintos de mamá y papá: ella con pelo castaño claro suelto, buzo mostaza y jean; él con pelo castaño claro, buzo gris y jean. |
+| 👤 | `padrinos` | Padrinos | ESCENA: Una madrina y un padrino sonrientes, de pie, de cuerpo entero, con un solo regalo chico. Distintos de mamá y papá: ella con pelo negro corto enrulado y vestido celeste; él con pelo negro, anteojos y camisa mostaza. |
 |  | `quinta` | Quinta | ESCENA: Una casa de campo baja con galería, un árbol grande y una hamaca paraguaya. |
 |  | `campo` | Campo | ESCENA: Una vaca amigable junto a un cerco de madera y un árbol. |
 |  | `pileta` | Pileta | ESCENA: Una pileta inflable redonda con agua, un flotador y una pelota de playa. |
@@ -322,21 +322,21 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `doctor` | Doctor | ESCENA: Un estetoscopio junto a un maletín de médico. |
 |  | `dentista` | Dentista | ESCENA: Una muela con carita sonriente, un cepillo de dientes y un espejito dental. |
 |  | `sin-clases` | No hay clases | ESCENA: Una mochila escolar colgada de un perchero, con un sol sonriente al lado. |
-|  | `feriado` | Feriado | ESCENA: Un calendario de pared con un día marcado con una estrella, sin números. |
+|  | `feriado` | Feriado | ESCENA: Un calendario mensual de pared con espiral, encabezado amarillo liso y grilla de cuadraditos blancos vacíos, uno marcado con una estrella grande. Sin números ni letras. |
 | 👦 | `amigos-nino` | Jugar con amigos | ESCENA: EL NENE jugando con una pelota junto a otro chico de su edad, los dos sonriendo. |
 | 👧 | `amigos-nina` | Jugar con amigos | ESCENA: LA NENA jugando con una pelota junto a otro chico de su edad, los dos sonriendo. |
 |  | `visita` | Viene visita | ESCENA: Una puerta de casa entreabierta con un felpudo y un timbre. |
-|  | `excursion` | Excursión | ESCENA: Una mochila con una cantimplora, un gorro y un mapa enrollado. |
+|  | `excursion` | Excursión | ESCENA: Una mochila con una cantimplora, un gorro y una brújula. |
 |  | `cine` | Cine | ESCENA: Un balde de pochoclo, dos entradas y una claqueta de cine. |
-|  | `viaje` | Viaje | ESCENA: Una valija con etiquetas y un avioncito volando arriba. |
+|  | `viaje` | Viaje | ESCENA: Una valija con calcomanías de estrella y sol, sin texto, y un avioncito volando arriba. |
 |  | `super` | Súper | ESCENA: Un carrito de supermercado con frutas, pan y una caja de leche. |
-| ✅ 👦 | `vacuna-nino` | Vacuna | ESCENA: EL NENE de medio cuerpo, sonriendo y mostrando una curita de colores en el brazo. |
-| ✅ 👧 | `vacuna-nina` | Vacuna | ESCENA: LA NENA de medio cuerpo, sonriendo y mostrando una curita de colores en el brazo. |
+| ✅ 👦 | `vacuna-nino` | Vacuna | ESCENA: EL NENE de pie, de cuerpo entero, sonriendo y mostrando una curita de colores en el brazo. |
+| ✅ 👧 | `vacuna-nina` | Vacuna | ESCENA: LA NENA de pie, de cuerpo entero, sonriendo y mostrando una curita de colores en el brazo. |
 |  | `oculista` | Oculista | ESCENA: Un par de anteojos infantiles junto a un cartel de examen de vista con figuras simples en vez de letras. |
 |  | `analisis` | Análisis | ESCENA: Dos tubos de ensayo en una gradilla y una curita. |
 |  | `peluqueria` | Peluquería | ESCENA: Una tijera de peluquería, un peine y un espejo de mano. |
 |  | `veterinario` | Veterinario | ESCENA: Un gato y un perro chicos junto a un maletín con una huella de pata. |
-|  | `acto` | Acto escolar | ESCENA: Un escenario chico con telón abierto, un micrófono de pie y banderines. |
+|  | `acto` | Acto escolar | ESCENA: Un escenario chico con telón abierto, un micrófono de pie y estrellas. |
 |  | `examen` | Examen | ESCENA: Una hoja con renglones sobre una tabla con clip, un lápiz y una estrella. |
 |  | `torneo` | Torneo o partido | ESCENA: Un trofeo dorado con una medalla colgando. |
 |  | `festival` | Festival o presentación | ESCENA: Un escenario chico con telón, luces y estrellas. |
@@ -349,7 +349,7 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `zoo` | Zoológico | ESCENA: Un león, una jirafa y un elefante amigables, juntos. |
 |  | `museo` | Museo | ESCENA: Un edificio con columnas y escalinata, y un esqueleto de dinosaurio chico al lado. |
 |  | `obra` | Obra de teatro | ESCENA: Un escenario con telón rojo abierto y dos títeres. |
-|  | `circo` | Circo | ESCENA: Una carpa de circo a rayas con una banderita arriba. |
+|  | `circo` | Circo | ESCENA: Una carpa de circo a rayas con una estrella en la punta. |
 |  | `parque-diversiones` | Parque de diversiones | ESCENA: Una vuelta al mundo (rueda gigante) con cabinas de colores. |
 |  | `fiesta` | Fiesta | ESCENA: Globos, serpentinas, un gorrito de fiesta y una corneta. |
 |  | `casamiento` | Casamiento | ESCENA: Una torta de bodas de tres pisos con flores y dos alianzas. |
@@ -360,3 +360,35 @@ Se publican con el mismo comando. Si el cliente eligió silla de ruedas y esa es
 |  | `pascua` | Pascua | ESCENA: Una canasta con huevos de Pascua decorados y un conejito. |
 | 👤 | `mama-viaja` | Mamá viaja | ESCENA: Una mamá sonriente con una valija con ruedas, saludando con la mano. |
 | 👤 | `papa-viaja` | Papá viaja | ESCENA: Un papá sonriente con una valija con ruedas, saludando con la mano. |
+
+### 9. Generar por API (sin el chat)
+
+Hace lo mismo que el chat, pero en tanda y sin tope diario: manda el texto base, las dos hojas de referencia y la escena, y guarda 2 opciones de cada una.
+
+1. Clave: en [aistudio.google.com](https://aistudio.google.com) → *Get API key* → *Create API key*, y activá la facturación del proyecto (sin facturación, los modelos de imagen tienen un límite muy bajo).
+2. Pegala en `.env.local` (nunca en el repo): `GEMINI_API_KEY=...`
+3. Probá:
+
+```bash
+python3 /Users/fervega/MiniRutina/ilustraciones/generar.py vacuna futbol
+```
+
+4. Mirá `ilustraciones/nuevas/pruebas-api/hoja.png` y quedate con la mejor de cada una:
+
+```bash
+python3 /Users/fervega/MiniRutina/ilustraciones/generar.py --elegir futbol 2
+```
+
+5. Después, `publicar.py` como siempre. Para tandas: `--faltan 20` genera las próximas 20 que faltan.
+
+Para la nena, el script le pasa la imagen del nene de la misma opción, así coinciden pose y encuadre. Con `--seco` muestra qué mandaría sin gastar.
+
+**Estilo actual (2b).** El set completo se generó con `--estilo estilo-2b`: usa `referencias/estilo-2b/` (`base.txt`, `recordatorio.txt` y las imágenes de `referencias.txt`) en lugar del texto base de arriba. Lo más barato es el modelo nuevo en modo diferido (hasta 24 h):
+
+```bash
+GEMINI_MODELO=gemini-nano-banana-3 python3 /Users/fervega/MiniRutina/ilustraciones/generar.py futbol cumple --estilo estilo-2b --lote
+```
+
+```bash
+python3 /Users/fervega/MiniRutina/ilustraciones/generar.py --estilo estilo-2b --recoger
+```

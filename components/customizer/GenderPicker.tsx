@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import s from "./wizard.module.css";
-import { iconDir, type Genero } from "@/lib/iconAssets";
+import { V2_ACTIVO, iconDir, type Genero } from "@/lib/iconAssets";
 
 export type { Genero };
 
@@ -75,6 +75,16 @@ function GenderImage({
       <span className="absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-2">
         <span className="text-7xl leading-none">{emoji}</span>
         <span className="text-sm font-semibold text-[#22244e]">{label}</span>
+      </span>
+    );
+  }
+  // Set nuevo: el dibujo va sin etiqueta y el texto lo pone la página, en cualquier idioma.
+  if (V2_ACTIVO) {
+    return (
+      <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/icons/v2/sin/${id}.png`} alt="" className="min-h-0 flex-1 object-contain" onError={() => setFailed(true)} />
+        <span className="text-base font-semibold text-[#22244e]">{label}</span>
       </span>
     );
   }

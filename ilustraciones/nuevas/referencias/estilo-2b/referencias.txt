@@ -1,0 +1,17 @@
+# Referencias que se mandan a Gemini, en orden. La de accesorios va última (el texto base lo dice).
+# ass.png (durmiendo) queda afuera: el nene tiene otro tono de piel.
+nene-parado.png
+nene-sentado.png
+nene-cepillando.png
+nena-parado.png
+nena-sentado.png
+nena-vestirse.png
+nena-comiendo.png
+mama.png
+papa.png
+escuela.png
+pelota.png
+comida.png
+cepillo.png
+manzana.png
+accesorios.png

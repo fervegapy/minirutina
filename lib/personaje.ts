@@ -10,7 +10,7 @@ export interface Personaje {
 }
 
 export const PELOS = [
-  { id: "castano",   label: "Castaño",   en: "Brown",  pt: "Castanho", hex: "#87553f" },
+  { id: "castano",   label: "Castaño",   en: "Brown",  pt: "Castanho", hex: "#724324" },
   { id: "negro",     label: "Negro",     en: "Black",  pt: "Preto",    hex: "#3a383a" },
   { id: "rubio",     label: "Rubio",     en: "Blond",  pt: "Loiro",    hex: "#d9b382" },
   { id: "pelirrojo", label: "Pelirrojo", en: "Red",    pt: "Ruivo",    hex: "#d47642" },
@@ -18,8 +18,8 @@ export const PELOS = [
 
 export const ROPAS = [
   { id: "celeste",  label: "Celeste",  en: "Light blue", pt: "Azul-claro", hex: "#a5cdde" },
-  { id: "coral",    label: "Coral",    en: "Coral",      pt: "Coral",      hex: "#f2805c" },
-  { id: "verde",    label: "Verde",    en: "Green",      pt: "Verde",      hex: "#92c4a0" },
+  { id: "coral",    label: "Coral",    en: "Coral",      pt: "Coral",      hex: "#cc583e" },
+  { id: "verde",    label: "Verde",    en: "Green",      pt: "Verde",      hex: "#52927b" },
   { id: "amarillo", label: "Amarillo", en: "Yellow",     pt: "Amarelo",    hex: "#fad478" },
   { id: "lila",     label: "Lila",     en: "Lilac",      pt: "Lilás",      hex: "#b8a4da" },
 ] as const;
@@ -43,7 +43,7 @@ export function nombreColor(c: { label: string; en: string; pt: string }, idioma
   return idioma === "es" ? c.label : c[idioma];
 }
 
-export const ROPA_ORIGINAL = { nino: "celeste", nina: "coral" } as const;
+export const ROPA_ORIGINAL = { nino: "verde", nina: "coral" } as const;
 
 export function personajeInicial(genero?: "nino" | "nina" | null): Personaje {
   return { pelo: "castano", ropa: ROPA_ORIGINAL[genero ?? "nino"], accesorios: [] };

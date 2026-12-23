@@ -1,4 +1,5 @@
 "use client";
+import { V2_ACTIVO } from "@/lib/iconAssets";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -310,7 +311,7 @@ function StickerImage({ id, emoji }: { id: string; emoji: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/recompensas/stickers/${id}.png`}
+      src={V2_ACTIVO ? `/icons/v2/sin/${id}.png` : `/recompensas/stickers/${id}.png`}
       alt=""
       className="w-full h-full object-contain"
       onError={() => setFailed(true)}

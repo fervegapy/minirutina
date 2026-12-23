@@ -85,7 +85,10 @@ export function loadImages(
   }
 
   for (const key of DECO_KEYS) {
-    const src = tryRead(path.join(DECO_DIR, `${key}.png`));
+    // En el set nuevo hay un solo sol y una sola luna: sirven para los dos lados.
+    const src =
+      (V2_ACTIVO && tryRead(path.join(V2_DIR, "sin", `${key.replace("-right", "-left")}.png`))) ||
+      tryRead(path.join(DECO_DIR, `${key}.png`));
     if (src) images[`deco:${key}`] = src;
   }
 
@@ -108,5 +111,8 @@ export function loadRecompensaImages(idioma?: string | null): Record<string, str
 
 /** Loads a single sticker PNG from /public/recompensas/stickers/{id}.png. */
 export function loadStickerImage(stickerId: string): string | null {
-  return tryRead(path.join(RECOMPENSAS_DIR, "stickers", `${stickerId}.png`));
+  return (
+    (V2_ACTIVO && tryRead(path.join(ICONS_DIR, "v2", "sin", `${stickerId}.png`))) ||
+    tryRead(path.join(RECOMPENSAS_DIR, "stickers", `${stickerId}.png`))
+  );
 }

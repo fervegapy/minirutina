@@ -140,13 +140,16 @@ export function iconUrl(id: string, genero?: Genero | null, idioma?: string | nu
 }
 
 /**
- * Dibujo para previsualizar el personaje en el selector: la cabeza del nene o
- * la nena si ya está publicada; si no, cualquier ilustración de ese género que
+ * Dibujo para previsualizar el personaje en el selector: de cuerpo entero
+ * (agua-{genero}) si está publicado; si no, la cabeza; si no, cualquier ilustración de ese género que
  * tenga capas. Null si todavía no hay ninguna (el selector muestra solo colores).
  */
 export function muestraPersonajeV2(genero: Genero, personaje?: Personaje | null): IlustracionV2 | null {
   if (!V2_ACTIVO) return null;
-  const nombre = V2[genero]?.pelo?.length
+  // De cuerpo entero, para que también se vea el color de la ropa.
+  const nombre = V2[`agua-${genero}`]?.ropa?.length
+    ? `agua-${genero}`
+    : V2[genero]?.pelo?.length
     ? genero
     : Object.keys(V2).sort().find((k) => k.endsWith(`-${genero}`) && V2[k]?.pelo?.length);
   if (!nombre) return null;

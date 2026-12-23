@@ -64,6 +64,7 @@ export default function SemanaWizard() {
     const il = ilustracionV2(id, genero, personajeElegido, false);
     return il ? <Ilustracion il={il} alt="" className={lado} /> : emoji;
   };
+  const dibujo = (id: string) => icono(id, "", "w-[92%] h-[92%]") || null;
   const [color, setColor] = useState<string>(COLORES[2].value);
   const [fichas, setFichas] = useState<FichaSemana[]>([]);
   // Actividades que la familia agregó, por grupo (para que aparezcan en la grilla).
@@ -421,7 +422,7 @@ export default function SemanaWizard() {
                 ))}
               </div>
               <button type="button" onClick={() => setVerGrande(true)} className="block mx-auto" aria-label="Ver el tablero en grande">
-                <TableroSemanaPreview nombre={nombre} color={color} ancho={288} filas={armado ? ejemploArmado(fichas) : undefined} />
+                <TableroSemanaPreview nombre={nombre} color={color} ancho={288} filas={armado ? ejemploArmado(fichas) : undefined} dibujo={dibujo} />
               </button>
               <p className="text-center text-xs text-[#22244e]/60 mt-2 mb-6 leading-relaxed">
                 {armado ? "Es un ejemplo con tus fichas: después las pegan donde quieran." : "Tablero A3 · 7 días × 8 lugares, vacío con velcro."}
@@ -595,7 +596,7 @@ export default function SemanaWizard() {
           <DialogTitle className="text-lg font-bold pr-12">{armado ? "Ejemplo armado" : "Así llega el tablero"}</DialogTitle>
           <DialogDescription className="text-xs text-[#22244e]/60 sm:sr-only">Deslizá para ver todo el tablero.</DialogDescription>
           <div className="overflow-auto max-h-[75vh] -mx-1 px-1">
-            <TableroSemanaPreview nombre={nombre} color={color} ancho={560} filas={armado ? ejemploArmado(fichas) : undefined} />
+            <TableroSemanaPreview nombre={nombre} color={color} ancho={560} filas={armado ? ejemploArmado(fichas) : undefined} dibujo={dibujo} />
           </div>
         </DialogContent>
       </Dialog>
@@ -608,7 +609,7 @@ export default function SemanaWizard() {
             🧲 Es solo un ejemplo. Cada ficha se pega y se despega con velcro: la acomodan como quieran y la cambian cada semana.
           </DialogDescription>
           <div className="flex justify-center">
-            <TableroSemanaPreview nombre={nombre} color={color} filas={ejemploArmado(fichas)} ancho={280} />
+            <TableroSemanaPreview nombre={nombre} color={color} filas={ejemploArmado(fichas)} dibujo={dibujo} ancho={280} />
           </div>
           <Button onClick={() => setVerEjemplo(false)} className={BTN_PRIMARIO}>Entendido</Button>
         </DialogContent>

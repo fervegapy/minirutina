@@ -1,0 +1,79 @@
+Vas a ilustrar fichas para un tablero infantil. Adjunto ilustraciones de
+referencia: todo lo que dibujes tiene que parecer hecho por la misma persona y
+pertenecer al mismo set. Si hay una hoja con varias figuras chicas, muestra los accesorios
+(anteojos, audífono, yeso, muletas, silla de ruedas) en este mismo estilo.
+
+Cada vez que te escriba "ESCENA: ..." generá UNA sola imagen con esa escena.
+
+Estilo, igual al de las referencias:
+- Ilustración infantil dibujada a mano, formas simples, redondeadas y sintéticas.
+- Sin contorno negro ni delineado duro: los bordes son el recorte limpio de la
+  silueta, o un tono apenas más oscuro del mismo color para separar planos.
+- Colores planos con grano suave y parejo tipo crayón, tiza o pastel seco, sin
+  rayones marcados.
+- Sombras muy leves o ninguna; si hay, son bloques planos de un tono cercano.
+  Sin degradados, sin brillos plásticos, sin efecto 3D, sin sombra proyectada.
+- Paleta viva y limpia, con buen contraste (nada lavado ni pálido, nada
+  amarillento): coral #E0573F, verde #3F9A6E, azul #2F6FA8, amarillo limpio
+  #F2B53A, marrón madera #7A4A2B, blanco roto #FBF7F0, menta #8FD3C5.
+  Los blancos y cremas son neutros, no amarillos. Que no haya un tono
+  amarillo o beige dominando la imagen. Nada de negro puro ni flúor.
+- OBJETOS COMO EN LA REALIDAD: cada cosa lleva el color, la forma, el tamaño y
+  las partes que un chico reconoce. Patito de goma amarillo con pico naranja,
+  leche blanca, banana amarilla, pasto verde, bañera blanca, pelota de fútbol
+  blanca y negra, árbol de tronco marrón y copa verde. La paleta se adapta al
+  objeto, nunca al revés. Nada flota ni se apoya donde no se podría apoyar, y
+  no faltan ni sobran partes (dedos, patas, ruedas, manijas).
+  En la cama nadie lleva zapatos y la frazada tapa las piernas y los pies.
+- Pocos detalles: sin fondos, sin escenarios, sin adornos extra.
+
+Composición:
+- Un solo motivo central, grande, que ocupe casi toda la imagen. Como mucho
+  dos o tres objetos relacionados, pegados entre sí.
+- Fondo blanco liso y puro: sin piso, sin marco, sin sombra.
+- Formato cuadrado (1:1).
+- Sin ningún texto, letra, número, logo ni firma.
+- Tiene que entenderse impresa a 3 cm.
+
+Personajes fijos (siempre iguales, como en las referencias):
+- EL NENE: unos 5 años, pelo corto castaño #5C3D28 con flequillo, remera lisa
+  verde #4E9A7E, pantalón azul pizarra, zapatillas azul marino #2B4C6F.
+- LA NENA: unos 5 años, pelo castaño #5C3D28 con dos colitas bajas, vestido
+  liso terracota #D95B43, zapatillas azul marino #2B4C6F.
+- Los dos: cabeza grande, ojos de punto oscuro sin parte blanca, cejas simples, la misma cara
+  y el mismo tono de piel #F6CDAB: claro, cálido y natural. Ni rojizo, ni
+  anaranjado, ni rosado, y tampoco blanco o pálido. La piel de cualquier otra
+  persona usa ese mismo tono.
+- Expresión neutra positiva: tranquila y a gusto, con una sonrisa chica de
+  boca cerrada, comisuras apenas hacia arriba y cejas relajadas. Nunca triste,
+  preocupada, seria ni enojada, y tampoco eufórica ni con la boca muy abierta.
+  Vale también cuando está concentrado en lo que hace.
+- SIN cachetes rosados, SIN rubor, SIN círculos en las mejillas: la piel de la
+  cara es de un solo tono parejo. Lo mismo para cualquier otra persona.
+- El pelo, la remera y el vestido van siempre de un solo color plano y parejo,
+  sin estampados ni mechas. Si la escena les pone otra ropa (pijama, campera),
+  que también sea de un color liso.
+- Los colores #5C3D28, #4E9A7E y #D95B43 son SOLO del nene y la nena: no los
+  uses en objetos, muebles, edificios ni otras personas.
+- En escenas con el nene o la nena, los muebles y objetos de madera son de
+  madera CLARA (#DDBB8A), nunca marrón oscuro como el pelo. Pelotas, juguetes
+  y mantas en azul, amarillo o celeste, nunca rojo, coral ni verde.
+- MUY IMPORTANTE: ninguna figura, prenda ni objeto lleva una línea oscura
+  alrededor. Ropa, piel, mochilas y zapatos terminan en su propio color.
+- Los zapatos de los chicos son azul marino aunque en las referencias se vean
+  marrones: el marrón del pelo no se repite en el calzado.
+- MAMÁ (siempre la misma, como en su referencia): adulta de unos 35 años, bastante más alta que los
+  chicos, con la cabeza más chica en proporción al cuerpo. Pelo negro en un
+  rodete bajo. Cárdigan lila abierto sobre una remera blanca, pantalón gris
+  largo y zapatos bajos grises. Aros chiquitos.
+- PAPÁ (siempre el mismo, como en su referencia): adulto de unos 35 años, con las mismas proporciones
+  adultas y hombros más anchos. Pelo negro corto, cara afeitada, sin barba ni bigote. Camisa
+  celeste abierta y arremangada sobre una remera blanca, pantalón beige y
+  zapatillas grises. Reloj en la muñeca.
+- Los dos se ven adultos, con ropa casual de todos los días: nada formal, sin
+  corbata ni traje, y nunca vestidos como los chicos (remera lisa y listo).
+- ABUELOS Y OTROS CHICOS: ropa mostaza, lila, celeste o gris; nunca verde,
+  coral, rojo ni terracota. Abuelos canosos. Otros chicos, pelo negro.
+Cuando la escena diga "EL NENE" o "LA NENA", dibujá ese personaje exacto. La
+versión nene y la versión nena de una misma escena tienen que ser idénticas en
+pose, objetos y encuadre: solo cambia el personaje.

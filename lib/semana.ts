@@ -189,12 +189,12 @@ export function textoDiasVacios(dias: number[]): string {
 }
 
 /** Reparte las fichas por sus días: un ejemplo de cómo podría quedar armado. */
-export function ejemploArmado(fichas: FichaSemana[]): string[][] {
-  const filas: string[][] = DIAS_LARGOS.map(() => []);
+export function ejemploArmado(fichas: FichaSemana[]): { id: string; emoji: string }[][] {
+  const filas: { id: string; emoji: string }[][] = DIAS_LARGOS.map(() => []);
   for (const g of GRUPOS) {
     for (const f of fichas) {
       if (f.grupo !== g.id) continue;
-      for (const d of diasDe(f)) if (filas[d]!.length < LUGARES_POR_DIA) filas[d]!.push(f.emoji);
+      for (const d of diasDe(f)) if (filas[d]!.length < LUGARES_POR_DIA) filas[d]!.push({ id: f.id, emoji: f.emoji });
     }
   }
   return filas;
