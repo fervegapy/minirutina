@@ -13,10 +13,15 @@ export interface ProductoUI {
   cta: string;
   ctaCorto: string;
   bajoCta: string;
+  /** La misma nota para quien está en Paraguay, que puede elegir impreso o digital. */
+  bajoCtaPy: string;
   queEs: string;
   paraQuien: string;
   queIncluye: string;
   etiquetaPrecio: string;
+  /** Para mostrar los dos precios a quien está en Paraguay. */
+  impreso: string;
+  digital: string;
 }
 
 const UI: Record<Variante, ProductoUI> = {
@@ -25,40 +30,52 @@ const UI: Record<Variante, ProductoUI> = {
     cta: "Personalizar tablero",
     ctaCorto: "Personalizar",
     bajoCta: "Listo en 5 minutos · Te llega en 48 horas",
+    bajoCtaPy: "Listo en 5 minutos · Te llega en 48 horas",
     queEs: "¿Qué es?",
     paraQuien: "Para quién es",
     queIncluye: "Qué incluye",
     etiquetaPrecio: "Versión impresa",
+    impreso: "Impreso",
+    digital: "Digital",
   },
   "es-intl": {
     volver: "← Todos los productos",
     cta: "Personalizar tablero",
     ctaCorto: "Personalizar",
     bajoCta: "Listo en 5 minutos · Lo recibís por email al pagar",
+    bajoCtaPy: "Listo en 5 minutos · Lo recibís por email al pagar",
     queEs: "¿Qué es?",
     paraQuien: "Para quién es",
     queIncluye: "Qué incluye",
     etiquetaPrecio: "Versión digital",
+    impreso: "Impreso",
+    digital: "Digital",
   },
   en: {
     volver: "← All products",
     cta: "Personalize chart",
     ctaCorto: "Personalize",
     bajoCta: "Ready in 5 minutes · Delivered by email when you pay",
+    bajoCtaPy: "Ready in 5 minutes · The digital version arrives by email when you pay",
     queEs: "What is it?",
     paraQuien: "Who it's for",
     queIncluye: "What's included",
     etiquetaPrecio: "Digital version",
+    impreso: "Printed",
+    digital: "Digital",
   },
   pt: {
     volver: "← Todos os produtos",
     cta: "Personalizar quadro",
     ctaCorto: "Personalizar",
     bajoCta: "Pronto em 5 minutos · Chega no seu e-mail ao pagar",
+    bajoCtaPy: "Pronto em 5 minutos · A versão digital chega no seu e-mail ao pagar",
     queEs: "O que é?",
     paraQuien: "Para quem é",
     queIncluye: "O que inclui",
     etiquetaPrecio: "Versão digital",
+    impreso: "Impresso",
+    digital: "Digital",
   },
 };
 

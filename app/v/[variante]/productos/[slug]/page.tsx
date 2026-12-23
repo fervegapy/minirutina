@@ -10,7 +10,7 @@ import SiteHeader from "@/components/landing/SiteHeader";
 import Footer from "@/components/landing/Footer";
 import ProductGallery from "@/components/ProductGallery";
 import MetaViewContent from "@/components/meta/MetaViewContent";
-import PrecioProducto from "@/components/producto/PrecioProducto";
+import PrecioProducto, { NotaEntrega } from "@/components/producto/PrecioProducto";
 import SemanaExplicacion from "@/components/producto/SemanaExplicacion";
 import { isVariante, localeDeVariante, prefijo, prefijoVariante, hreflang, varianteImpresa, HTML_LANG, VARIANTES, type Locale, type Variante } from "@/lib/i18n";
 import { getHomeDict } from "@/lib/i18n/home";
@@ -106,7 +106,6 @@ export default async function ProductoPage({
   const precioFijo = usaCms
     ? (precioPy !== null ? formatPrecio(precioPy, "PYG") : producto.precioDesde)
     : null;
-  const precio = precioFijo ?? <PrecioProducto precios={precios} tasas={tasas} />;
 
   const articulos = articulosDe(locale, params.slug).slice(0, 2);
   // El flujo de compra en español es uno solo, sin /es: la moneda la da la cookie.
@@ -146,9 +145,13 @@ export default async function ProductoPage({
           </div>
 
           <div className="md:col-start-2 md:row-start-2">
-            <p className="hidden md:block font-display text-4xl font-medium tracking-tight tabular-nums">{precio}</p>
+            <div className="hidden md:block">
+              {precioFijo
+                ? <p className="font-display text-4xl font-medium tracking-tight tabular-nums">{precioFijo}</p>
+                : <PrecioProducto precios={precios} tasas={tasas} t={ui} />}
+            </div>
             <Link href={hrefPersonalizar} className={cn(BOTON, "hidden md:inline-flex mt-5 px-10")}>{ui.cta}</Link>
-            <p className="md:mt-3 text-base max-md:text-center">{ui.bajoCta}</p>
+            <p className="md:mt-3 text-base max-md:text-center"><NotaEntrega t={ui} /></p>
           </div>
         </section>
 
@@ -188,10 +191,11 @@ export default async function ProductoPage({
       {/* Precio y botón siempre a la vista en el celular. Es sticky y va al
           final para no tapar el footer. */}
       <div className="md:hidden sticky bottom-0 z-40 bg-[#faf6e7] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-4">
-        <p className="shrink-0 leading-tight">
-          <span className="block text-sm">{ui.etiquetaPrecio}</span>
-          <span className="block font-display text-xl font-medium tabular-nums whitespace-nowrap">{precio}</span>
-        </p>
+        <div className="shrink-0 leading-tight">
+          {precioFijo
+            ? <p><span className="block text-sm">{ui.etiquetaPrecio}</span><span className="block font-display text-xl font-medium tabular-nums whitespace-nowrap">{precioFijo}</span></p>
+            : <PrecioProducto precios={precios} tasas={tasas} t={ui} barra />}
+        </div>
         <Link href={hrefPersonalizar} className={cn(BOTON, "flex-1 inline-flex px-5")}>{ui.ctaCorto}</Link>
       </div>
     </div>
